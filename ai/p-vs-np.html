@@ -631,14 +631,190 @@
                     animation: none;
                 }
             }
+
+            /* ---------- Part navigation ---------- */
+            .partnav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin: 12px 0 0;
+            }
+            .partnav a {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                border-radius: 12px;
+                padding: 7px 12px;
+                font-size: 0.86rem;
+                font-weight: 600;
+                color: var(--fg);
+                text-decoration: none;
+            }
+            .partnav a b {
+                font-size: 0.74rem;
+                color: var(--trail);
+            }
+            .partnav a:hover {
+                border-color: var(--trail);
+            }
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+            }
+
+            /* ---------- Part 2 ---------- */
+            .part2 {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 8px 24px 36px;
+                scroll-margin-top: 12px;
+            }
+            .parthead {
+                border-top: 1px solid var(--line);
+                padding-top: 26px;
+                margin-bottom: 14px;
+            }
+            .parthead .kicker {
+                color: var(--trail);
+            }
+            .parthead h2 {
+                font-size: 1.6rem;
+                margin: 2px 0 6px;
+                letter-spacing: -0.01em;
+            }
+            .parthead .plain {
+                max-width: 760px;
+                margin: 0;
+            }
+            .summary {
+                --cols: 4;
+                margin: 16px 0 22px;
+            }
+            @media (max-width: 920px) {
+                .summary {
+                    --cols: 2;
+                }
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-top: 6px solid var(--accent, var(--line));
+                border-radius: 20px;
+                padding: 22px 22px 16px;
+                margin: 0 0 22px;
+                scroll-margin-top: 12px;
+            }
+            .card h3 {
+                margin: 2px 0 8px;
+                font-size: 1.35rem;
+                line-height: 1.2;
+            }
+            .card .plain {
+                max-width: 820px;
+            }
+            .tablewrap {
+                overflow-x: auto;
+                margin: 0 0 14px;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+            }
+            .card table {
+                width: 100%;
+                min-width: 640px;
+                border-collapse: collapse;
+                font-size: 0.93rem;
+            }
+            .card th {
+                text-align: left;
+                font-size: 0.72rem;
+                font-weight: 800;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                background: var(--soft);
+                padding: 9px 12px;
+            }
+            .card td {
+                padding: 9px 12px;
+                border-top: 1px solid var(--line);
+                vertical-align: top;
+            }
+            .card td:first-child {
+                width: 48%;
+            }
+            .card code {
+                font-family: ui-monospace, Menlo, Consolas, monospace;
+                font-size: 0.86em;
+                background: var(--soft);
+                border-radius: 6px;
+                padding: 1px 6px;
+            }
+            @media (max-width: 640px) {
+                .card table {
+                    min-width: 0;
+                }
+                .card thead {
+                    display: none;
+                }
+                .card tr {
+                    display: block;
+                    padding: 10px 12px;
+                    border-top: 1px solid var(--line);
+                }
+                .card tbody tr:first-child {
+                    border-top: 0;
+                }
+                .card td {
+                    display: block;
+                    width: auto !important;
+                    border: 0;
+                    padding: 2px 0;
+                }
+                .card td:nth-child(2)::before,
+                .card td:nth-child(3)::before {
+                    font-size: 0.72rem;
+                    font-weight: 800;
+                    color: var(--muted);
+                    text-transform: uppercase;
+                    letter-spacing: 0.07em;
+                    margin-right: 6px;
+                }
+                .card td:nth-child(2)::before {
+                    content: "Source";
+                }
+                .card td:nth-child(3)::before {
+                    content: "Search for";
+                }
+            }
+            a.src[href^="#"]::after {
+                content: none;
+            }
+            a.jump {
+                color: var(--focus);
+            }
+            .srcnote {
+                color: var(--muted);
+                font-size: 0.86rem;
+                margin: 0 0 18px;
+            }
         </style>
     </head>
     <body>
         <header>
             <h1>P vs NP, in plain English</h1>
+            <nav class="partnav" aria-label="Parts of this page">
+                <a href="#part1"><b>1</b> What P vs NP means</a>
+                <a href="#rumours"><b>2</b> VP vs VNP, and the encryption rumours</a>
+            </nav>
         </header>
 
-        <main>
+        <main id="part1">
             <!-- ================= Map ================= -->
             <section class="stage" aria-label="Map">
                 <svg
@@ -764,9 +940,751 @@
             </section>
         </main>
 
+        <!-- ================= Part 2 ================= -->
+        <section class="part2" id="rumours" aria-labelledby="p2title">
+            <div class="parthead">
+                <div class="kicker">Part 2 · November 2026 news</div>
+                <h2 id="p2title">VP vs VNP, and the encryption rumours</h2>
+                <p class="plain">
+                    In late November 2026, AI labs announced results close to P vs NP, and rumours spread that they had quietly
+                    broken the encryption that protects the internet. Here is what was actually claimed, with a source for every
+                    point.
+                </p>
+            </div>
+
+            <div class="verdict summary" aria-label="In short">
+                <div class="v mid"><span>P vs NP</span><strong>Still unsolved</strong></div>
+                <div class="v mid"><span>VP ≠ VNP</span><strong>Claimed by two labs, not yet checked by people</strong></div>
+                <div class="v mid"><span>“Factoring in P” (breaking RSA)</span><strong>Unconfirmed rumour</strong></div>
+                <div class="v good"><span>Anthropic’s lattice attack</span><strong>Real, but nowhere near practical</strong></div>
+            </div>
+
+            <p class="srcnote">
+                Each finding links to its source, along with a phrase you can search for on that page (Ctrl+F, or Cmd+F on a Mac)
+                to find the passage.
+            </p>
+
+            <article class="card" id="vpvnp" style="--accent: var(--npc)">
+                <div class="kicker">The proofs · Nov 23–24, 2026</div>
+                <h3>VP ≠ VNP: the algebraic cousin of P vs NP</h3>
+                <p class="plain">
+                    VP and VNP are versions of P and NP for algebra: instead of yes/no questions, they ask how many additions and
+                    multiplications it takes to compute a polynomial. Anthropic and OpenAI each posted a proof that the two are
+                    different, a conjecture from 1979. It’s a big result, but it doesn’t settle P vs NP.
+                </p>
+                <div class="tablewrap">
+                    <table>
+                        <caption class="sr-only">
+                            Findings about the VP ≠ VNP proofs, with sources
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Source</th>
+                                <th>Phrase to search for</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Anthropic posted its proof on Nov 23 at 20:04 UTC.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>20:04 UTC</code></td>
+                            </tr>
+                            <tr>
+                                <td>OpenAI posted its own proof about 5 hours later.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>five hours later</code></td>
+                            </tr>
+                            <tr>
+                                <td>Both claim Valiant's 1979 conjecture.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>Leslie Valiant stated in 1979</code></td>
+                            </tr>
+                            <tr>
+                                <td>Aaronson confirms both labs released proofs the same day.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10362"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 24 Nov 2026"
+                                        >Shtetl-Optimized, Nov 24</a
+                                    >
+                                </td>
+                                <td><code>later the same day</code></td>
+                            </tr>
+                            <tr>
+                                <td>Aaronson calls it an algebraic version of P vs NP.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10362"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 24 Nov 2026"
+                                        >Shtetl-Optimized, Nov 24</a
+                                    >
+                                </td>
+                                <td><code>central algebraic analogue</code></td>
+                            </tr>
+                            <tr>
+                                <td>OpenAI's bound is weaker than Anthropic's.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>somewhat weaker</code></td>
+                            </tr>
+                            <tr>
+                                <td>Aaronson says the two proof techniques look similar.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>papers look similar</code></td>
+                            </tr>
+                            <tr>
+                                <td>Fortnow calls it the most important complexity result of the year.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Computational Complexity (Lance Fortnow) on VP ≠ VNP"
+                                        >Computational Complexity blog</a
+                                    >
+                                </td>
+                                <td><code>most important computational complexity result</code></td>
+                            </tr>
+                            <tr>
+                                <td>No human mathematician has checked the proof yet.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>no human mathematician has checked</code></td>
+                            </tr>
+                            <tr>
+                                <td>Nothing confirms the Lean code matches the paper's claim.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Maths Spelled Out on the two VP ≠ VNP proofs"
+                                        >Maths Spelled Out</a
+                                    >
+                                </td>
+                                <td><code>nothing mechanically confirms</code></td>
+                            </tr>
+                            <tr>
+                                <td>The result doesn't carry over to ordinary (Boolean) circuits.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Computational Complexity (Lance Fortnow) on VP ≠ VNP"
+                                        >Computational Complexity blog</a
+                                    >
+                                </td>
+                                <td><code>does not imply this Boolean separation</code></td>
+                            </tr>
+                            <tr>
+                                <td>P vs NP is still unsolved.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Computational Complexity (Lance Fortnow) on VP ≠ VNP"
+                                        >Computational Complexity blog</a
+                                    >
+                                </td>
+                                <td><code>far out of reach</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="card" id="crypto-rumours" style="--accent: var(--hard)">
+                <div class="kicker">The rumours · Nov 24–28, 2026</div>
+                <h3>Has AI broken encryption?</h3>
+                <p class="plain">
+                    The complexity theorist Scott Aaronson wrote that he had heard rumours of AI labs holding “Factoring in P”, a
+                    fast way to factor large numbers that would break RSA (see <a class="jump" href="#part1">stop 2</a> in part
+                    1). The rumour spread widely, but no fast factoring method has been published or demonstrated.
+                </p>
+                <div class="tablewrap">
+                    <table>
+                        <caption class="sr-only">
+                            Findings about the encryption rumours, with sources
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Source</th>
+                                <th>Phrase to search for</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Aaronson says AI will find algorithms that break deployed crypto.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10379"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 25 Nov 2026"
+                                        >Shtetl-Optimized, Nov 25</a
+                                    >
+                                </td>
+                                <td><code>some of those algorithms will break</code></td>
+                            </tr>
+                            <tr>
+                                <td>He is &ldquo;virtually certain&rdquo; the labs have bombshells.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10379"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 25 Nov 2026"
+                                        >Shtetl-Optimized, Nov 25</a
+                                    >
+                                </td>
+                                <td><code>virtually certain, from multiple reliable sources</code></td>
+                            </tr>
+                            <tr>
+                                <td>He is much less sure what the bombshells are.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10379"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 25 Nov 2026"
+                                        >Shtetl-Optimized, Nov 25</a
+                                    >
+                                </td>
+                                <td><code>much, much less confident</code></td>
+                            </tr>
+                            <tr>
+                                <td>He heard &ldquo;Factoring in P&rdquo; rumors but didn't confirm them.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://steamdb.com/en/ai/rsa-factoring-rumour-ai-labs"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · SteamDB on the RSA factoring rumour"
+                                        >SteamDB</a
+                                    >
+                                </td>
+                                <td><code>how much to credit this</code></td>
+                            </tr>
+                            <tr>
+                                <td>Asked about RSA, he points to a theoretical result instead.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10387"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 27 Nov 2026"
+                                        >Shtetl-Optimized, Nov 27</a
+                                    >
+                                </td>
+                                <td><code>broke RSA</code></td>
+                            </tr>
+                            <tr>
+                                <td>He says that result won't put deployed systems in danger.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10387"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 27 Nov 2026"
+                                        >Shtetl-Optimized, Nov 27</a
+                                    >
+                                </td>
+                                <td><code>will not lead to imminent danger</code></td>
+                            </tr>
+                            <tr>
+                                <td>He has no solid information on worse breaks.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10387"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 27 Nov 2026"
+                                        >Shtetl-Optimized, Nov 27</a
+                                    >
+                                </td>
+                                <td><code>specific, actionable information</code></td>
+                            </tr>
+                            <tr>
+                                <td>He says P &ne; NP is needed for cryptography but isn't enough.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://scottaaronson.blog/?p=10387"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Blog · Shtetl-Optimized (Scott Aaronson), 27 Nov 2026"
+                                        >Shtetl-Optimized, Nov 27</a
+                                    >
+                                </td>
+                                <td><code>necessary for secure cryptography</code></td>
+                            </tr>
+                            <tr>
+                                <td>The Nov 27 post is written as a made-up phone call.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Tech Times on the encryption rumours (30 Nov 2026)"
+                                        >Tech Times</a
+                                    >
+                                </td>
+                                <td><code>fictional phone dialogue</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    As of Nov 28, neither lab had confirmed or denied a break. (See
+                                    <a class="jump" href="#cirg">what was actually disclosed</a> for the results CIRG described on
+                                    Nov 30.)
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://wisevoter.com/world/2026/11/28/aaronson-ai-labs-cryptography-breakthrough-claim"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Wisevoter on Aaronson’s claim (28 Nov 2026)"
+                                        >Wisevoter</a
+                                    >
+                                </td>
+                                <td><code>confirmed or denied</code></td>
+                            </tr>
+                            <tr>
+                                <td>Nature couldn't confirm the rumors.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Tech Times on the encryption rumours (30 Nov 2026)"
+                                        >Tech Times</a
+                                    >
+                                </td>
+                                <td><code>Nature could not confirm</code></td>
+                            </tr>
+                            <tr>
+                                <td>Anthropic's only public crypto results (July) don't affect real-world systems.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Tech Times on the encryption rumours (30 Nov 2026)"
+                                        >Tech Times</a
+                                    >
+                                </td>
+                                <td><code>HAWK</code></td>
+                            </tr>
+                            <tr>
+                                <td>21 cryptographers set up a group on how to disclose a crypto break.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="News · Tech Times on the encryption rumours (30 Nov 2026)"
+                                        >Tech Times</a
+                                    >
+                                </td>
+                                <td><code>group of 21 cryptographers</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="note">
+                    Aaronson’s Nov 27 post is written as a comedic dialogue, so it isn’t a formal statement. News pages may have
+                    been edited since these findings were collected.
+                </div>
+            </article>
+
+            <article class="card" id="cirg" style="--accent: var(--np)">
+                <div class="kicker">What was actually disclosed · Nov 30, 2026</div>
+                <h3>A quantum attack on lattice cryptography, and it’s galactic</h3>
+                <p class="plain">
+                    The Cryptography Incident Review Group (CIRG) published an assessment of results Anthropic shared with some of
+                    its members on November 16. They concern lattice-based post-quantum cryptography, the kind meant to replace
+                    RSA. They are not about RSA or factoring: the statement doesn’t mention RSA, factoring or Aaronson.
+                </p>
+                <div class="note">
+                    <strong>Not a practical attack:</strong> this is a galactic algorithm, one that matters in theory because of
+                    how its cost grows but is far too expensive ever to run at real-world sizes. It would also need a large-scale
+                    quantum computer, and none exists today. Running it against the current standards is nowhere near feasible,
+                    although CIRG expects the attack to be improved.
+                </div>
+                <div class="tablewrap">
+                    <table>
+                        <caption class="sr-only">
+                            Findings from the CIRG statement, with sources
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th>Finding</th>
+                                <th>Source</th>
+                                <th>Phrase to search for</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>The Cryptography Incident Review Group published the statement on Nov 30.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>Cryptography Incident Review Group</code></td>
+                            </tr>
+                            <tr>
+                                <td>Anthropic shared lattice cryptography results with several CIRG members on Nov 16.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>On November 16th</code></td>
+                            </tr>
+                            <tr>
+                                <td>CIRG welcomes this research by AI labs if results are disclosed responsibly.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>with responsible disclosure of the results</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Anthropic's main claim is a quantum, quasi-polynomial-time attack on some module-lattice
+                                    problems, including some versions of Ring- and Module-LWE.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>quantum, quasi-polynomial-time algorithm</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Anthropic found no better classical (non-quantum) attack on any mainstream lattice system, and
+                                    no better quantum attack on unstructured lattices.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>no improvement in classical</code></td>
+                            </tr>
+                            <tr>
+                                <td>Other Anthropic findings strengthen the theory behind unstructured-lattice cryptography.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>strengthen the theoretical foundation</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Against ML-KEM and ML-DSA, the attack costs vastly more than earlier attacks, which were
+                                    already impractical. CIRG calls its scale "galactic", the usual term for algorithms that are
+                                    only of theoretical interest.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>the scale of the new attack is galactic</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Even 2<sup>1000</sup> quantum operations would be far below its cost for the smallest
+                                    parameter sets (ML-KEM-512, ML-DSA-44).
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>far below its cost for the smallest parameter sets</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    The attack needs large-scale quantum computation, which costs far more than classical
+                                    computation of the same size.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>requires large-scale quantum computation</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    The significance is asymptotic: quantum security grows more slowly than believed as the ring
+                                    degree n grows. The NIST standards keep n = 256 fixed.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>The significance of the new attack is asymptotic</code></td>
+                            </tr>
+                            <tr>
+                                <td>CIRG expects the attack to be improved soon.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>the attack will be improved in the near future</code></td>
+                            </tr>
+                            <tr>
+                                <td>For now, the attack falls far short of breaking the NIST standards.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>falls far short of compromising the current NIST standards</code></td>
+                            </tr>
+                            <tr>
+                                <td>CIRG recommends continuing the move to post-quantum cryptography.</td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>We recommend continuing the transition to post-quantum cryptography</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    It recommends the highest security level each application can support, hybrid schemes and
+                                    systems where individual schemes can be swapped quickly.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>highest security level each application can support</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    It urges NIST and others to standardize more diverse public-key systems, even at some cost in
+                                    efficiency.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>prioritize standardizing additional public-key cryptosystems</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    It urges AI labs to share what they tried, which systems resisted attack and how much effort
+                                    they spent.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>we urge frontier AI labs</code></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Anthropic's result is separate from the slightly subexponential classical attacks on
+                                    structured lattices that build on OpenAI's ETH refutation.
+                                </td>
+                                <td>
+                                    <a
+                                        class="src"
+                                        href="https://cirg.org/statements/1/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-tip="Statement · Cryptography Incident Review Group (30 Nov 2026)"
+                                        >CIRG statement</a
+                                    >
+                                </td>
+                                <td><code>slightly subexponential-time attacks on structured lattices</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="note">
+                    The CIRG statement names no individual signatories and doesn’t say how many members the group has. It is
+                    CIRG’s account of Anthropic’s results; Anthropic’s own report isn’t public. Whether these are among the
+                    “bombshells” Aaronson heard about isn’t stated anywhere.
+                </div>
+            </article>
+        </section>
+
         <footer>
-            Simplified for intuition: P, NP and NP-complete are formally about yes/no questions, and “quick” means the work grows
-            polynomially with the size of the input. Facts current as of November 2026.
+            Part 1 is simplified for intuition: P, NP and NP-complete are formally about yes/no questions, and “quick” means the
+            work grows polynomially with the size of the input. Part 1 facts current as of November 2026; part 2 updated 1
+            December 2026.
         </footer>
 
         <script>
@@ -846,6 +1764,7 @@
                     ],
                     hier: ["Wikipedia · Time hierarchy theorem", "https://en.wikipedia.org/wiki/Time_hierarchy_theorem"],
                     halting: ["Wikipedia · Halting problem", "https://en.wikipedia.org/wiki/Halting_problem"],
+                    part2: ["Part 2 of this page · VP vs VNP and the encryption rumours", "#rumours"],
                     turing: [
                         "Original paper · Turing (1936), “On Computable Numbers”, Proceedings of the London Mathematical Society",
                         "https://doi.org/10.1112/plms/s2-42.1.230"
@@ -1018,7 +1937,7 @@
                     ],
                     [
                         "Rumours",
-                        "In late Nov 2026 there were [unconfirmed rumours](rumor) of a fast factoring algorithm. Nothing has been published or demonstrated."
+                        "In late Nov 2026 there were [unconfirmed rumours](rumor) of a fast factoring algorithm. Nothing has been published or demonstrated. [Part 2](part2) has the details."
                     ],
                     ["Status", "Nobody has proven factoring is outside P. It’s believed, not known."]
                 ];
@@ -1130,8 +2049,10 @@
                         if (src) {
                             const a = el("a", "src", m[1]);
                             a.href = src[1];
-                            a.target = "_blank";
-                            a.rel = "noopener noreferrer";
+                            if (src[1].charAt(0) !== "#") {
+                                a.target = "_blank";
+                                a.rel = "noopener noreferrer";
+                            }
                             a.dataset.tip = src[0];
                             parent.appendChild(a);
                         } else parent.appendChild(document.createTextNode(m[1]));
@@ -1714,7 +2635,7 @@
                 function showTip(a) {
                     tip.innerHTML = "";
                     tip.appendChild(el("div", null, a.dataset.tip));
-                    tip.appendChild(el("small", null, "Opens in a new tab"));
+                    if (a.target === "_blank") tip.appendChild(el("small", null, "Opens in a new tab"));
                     tip.hidden = false;
                     a.setAttribute("aria-describedby", "tip");
                     const r = a.getBoundingClientRect(),
