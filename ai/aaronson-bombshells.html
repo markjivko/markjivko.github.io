@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>
+            VP &ne; VNP proofs, Aaronson's cryptography claim and the CIRG lattice assessment: findings with verifiable sources
+        </title>
+        <style>
+            :root {
+                --text: #222;
+                --muted: #555;
+                --bg: #fff;
+                --border: #ccc;
+                --fill: #f3f3f3;
+                --link: #0b57d0;
+                --link-visited: #6a3fb5;
+                --callout: #fff8e1;
+                --callout-border: #e0b84c;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --text: #e6e6e6;
+                    --muted: #a8a8a8;
+                    --bg: #16181c;
+                    --border: #3a3d44;
+                    --fill: #24272d;
+                    --link: #8ab4f8;
+                    --link-visited: #c58af9;
+                    --callout: #2b2619;
+                    --callout-border: #8a6d1f;
+                }
+            }
+            body {
+                font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+                max-width: 1000px;
+                margin: 40px auto;
+                padding: 0 20px;
+                color: var(--text);
+                background: var(--bg);
+                line-height: 1.5;
+            }
+            a {
+                color: var(--link);
+            }
+            a:visited {
+                color: var(--link-visited);
+            }
+            h1 {
+                font-size: 1.4em;
+                font-weight: 600;
+            }
+            h2 {
+                font-size: 1.15em;
+                font-weight: 600;
+                margin-top: 36px;
+            }
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                margin: 12px 0;
+            }
+            th,
+            td {
+                border: 1px solid var(--border);
+                padding: 8px 10px;
+                text-align: left;
+                vertical-align: top;
+            }
+            th {
+                background: var(--fill);
+            }
+            code {
+                background: var(--fill);
+                padding: 1px 5px;
+                border-radius: 4px;
+                font-family: Menlo, Consolas, monospace;
+                font-size: 0.92em;
+            }
+            .note {
+                color: var(--muted);
+                font-size: 0.92em;
+            }
+            .update {
+                background: var(--callout);
+                border: 1px solid var(--callout-border);
+                border-radius: 6px;
+                padding: 10px 14px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>VP &ne; VNP proofs, Aaronson's cryptography claim and the CIRG lattice assessment</h1>
+        <p class="update">
+            <strong>Update, December 1, 2026:</strong> On November 30 the Cryptography Incident Review Group (CIRG) published an
+            initial assessment of cryptography results Anthropic shared with some of its members on November 16 (section 3). The
+            results concern lattice-based post-quantum cryptography, not RSA or factoring: the statement doesn't mention RSA,
+            factoring or Aaronson. Its main finding is a quantum attack on the NIST lattice standards ML-KEM and ML-DSA that is
+            far too expensive to threaten them in practice but scales better than expected as some parameters grow.
+        </p>
+        <p class="update">
+            <strong>Not a practical attack:</strong> What CIRG describes is a <em>galactic algorithm</em>: one that matters in
+            theory because of how its cost grows, but is far too expensive ever to run at real-world sizes. It would also need a
+            large-scale quantum computer, and none exists today. Running it against the current standards is nowhere near
+            feasible, although CIRG expects the attack to be improved.
+        </p>
+        <p class="note">
+            Each finding links to its source, along with a phrase you can search for on that page (Ctrl+F, or Cmd+F on a Mac) to
+            find the passage.
+        </p>
+
+        <h2>1. VP &ne; VNP proofs (Nov 23&ndash;24, 2026)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Finding</th>
+                    <th>Source</th>
+                    <th>Phrase to search for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Anthropic posted its proof on Nov 23 at 20:04 UTC.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>20:04 UTC</code></td>
+                </tr>
+                <tr>
+                    <td>OpenAI posted its own proof about 5 hours later.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>five hours later</code></td>
+                </tr>
+                <tr>
+                    <td>Both claim Valiant's 1979 conjecture.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>Leslie Valiant stated in 1979</code></td>
+                </tr>
+                <tr>
+                    <td>Aaronson confirms both labs released proofs the same day.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10362">Shtetl-Optimized, Nov 24</a></td>
+                    <td><code>later the same day</code></td>
+                </tr>
+                <tr>
+                    <td>Aaronson calls it an algebraic version of P vs NP.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10362">Shtetl-Optimized, Nov 24</a></td>
+                    <td><code>central algebraic analogue</code></td>
+                </tr>
+                <tr>
+                    <td>OpenAI's bound is weaker than Anthropic's.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>somewhat weaker</code></td>
+                </tr>
+                <tr>
+                    <td>Aaronson says the two proof techniques look similar.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>papers look similar</code></td>
+                </tr>
+                <tr>
+                    <td>Fortnow calls it the most important complexity result of the year.</td>
+                    <td>
+                        <a href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html">Computational Complexity blog</a>
+                    </td>
+                    <td><code>most important computational complexity result</code></td>
+                </tr>
+                <tr>
+                    <td>No human mathematician has checked the proof yet.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>no human mathematician has checked</code></td>
+                </tr>
+                <tr>
+                    <td>Nothing confirms the Lean code matches the paper's claim.</td>
+                    <td>
+                        <a href="https://www.matweb.cz/en/two-ai-labs-claim-to-have-proved-that-vp-is-not-vnp/"
+                            >Maths Spelled Out</a
+                        >
+                    </td>
+                    <td><code>nothing mechanically confirms</code></td>
+                </tr>
+                <tr>
+                    <td>The result doesn't carry over to ordinary (Boolean) circuits.</td>
+                    <td>
+                        <a href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html">Computational Complexity blog</a>
+                    </td>
+                    <td><code>does not imply this Boolean separation</code></td>
+                </tr>
+                <tr>
+                    <td>P vs NP is still unsolved.</td>
+                    <td>
+                        <a href="https://blog.computationalcomplexity.org/2026/11/vp-vnp.html">Computational Complexity blog</a>
+                    </td>
+                    <td><code>far out of reach</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Aaronson's &ldquo;bombshells&rdquo; claim (Nov 24&ndash;27, 2026)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Finding</th>
+                    <th>Source</th>
+                    <th>Phrase to search for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Aaronson says AI will find algorithms that break deployed crypto.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10379">Shtetl-Optimized, Nov 25</a></td>
+                    <td><code>some of those algorithms will break</code></td>
+                </tr>
+                <tr>
+                    <td>He is &ldquo;virtually certain&rdquo; the labs have bombshells.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10379">Shtetl-Optimized, Nov 25</a></td>
+                    <td><code>virtually certain, from multiple reliable sources</code></td>
+                </tr>
+                <tr>
+                    <td>He is much less sure what the bombshells are.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10379">Shtetl-Optimized, Nov 25</a></td>
+                    <td><code>much, much less confident</code></td>
+                </tr>
+                <tr>
+                    <td>He heard &ldquo;Factoring in P&rdquo; rumors but didn't confirm them.</td>
+                    <td><a href="https://steamdb.com/en/ai/rsa-factoring-rumour-ai-labs">SteamDB</a></td>
+                    <td><code>how much to credit this</code></td>
+                </tr>
+                <tr>
+                    <td>Asked about RSA, he points to a theoretical result instead.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10387">Shtetl-Optimized, Nov 27</a></td>
+                    <td><code>broke RSA</code></td>
+                </tr>
+                <tr>
+                    <td>He says that result won't put deployed systems in danger.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10387">Shtetl-Optimized, Nov 27</a></td>
+                    <td><code>will not lead to imminent danger</code></td>
+                </tr>
+                <tr>
+                    <td>He has no solid information on worse breaks.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10387">Shtetl-Optimized, Nov 27</a></td>
+                    <td><code>specific, actionable information</code></td>
+                </tr>
+                <tr>
+                    <td>He says P &ne; NP is needed for cryptography but isn't enough.</td>
+                    <td><a href="https://scottaaronson.blog/?p=10387">Shtetl-Optimized, Nov 27</a></td>
+                    <td><code>necessary for secure cryptography</code></td>
+                </tr>
+                <tr>
+                    <td>The Nov 27 post is written as a made-up phone call.</td>
+                    <td>
+                        <a
+                            href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                            >Tech Times</a
+                        >
+                    </td>
+                    <td><code>fictional phone dialogue</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        As of Nov 28, neither lab had confirmed or denied a break. (See section 3 for Anthropic's lattice results,
+                        which CIRG described on Nov 30.)
+                    </td>
+                    <td>
+                        <a href="https://wisevoter.com/world/2026/11/28/aaronson-ai-labs-cryptography-breakthrough-claim"
+                            >Wisevoter</a
+                        >
+                    </td>
+                    <td><code>confirmed or denied</code></td>
+                </tr>
+                <tr>
+                    <td>Nature couldn't confirm the rumors.</td>
+                    <td>
+                        <a
+                            href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                            >Tech Times</a
+                        >
+                    </td>
+                    <td><code>Nature could not confirm</code></td>
+                </tr>
+                <tr>
+                    <td>Anthropic's only public crypto results (July) don't affect real-world systems.</td>
+                    <td>
+                        <a
+                            href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                            >Tech Times</a
+                        >
+                    </td>
+                    <td><code>HAWK</code></td>
+                </tr>
+                <tr>
+                    <td>21 cryptographers set up a group on how to disclose a crypto break.</td>
+                    <td>
+                        <a
+                            href="https://techtimes.com/articles/331791/20261130/ai-encryption-break-rumors-21-cryptographers-form-review-group-no-stated-authority.htm"
+                            >Tech Times</a
+                        >
+                    </td>
+                    <td><code>group of 21 cryptographers</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>3. CIRG's assessment of Anthropic's lattice results (Nov 30, 2026)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Finding</th>
+                    <th>Source</th>
+                    <th>Phrase to search for</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>The Cryptography Incident Review Group published the statement on Nov 30.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>Cryptography Incident Review Group</code></td>
+                </tr>
+                <tr>
+                    <td>Anthropic shared lattice cryptography results with several CIRG members on Nov 16.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>On November 16th</code></td>
+                </tr>
+                <tr>
+                    <td>CIRG welcomes this research by AI labs if results are disclosed responsibly.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>with responsible disclosure of the results</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Anthropic's main claim is a quantum, quasi-polynomial-time attack on some module-lattice problems,
+                        including some versions of Ring- and Module-LWE.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>quantum, quasi-polynomial-time algorithm</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Anthropic found no better classical (non-quantum) attack on any mainstream lattice system, and no better
+                        quantum attack on unstructured lattices.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>no improvement in classical</code></td>
+                </tr>
+                <tr>
+                    <td>Other Anthropic findings strengthen the theory behind unstructured-lattice cryptography.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>strengthen the theoretical foundation</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Against ML-KEM and ML-DSA, the attack costs vastly more than earlier attacks, which were already
+                        impractical. CIRG calls its scale "galactic", the usual term for algorithms that are only of theoretical
+                        interest.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>the scale of the new attack is galactic</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Even 2<sup>1000</sup> quantum operations would be far below its cost for the smallest parameter sets
+                        (ML-KEM-512, ML-DSA-44).
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>far below its cost for the smallest parameter sets</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        The attack needs large-scale quantum computation, which costs far more than classical computation of the
+                        same size.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>requires large-scale quantum computation</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        The significance is asymptotic: quantum security grows more slowly than believed as the ring degree n
+                        grows. The NIST standards keep n = 256 fixed.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>The significance of the new attack is asymptotic</code></td>
+                </tr>
+                <tr>
+                    <td>CIRG expects the attack to be improved soon.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>the attack will be improved in the near future</code></td>
+                </tr>
+                <tr>
+                    <td>For now, the attack falls far short of breaking the NIST standards.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>falls far short of compromising the current NIST standards</code></td>
+                </tr>
+                <tr>
+                    <td>CIRG recommends continuing the move to post-quantum cryptography.</td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>We recommend continuing the transition to post-quantum cryptography</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        It recommends the highest security level each application can support, hybrid schemes and systems where
+                        individual schemes can be swapped quickly.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>highest security level each application can support</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        It urges NIST and others to standardize more diverse public-key systems, even at some cost in efficiency.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>prioritize standardizing additional public-key cryptosystems</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        It urges AI labs to share what they tried, which systems resisted attack and how much effort they spent.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>we urge frontier AI labs</code></td>
+                </tr>
+                <tr>
+                    <td>
+                        Anthropic's result is separate from the slightly subexponential classical attacks on structured lattices
+                        that build on OpenAI's ETH refutation.
+                    </td>
+                    <td><a href="https://cirg.org/statements/1/">CIRG statement</a></td>
+                    <td><code>slightly subexponential-time attacks on structured lattices</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="note">
+            The CIRG statement names no individual signatories and doesn't say how many members the group has. It is CIRG's
+            account of Anthropic's results; Anthropic's own report isn't public. Whether these are among the "bombshells" Aaronson
+            heard about isn't stated anywhere.
+        </p>
+
+        <p class="note">
+            Aaronson's Nov 27 post is written as a comedic dialogue, so it isn't a formal statement. News pages may have been
+            edited since these findings were collected.
+        </p>
+    </body>
+</html>

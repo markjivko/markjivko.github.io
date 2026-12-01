@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>P vs NP, in plain English</title>
+        <style>
+            :root {
+                --bg: #f4f1ea;
+                --fg: #22201c;
+                --muted: #615c53;
+                --faint: #8c867b;
+                --card: #ffffff;
+                --line: #e4ded2;
+                --soft: #f3efe6;
+                --map: #fbf6e8;
+                --mapline: #efe6cf;
+                --p: #2e9e6a;
+                --np: #3a7bd5;
+                --npc: #8a4fd1;
+                --hard: #e0782f;
+                --trail: #b4552c;
+                --good: #217a52;
+                --goodbg: #e3f4ea;
+                --bad: #b0442a;
+                --badbg: #fbe9e3;
+                --mid: #8a6a12;
+                --midbg: #f8f0d6;
+                --focus: #3a7bd5;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #121318;
+                    --fg: #eceae4;
+                    --muted: #a9a49a;
+                    --faint: #7f7a71;
+                    --card: #1b1c22;
+                    --line: #2f3038;
+                    --soft: #24252c;
+                    --map: #191b24;
+                    --mapline: #23263a;
+                    --p: #45c08a;
+                    --np: #5b95e8;
+                    --npc: #a875ea;
+                    --hard: #f0904a;
+                    --trail: #f0a46b;
+                    --good: #7fd8a8;
+                    --goodbg: #1d3328;
+                    --bad: #f2a189;
+                    --badbg: #3a231d;
+                    --mid: #e8cd7a;
+                    --midbg: #36301b;
+                    --focus: #7fb0f5;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--fg);
+                line-height: 1.55;
+                -webkit-font-smoothing: antialiased;
+            }
+            button {
+                font: inherit;
+                color: inherit;
+            }
+            :focus-visible {
+                outline: 2px solid var(--focus);
+                outline-offset: 2px;
+                border-radius: 6px;
+            }
+
+            header {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 26px 24px 0;
+            }
+            header h1 {
+                font-size: 1.6rem;
+                margin: 0;
+                letter-spacing: -0.01em;
+            }
+
+            main {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 18px 24px 36px;
+                display: grid;
+                grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+                gap: 24px;
+                align-items: start;
+            }
+            @media (max-width: 920px) {
+                main {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            /* ---------- Map ---------- */
+            .stage {
+                background: var(--map);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 10px 10px 14px;
+                position: sticky;
+                top: 14px;
+                background-image: radial-gradient(var(--mapline) 1px, transparent 1.2px);
+                background-size: 18px 18px;
+            }
+            @media (max-width: 920px) {
+                .stage {
+                    position: static;
+                }
+            }
+
+            svg {
+                width: 100%;
+                height: auto;
+                display: block;
+                -webkit-tap-highlight-color: transparent;
+                user-select: none;
+            }
+            .region {
+                fill-opacity: 0.26;
+                transition: fill-opacity 0.25s;
+            }
+            .region.hov {
+                fill-opacity: 0.38;
+            }
+            svg.has-sel .region {
+                fill-opacity: 0.1;
+            }
+            svg.has-sel .region.hov {
+                fill-opacity: 0.18;
+            }
+            svg.has-sel .region.on {
+                fill-opacity: 0.5;
+            }
+            #rOverlap {
+                fill-opacity: 0.9;
+            }
+            svg.has-sel #rOverlap {
+                fill-opacity: 0.25;
+            }
+            svg.has-sel #rOverlap.on {
+                fill-opacity: 1;
+            }
+            .outline {
+                fill: none;
+                stroke-width: 2.2;
+            }
+            .name {
+                font-weight: 800;
+                text-anchor: middle;
+                dominant-baseline: middle;
+                pointer-events: none;
+                fill: var(--fg);
+                paint-order: stroke;
+                stroke: var(--map);
+                stroke-width: 5px;
+                stroke-linejoin: round;
+            }
+            .name.sub {
+                font-weight: 600;
+                font-size: 12px;
+                fill: var(--muted);
+                letter-spacing: 0.12em;
+            }
+
+            /* Trail: individual dots, spaced so one lands exactly on every flag base */
+            .travel {
+                transition: opacity 0.4s;
+            }
+            svg.twist .travel {
+                opacity: 0;
+                pointer-events: none;
+            }
+            .dot {
+                fill: var(--trail);
+                opacity: 0.3;
+                transition:
+                    opacity 0.2s,
+                    r 0.2s;
+            }
+            .dot.done {
+                opacity: 1;
+            }
+
+            /* Flags: the pole base sits exactly on a trail dot */
+            .flag {
+                cursor: pointer;
+                outline: none;
+            }
+            .flag .hit {
+                fill: transparent;
+            }
+            .poi {
+                cursor: pointer;
+                outline: none;
+            }
+            .poi .hit {
+                fill: transparent;
+            }
+            .poi .ring {
+                fill: var(--map);
+                stroke: var(--fg);
+                stroke-width: 2;
+            }
+            .poi .core {
+                fill: var(--fg);
+            }
+            .poi text {
+                font-size: 12.5px;
+                font-weight: 700;
+                text-anchor: middle;
+                fill: var(--fg);
+                paint-order: stroke;
+                stroke: var(--map);
+                stroke-width: 4px;
+                stroke-linejoin: round;
+            }
+            .poi:hover .ring,
+            .poi:focus-visible .ring,
+            .poi.sel .ring {
+                stroke: var(--hard);
+                stroke-width: 3;
+            }
+            .flag .pole {
+                stroke: var(--fg);
+                stroke-width: 2;
+                stroke-linecap: round;
+            }
+            .flag .base {
+                fill: var(--fg);
+            }
+            .flag .cloth {
+                stroke: var(--fg);
+                stroke-width: 1.2;
+                stroke-linejoin: round;
+                transform-box: fill-box;
+                transform-origin: left center;
+                transition: transform 0.2s;
+            }
+            .flag text {
+                font-size: 11px;
+                font-weight: 800;
+                fill: #fff;
+                text-anchor: middle;
+                dominant-baseline: central;
+                pointer-events: none;
+            }
+            .flag:hover .cloth,
+            .flag:focus-visible .cloth {
+                transform: scaleX(1.12) skewY(-4deg);
+            }
+            .flag.here .cloth {
+                animation: wave 1.6s ease-in-out infinite;
+            }
+            @keyframes wave {
+                0%,
+                100% {
+                    transform: skewY(0);
+                }
+                50% {
+                    transform: skewY(-6deg) scaleX(1.06);
+                }
+            }
+
+            /* Player */
+            #player {
+                pointer-events: none;
+            }
+            #pshadow {
+                fill: #000;
+                opacity: 0.18;
+            }
+            #pbody .skin {
+                fill: #ffd34d;
+                stroke: #3a2a12;
+                stroke-width: 2;
+            }
+            #pbody .hat {
+                fill: #8b5a2b;
+                stroke: #3a2a12;
+                stroke-width: 1.6;
+            }
+            #pbody .eye {
+                fill: #2a1d0c;
+            }
+            #pbody .mouth {
+                fill: none;
+                stroke: #2a1d0c;
+                stroke-width: 1.6;
+                stroke-linecap: round;
+            }
+            #eyes {
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: blink 4.2s infinite;
+            }
+            @keyframes blink {
+                0%,
+                46%,
+                50%,
+                100% {
+                    transform: scaleY(1);
+                }
+                48% {
+                    transform: scaleY(0.1);
+                }
+            }
+
+            .story {
+                min-height: 1.4em;
+                margin: 2px 8px 0;
+                text-align: center;
+                color: var(--muted);
+                font-size: 0.86rem;
+            }
+
+            /* Stepper */
+            .stepper {
+                margin: 8px 6px 0;
+            }
+            .stepnav {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+            .stepnav span {
+                font-size: 0.84rem;
+                color: var(--muted);
+            }
+            .navbtn {
+                flex: none;
+                height: 36px;
+                min-width: 36px;
+                padding: 0 12px;
+                border-radius: 12px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                cursor: pointer;
+                font-size: 0.9rem;
+                font-weight: 600;
+            }
+            .navbtn:disabled {
+                opacity: 0.35;
+                cursor: default;
+            }
+            .steps {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+            }
+            .step {
+                min-width: 0;
+                border: 1px solid var(--line);
+                background: var(--card);
+                border-radius: 12px;
+                padding: 7px 8px;
+                cursor: pointer;
+                font-size: 0.82rem;
+                color: var(--muted);
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .step i {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: var(--c);
+                flex: none;
+            }
+            .step b {
+                font-weight: 700;
+                color: var(--faint);
+                font-size: 0.74rem;
+            }
+            .step.visited b {
+                color: var(--c);
+            }
+            .step[aria-current="step"] {
+                border-color: var(--c);
+                color: var(--fg);
+                font-weight: 700;
+                box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent);
+            }
+            .twistbtn {
+                grid-column: 1 / -1;
+                justify-content: center;
+                border-style: dashed;
+                --c: var(--npc);
+            }
+            @media (max-width: 560px) {
+                .steps {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            /* Panel */
+            .panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                padding: 22px 22px 16px;
+                border-top: 6px solid var(--accent, var(--line));
+                transition: border-color 0.25s;
+            }
+            .kicker {
+                font-size: 0.76rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--accent, var(--muted));
+            }
+            .panel h2 {
+                margin: 2px 0 8px;
+                font-size: 1.55rem;
+                line-height: 1.2;
+            }
+            .plain {
+                margin: 0 0 14px;
+                font-size: 1.04rem;
+            }
+            .verdict {
+                display: grid;
+                grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+                gap: 8px;
+                margin: 0 0 14px;
+            }
+            @media (max-width: 520px) {
+                .v {
+                    padding: 7px 9px;
+                }
+                .v span {
+                    font-size: 0.64rem;
+                }
+                .v strong {
+                    font-size: 0.88rem;
+                }
+            }
+            .v {
+                border-radius: 12px;
+                padding: 8px 12px;
+                background: var(--soft);
+            }
+            .v span {
+                display: block;
+                font-size: 0.72rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+            .v strong {
+                font-size: 0.98rem;
+            }
+            .v.good {
+                background: var(--goodbg);
+            }
+            .v.good strong {
+                color: var(--good);
+            }
+            .v.bad {
+                background: var(--badbg);
+            }
+            .v.bad strong {
+                color: var(--bad);
+            }
+            .v.mid {
+                background: var(--midbg);
+            }
+            .v.mid strong {
+                color: var(--mid);
+            }
+            .note {
+                border-left: 4px solid var(--accent, var(--line));
+                background: var(--soft);
+                border-radius: 0 12px 12px 0;
+                padding: 10px 14px;
+                margin: 0 0 14px;
+            }
+            .note.strong {
+                font-weight: 700;
+            }
+            .label {
+                font-size: 0.72rem;
+                font-weight: 800;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                margin: 0 0 8px;
+            }
+            .examples {
+                display: grid;
+                gap: 8px;
+                margin: 0 0 14px;
+            }
+            .ex {
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                padding: 11px 14px;
+            }
+            .ex h3 {
+                margin: 0 0 3px;
+                font-size: 1rem;
+            }
+            .ex p {
+                margin: 0;
+                font-size: 0.95rem;
+                color: var(--fg);
+            }
+            .cta {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                border: 0;
+                border-radius: 12px;
+                padding: 11px 18px;
+                background: var(--trail);
+                color: #fff;
+                font-weight: 700;
+                cursor: pointer;
+                margin: 0 8px 12px 0;
+            }
+            .cta.ghost {
+                background: transparent;
+                color: var(--fg);
+                border: 1px solid var(--line);
+            }
+            details {
+                border-top: 1px solid var(--line);
+                padding: 10px 0 4px;
+            }
+            summary {
+                cursor: pointer;
+                font-weight: 700;
+                font-size: 0.95rem;
+                list-style: none;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            summary::-webkit-details-marker {
+                display: none;
+            }
+            summary::before {
+                content: "›";
+                display: inline-block;
+                transition: transform 0.15s;
+                color: var(--muted);
+                font-size: 1.1rem;
+                width: 10px;
+            }
+            details[open] summary::before {
+                transform: rotate(90deg);
+            }
+            details ul {
+                margin: 8px 0 6px;
+                padding-left: 22px;
+                font-size: 0.93rem;
+            }
+            details li {
+                margin: 0 0 6px;
+            }
+
+            a.src {
+                color: var(--focus);
+                text-decoration: underline;
+                text-decoration-thickness: 1px;
+                text-underline-offset: 3px;
+                text-decoration-color: color-mix(in srgb, var(--focus) 45%, transparent);
+            }
+            a.src:hover {
+                text-decoration-color: var(--focus);
+            }
+            a.src::after {
+                content: "↗";
+                font-size: 0.72em;
+                margin-left: 2px;
+                vertical-align: 0.25em;
+                opacity: 0.7;
+            }
+            #tip {
+                position: fixed;
+                z-index: 10;
+                max-width: 280px;
+                background: var(--fg);
+                color: var(--bg);
+                border-radius: 10px;
+                padding: 8px 11px;
+                font-size: 0.82rem;
+                line-height: 1.4;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+                pointer-events: none;
+            }
+            #tip small {
+                display: block;
+                opacity: 0.7;
+                margin-top: 2px;
+                font-size: 0.74rem;
+            }
+            #tip[hidden] {
+                display: none;
+            }
+
+            footer {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 0 24px 32px;
+                color: var(--faint);
+                font-size: 0.8rem;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #eyes,
+                .flag.here .cloth {
+                    animation: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>P vs NP, in plain English</h1>
+        </header>
+
+        <main>
+            <!-- ================= Map ================= -->
+            <section class="stage" aria-label="Map">
+                <svg
+                    id="map"
+                    viewBox="0 0 600 640"
+                    role="img"
+                    aria-label="Map of P, NP, NP-complete and NP-hard, with a dotted trail and four flags. Use the stop buttons below the map, or Tab to the flags.">
+                    <defs>
+                        <clipPath id="clipNP"><circle data-s="np" /></clipPath>
+                        <clipPath id="clipHard"><circle data-s="hard" /></clipPath>
+                        <mask id="mNotNP" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="640">
+                            <rect width="600" height="640" fill="#fff" />
+                            <circle data-s="np" fill="#000" />
+                        </mask>
+                        <mask id="mNotHard" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="640">
+                            <rect width="600" height="640" fill="#fff" />
+                            <circle data-s="hard" fill="#000" />
+                        </mask>
+                        <mask id="mNPrest" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="640">
+                            <rect width="600" height="640" fill="#fff" />
+                            <circle data-s="hard" fill="#000" />
+                            <circle data-s="p" fill="#000" />
+                        </mask>
+                        <pattern id="stripes" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)">
+                            <rect width="14" height="14" style="fill: var(--npc)" fill-opacity=".55" />
+                            <rect width="7" height="14" style="fill: var(--p)" fill-opacity=".8" />
+                        </pattern>
+                    </defs>
+
+                    <!-- regions -->
+                    <g>
+                        <circle id="rHard" class="region" data-s="hard" mask="url(#mNotNP)" style="fill: var(--hard)" />
+                        <circle id="rNP" class="region" data-s="np" mask="url(#mNPrest)" style="fill: var(--np)" />
+                        <circle id="rNPC" class="region" data-s="hard" clip-path="url(#clipNP)" style="fill: var(--npc)" />
+                        <circle id="rP" class="region" data-s="p" mask="url(#mNotHard)" style="fill: var(--p)" />
+                        <g clip-path="url(#clipNP)">
+                            <circle id="rOverlap" class="region" data-s="p" clip-path="url(#clipHard)" fill="url(#stripes)" />
+                        </g>
+                    </g>
+                    <g>
+                        <circle class="outline" data-s="hard" style="stroke: var(--hard)" />
+                        <circle class="outline" data-s="np" style="stroke: var(--np)" />
+                        <circle class="outline" data-s="p" style="stroke: var(--p)" />
+                    </g>
+
+                    <!-- region names -->
+                    <g>
+                        <text class="name" id="nHard" font-size="24">NP-hard</text>
+                        <text class="name" id="nNPC" font-size="18">NP-complete</text>
+                        <text class="name" id="nBand" font-size="16">NP, but not P</text>
+                        <text class="name" id="nP" font-size="24">P</text>
+                        <text class="name sub" id="nNP">NP</text>
+                        <text class="name" id="nMerged" font-size="22">P = NP = NP-complete</text>
+                    </g>
+
+                    <!-- trail + flags -->
+                    <g class="travel">
+                        <path id="trailPath" fill="none" stroke="none" />
+                        <g id="dots"></g>
+                        <g id="flags"></g>
+                    </g>
+
+                    <g
+                        class="poi"
+                        id="halt"
+                        transform="translate(185,150)"
+                        tabindex="0"
+                        role="button"
+                        aria-label="The halting problem">
+                        <circle class="hit" r="20" />
+                        <circle class="ring" r="6.5" />
+                        <circle class="core" r="2.6" />
+                        <text y="22">Halting problem</text>
+                    </g>
+
+                    <g id="fx" pointer-events="none"></g>
+
+                    <!-- player -->
+                    <g id="player" class="travel">
+                        <ellipse id="pshadow" rx="11" ry="3.5" cy="0" />
+                        <g id="pbody">
+                            <g id="pface">
+                                <circle class="skin" r="12.5" />
+                                <path class="hat" d="M-14,-8 Q0,-12 14,-8 Q8,-6 0,-6.5 Q-8,-6 -14,-8 Z" />
+                                <path class="hat" d="M-8,-8.5 Q-7,-21 0,-21 Q7,-21 8,-8.5 Z" />
+                                <g id="eyes">
+                                    <circle class="eye" cx="-4" cy="-1" r="2" />
+                                    <circle class="eye" cx="4" cy="-1" r="2" />
+                                </g>
+                                <path class="mouth" d="M-4,4.5 Q0,8 4,4.5" />
+                            </g>
+                        </g>
+                    </g>
+                </svg>
+
+                <p class="story" id="story" aria-live="polite"></p>
+
+                <div class="stepper">
+                    <div class="stepnav">
+                        <button class="navbtn" id="prev" aria-label="Previous stop">←</button>
+                        <span id="stepText">4 stops</span>
+                        <button class="navbtn" id="next" aria-label="Next stop">Next stop →</button>
+                    </div>
+                    <div class="steps" id="steps" role="group" aria-label="Stops"></div>
+                </div>
+            </section>
+
+            <!-- ================= Panel ================= -->
+            <section>
+                <article class="panel" id="panel" aria-live="polite">
+                    <div class="kicker" id="kicker"></div>
+                    <h2 id="title"></h2>
+                    <p class="plain" id="plain"></p>
+                    <div id="ctaWrap"></div>
+                    <div class="verdict" id="verdict"></div>
+                    <div id="body"></div>
+                    <details id="deeper">
+                        <summary>Go deeper</summary>
+                        <ul id="deeperList"></ul>
+                    </details>
+                </article>
+                <div id="tip" role="tooltip" hidden></div>
+            </section>
+        </main>
+
+        <footer>
+            Simplified for intuition: P, NP and NP-complete are formally about yes/no questions, and “quick” means the work grows
+            polynomially with the size of the input. Facts current as of November 2026.
+        </footer>
+
+        <script>
+            (function () {
+                "use strict";
+                const $ = id => document.getElementById(id);
+                const svg = $("map");
+                const NS = "http://www.w3.org/2000/svg";
+                const clone = o => JSON.parse(JSON.stringify(o));
+                const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+                // ================= Link destinations (tooltip text, URL) =================
+                // In content strings, write [visible text](key) to make an inline link.
+                const S = {
+                    sorting: ["Wikipedia · Sorting algorithm", "https://en.wikipedia.org/wiki/Sorting_algorithm"],
+                    dijkstra: ["Original paper · Dijkstra (1959), Numerische Mathematik", "https://doi.org/10.1007/BF01386390"],
+                    clay: [
+                        "Clay Mathematics Institute · official P vs NP prize page",
+                        "https://www.claymath.org/millennium/p-vs-np/"
+                    ],
+                    pvnp: ["Wikipedia · P versus NP problem", "https://en.wikipedia.org/wiki/P_versus_NP_problem"],
+                    rsa78: [
+                        "Original paper · Rivest, Shamir & Adleman (1978), Communications of the ACM",
+                        "https://doi.org/10.1145/359340.359342"
+                    ],
+                    gnfs: ["Wikipedia · General number field sieve", "https://en.wikipedia.org/wiki/General_number_field_sieve"],
+                    rsa250: [
+                        "Blog · Schneier on Security, “RSA-250 Factored” (2020)",
+                        "https://www.schneier.com/blog/archives/2020/04/rsa-250_factore.html"
+                    ],
+                    rsa260: [
+                        "Blog · Klaus Schmeh on the new RSA-260 record (Sept 2026)",
+                        "https://klausschmeh.net/new-world-record-in-factoring-rsa-numbers/"
+                    ],
+                    rsa260c: [
+                        "News · Crypto Briefing on how RSA-260 was factored (2026)",
+                        "https://cryptobriefing.com/rsa-cryptosystem-classical-attack-gpu-factoring/"
+                    ],
+                    rsanums: [
+                        "Wikipedia · RSA numbers, with the list of factored challenges",
+                        "https://en.wikipedia.org/wiki/RSA_numbers"
+                    ],
+                    intfact: [
+                        "Wikipedia · Integer factorization (complexity section)",
+                        "https://en.wikipedia.org/wiki/Integer_factorization"
+                    ],
+                    shor: ["Original paper · Shor (1994/1997), on arXiv", "https://arxiv.org/abs/quant-ph/9508027"],
+                    gidney: ["Research paper · Gidney (2025), Google Quantum AI, on arXiv", "https://arxiv.org/abs/2505.15917"],
+                    nist: [
+                        "NIST · announcement of IR 8547, the final post-quantum transition plan (Oct 2026)",
+                        "https://csrc.nist.gov/news/2026/transition-to-pqc-standards-nist-ir-8547"
+                    ],
+                    rumor: [
+                        "News · NextBigFuture on the factoring rumours (26 Nov 2026)",
+                        "https://www.nextbigfuture.com/2026/11/credible-rumors-that-factoring-is-solved-which-shakes-financial-foundations.html"
+                    ],
+                    yato: [
+                        "Research paper · Yato & Seta (2003), IEICE Transactions",
+                        "https://global.ieice.org/en_transactions/fundamentals/10.1587/e86-a_5_1052/_p"
+                    ],
+                    karp: [
+                        "Original paper · Karp (1972), “Reducibility among combinatorial problems”",
+                        "https://doi.org/10.1007/978-1-4684-2001-2_9"
+                    ],
+                    cook: [
+                        "Original paper · Cook (1971), “The complexity of theorem-proving procedures”",
+                        "https://doi.org/10.1145/800157.805047"
+                    ],
+                    binpack: ["Wikipedia · Bin packing problem", "https://en.wikipedia.org/wiki/Bin_packing_problem"],
+                    garey: [
+                        "Wikipedia · the book Computers and Intractability (Garey & Johnson, 1979)",
+                        "https://en.wikipedia.org/wiki/Computers_and_Intractability"
+                    ],
+                    bgiz: [
+                        "Research paper (PDF) · Bernstein, Givan, Immerman & Zilberstein (2002)",
+                        "https://people.cs.umass.edu/~immerman/pub/bgiz.pdf"
+                    ],
+                    hier: ["Wikipedia · Time hierarchy theorem", "https://en.wikipedia.org/wiki/Time_hierarchy_theorem"],
+                    halting: ["Wikipedia · Halting problem", "https://en.wikipedia.org/wiki/Halting_problem"],
+                    turing: [
+                        "Original paper · Turing (1936), “On Computable Numbers”, Proceedings of the London Mathematical Society",
+                        "https://doi.org/10.1112/plms/s2-42.1.230"
+                    ]
+                };
+
+                const FAST = ["Fast", "good"],
+                    SLOW_B = ["Slow (believed)", "bad"],
+                    SLOW_P = ["Slow (proven)", "bad"],
+                    NOTQ = ["Not quickly (proven)", "bad"];
+                const ALL_NO = ["No", "good"],
+                    ALL_NO_B = ["No (believed)", "mid"],
+                    ALL_YES = ["Yes", "bad"];
+
+                // ================= Content =================
+                const REGIONS = {
+                    p: {
+                        stop: 0,
+                        kicker: "Stop 1 of 4 · Quick to solve",
+                        title: "P",
+                        color: "--p",
+                        plain: "Problems a computer can solve quickly, even when they get big.",
+                        verdict: [FAST, FAST, ALL_NO],
+                        strongNote:
+                            "Everything in P is automatically in NP: if you can solve it fast, you can check an answer fast.",
+                        examples: [
+                            [
+                                "Sorting numbers in Excel",
+                                "A million rows sort in the blink of an eye. Computers need about n·log n comparisons to sort, the [proven best](sorting) for comparison-based sorting."
+                            ],
+                            [
+                                "Shortest route on a map",
+                                "Finding the shortest route through a city’s streets is fast too ([Dijkstra’s algorithm](dijkstra), 1959)."
+                            ]
+                        ]
+                    },
+                    npRest: {
+                        stop: 1,
+                        kicker: "Stop 2 of 4 · Easy to check, hard to do",
+                        title: "NP, but not P",
+                        color: "--np",
+                        plain: "If someone hands you an answer, you can check it quickly. Finding that answer yourself is believed to be hard.",
+                        verdict: [FAST, SLOW_B, ALL_NO_B],
+                        examples: [
+                            [
+                                "Factoring numbers (cracking RSA)",
+                                "RSA encryption rests on two huge secret primes multiplied together. Checking a guess is one multiplication; finding the primes from scratch is the hard part."
+                            ]
+                        ],
+                        rsa: true,
+                        note: "Factoring is definitely in NP. What nobody has proven is that it’s outside P: proving that for any problem would settle P vs NP and win the [$1 million prize](clay). That’s why it says “believed”.",
+                        deeper: [
+                            "The difference from NP-complete: a fast way to factor would break RSA, but as far as anyone knows it would not give fast solutions to Sudoku, timetabling or the rest of NP. A fast Sudoku solver would.",
+                            "Factoring sits in both NP and co-NP, the main reason experts believe it is [not NP-complete](intfact)."
+                        ]
+                    },
+                    npc: {
+                        stop: 2,
+                        kicker: "Stop 3 of 4 · The hardest problems in NP",
+                        title: "NP-complete",
+                        color: "--npc",
+                        plain: "Where NP meets NP-hard: quick to check, believed hard to solve, and every other NP problem can be translated into them.",
+                        verdict: [FAST, SLOW_B, ALL_YES],
+                        examples: [
+                            [
+                                "Sudoku",
+                                "Checking a filled-in grid is easy at any size. Solving gets out of hand as grids grow: 16×16, 25×25, 100×100… ([Yato & Seta, 2003](yato))."
+                            ],
+                            [
+                                "Exam timetabling",
+                                "Fitting every exam into a fixed number of time slots so no student has two at once. It’s [graph colouring](karp) in disguise (Karp, 1972)."
+                            ],
+                            [
+                                "Packing vans",
+                                "Packing boxes into as few vans as possible. Checking a packing plan is easy; finding the best one is not ([bin packing](binpack))."
+                            ]
+                        ],
+                        note: "They’re all the same problem in disguise: a fast solver for any one of them would give a fast solver for every NP problem, RSA included.",
+                        deeper: [
+                            "The Sudoku result covers generalized n²×n² grids. A fixed 9×9 grid is small enough for a computer to solve instantly.",
+                            "The first problem proven NP-complete was Boolean satisfiability ([Cook, 1971](cook)). The classic catalogue of hundreds more is [Garey & Johnson (1979)](garey)."
+                        ]
+                    },
+                    hardOnly: {
+                        stop: 3,
+                        kicker: "Stop 4 of 4 · Hard to do, hard even to check",
+                        title: "NP-hard, outside NP",
+                        color: "--hard",
+                        plain: "At least as hard as everything in NP, and so hard that you can’t even check an answer quickly.",
+                        verdict: [NOTQ, SLOW_P, ALL_YES],
+                        examples: [
+                            [
+                                "Literally any business with a few employees",
+                                "Coordinating a team of robots that can’t fully talk to each other. The formal name is the decentralized POMDP (Dec-POMDP). [Bernstein et al. (2002)](bgiz) proved the finite-horizon version is NEXPTIME-complete."
+                            ]
+                        ],
+                        note: "P sits inside NP, so anything outside NP is automatically outside P. Here the hardness is proven, not just believed.",
+                        deeper: [
+                            "NP ≠ NEXPTIME is a proven theorem (the [nondeterministic time hierarchy](hier)), so the Dec-POMDP sits outside NP however P vs NP turns out."
+                        ]
+                    }
+                };
+
+                const HALT = {
+                    kicker: "Also in NP-hard · outside NP",
+                    title: "The halting problem",
+                    color: "--hard",
+                    plain: "Will this program ever finish, or run forever? No algorithm can answer that for every program: the [halting problem](halting) is undecidable ([Turing, 1936](turing)).",
+                    verdict: [
+                        ["Not quickly (proven)", "bad"],
+                        ["Impossible (proven)", "bad"],
+                        ["Yes", "bad"]
+                    ],
+                    note: "It lives inside NP-hard, outside NP. Any NP problem can be turned into a halting question: write a program that tries every possible answer and stops when one works. So it’s at least as hard as all of NP, and then some.",
+                    deeper: [
+                        "Not in NP: problems in NP can always be solved, given enough time. The halting problem can’t be solved at all.",
+                        "Even if P = NP, it stays exactly where it is."
+                    ]
+                };
+
+                const TWIST = {
+                    kicker: "Plot twist",
+                    title: "What if P = NP?",
+                    color: "--npc",
+                    plain: "Then everything that’s quick to check is also quick to solve. P and NP-complete grow at the same time and end up as the same circle (the stripes).",
+                    verdict: [FAST, FAST],
+                    note: "Sudoku, exam timetables and breaking RSA would all become as simple as sorting a spreadsheet with cat names. Managing large corporations would still be hard. NP-hard, that’s what she said.",
+                    deeper: [
+                        "The NP-hard problems outside NP don’t move: [NP ≠ NEXPTIME](hier) holds either way.",
+                        "Most researchers believe P ≠ NP, but nobody has proven it either way. It’s a [Clay Millennium Prize Problem](clay) worth $1 million."
+                    ]
+                };
+
+                const INTRO = {
+                    kicker: "How to use",
+                    title: "If an answer is easy to check, is it also easy to find?",
+                    color: null,
+                    plain: "That’s the [P vs NP question](pvnp). Each region on the map is a family of problems. Start in P and visit each flag.",
+                    note: "Click a flag or a region, or use the ← → keys."
+                };
+
+                const RSA_FACTS = [
+                    [
+                        "How it works",
+                        "Your public key contains n = p × q, two huge secret primes multiplied together. Anyone can use n to encrypt; only someone who knows p and q can decrypt ([Rivest, Shamir & Adleman, 1978](rsa78))."
+                    ],
+                    [
+                        "The check",
+                        "Multiplying the two ~309-digit primes of a 2048-bit key takes a computer a tiny fraction of a second."
+                    ],
+                    [
+                        "The solve",
+                        "The best known classical method, the [general number field sieve](gnfs), beats brute force but isn’t polynomial."
+                    ],
+                    [
+                        "Records",
+                        "[RSA-250](rsa250) (829 bits) fell in Feb 2020 after about 2,700 CPU core-years. In Sept 2026, [RSA-260](rsa260) (862 bits) was factored on GPUs for [roughly $400,000](rsa260c) of compute, and [RSA-896](rsanums) (896 bits) soon after."
+                    ],
+                    [
+                        "Real keys",
+                        "Standard keys are 2048 bits (617 digits), more than twice the record, and difficulty grows much faster than the bit count."
+                    ],
+                    [
+                        "Quantum",
+                        "[Shor’s algorithm](shor) (1994) factors in polynomial time on a quantum computer. A [2025 estimate](gidney) puts RSA-2048 at under a week with under a million noisy qubits, far beyond today’s machines."
+                    ],
+                    [
+                        "Policy",
+                        "[NIST’s final transition plan](nist) (Oct 2026) deprecates RSA after 2030 and disallows it after 2035."
+                    ],
+                    [
+                        "Rumours",
+                        "In late Nov 2026 there were [unconfirmed rumours](rumor) of a fast factoring algorithm. Nothing has been published or demonstrated."
+                    ],
+                    ["Status", "Nobody has proven factoring is outside P. It’s believed, not known."]
+                ];
+
+                const STOPS = ["p", "npRest", "npc", "hardOnly"];
+                const STOP_LABELS = ["P", "NP, but not P", "NP-complete", "NP-hard"];
+                const STOP_COLORS = ["--p", "--np", "--npc", "--hard"];
+                const REGION_ELS = {
+                    p: ["rP"],
+                    npRest: ["rNP"],
+                    npc: ["rNPC"],
+                    hardOnly: ["rHard"],
+                    merged: ["rP", "rNPC", "rNP", "rOverlap"]
+                };
+
+                // ================= Geometry (true circles) =================
+                const WORLDS = {
+                    neq: {
+                        hard: { cx: 300, cy: 205, r: 190 },
+                        np: { cx: 300, cy: 435, r: 190 },
+                        p: { cx: 300, cy: 530, r: 80 },
+                        names: {
+                            nHard: [300, 72, 1],
+                            nNPC: [300, 300, 1],
+                            nBand: [300, 422, 1],
+                            nP: [300, 512, 1],
+                            nNP: [126, 440, 1],
+                            nMerged: [300, 430, 0]
+                        }
+                    },
+                    contact: {
+                        hard: { cx: 300, cy: 222, r: 200 },
+                        np: { cx: 300, cy: 435, r: 190 },
+                        p: { cx: 300, cy: 520, r: 100 },
+                        names: {
+                            nHard: [300, 76, 1],
+                            nNPC: [300, 330, 1],
+                            nBand: [300, 422, 0],
+                            nP: [300, 505, 1],
+                            nNP: [126, 440, 1],
+                            nMerged: [300, 430, 0]
+                        }
+                    },
+                    eq: {
+                        hard: { cx: 300, cy: 340, r: 296 },
+                        np: { cx: 300, cy: 435, r: 190 },
+                        p: { cx: 300, cy: 435, r: 190 },
+                        names: {
+                            nHard: [300, 112, 1],
+                            nNPC: [300, 300, 0],
+                            nBand: [300, 422, 0],
+                            nP: [300, 505, 0],
+                            nNP: [126, 440, 0],
+                            nMerged: [300, 430, 1]
+                        }
+                    }
+                };
+
+                // Trail waypoints. Flags stand exactly on waypoints 0, 2, 4 and 6.
+                const WAY = [
+                    [300, 590],
+                    [405, 566],
+                    [452, 462],
+                    [372, 398],
+                    [216, 336],
+                    [228, 236],
+                    [375, 150]
+                ];
+                const FLAG_IDX = [0, 2, 4, 6]; // flag 1 is the very first dot of the trail
+                const DOT_GAP = 11; // target spacing between dots
+                const PLAYER_BACK = 36; // the player stops this far before a flag, on the trail
+
+                // ================= State =================
+                let world = "neq",
+                    cur = clone(WORLDS.neq);
+                let view = { kind: "intro" };
+                let visited = new Set();
+                let hov = null,
+                    geoAnim = null,
+                    runId = 0,
+                    walkAnim = null,
+                    walkId = 0;
+                let L = 0,
+                    revealed = 0,
+                    atStop = -1;
+
+                // ================= Helpers =================
+                function el(tag, cls, text) {
+                    const e = document.createElement(tag);
+                    if (cls) e.className = cls;
+                    if (text != null) e.textContent = text;
+                    return e;
+                }
+                function sv(tag, attrs) {
+                    const e = document.createElementNS(NS, tag);
+                    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+                    return e;
+                }
+                const lerp = (a, b, t) => a + (b - a) * t;
+                const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+                function rich(parent, str) {
+                    parent.textContent = "";
+                    const re = /\[([^\]]+)\]\((\w+)\)/g;
+                    let last = 0,
+                        m;
+                    while ((m = re.exec(str))) {
+                        if (m.index > last) parent.appendChild(document.createTextNode(str.slice(last, m.index)));
+                        const src = S[m[2]];
+                        if (src) {
+                            const a = el("a", "src", m[1]);
+                            a.href = src[1];
+                            a.target = "_blank";
+                            a.rel = "noopener noreferrer";
+                            a.dataset.tip = src[0];
+                            parent.appendChild(a);
+                        } else parent.appendChild(document.createTextNode(m[1]));
+                        last = re.lastIndex;
+                    }
+                    if (last < str.length) parent.appendChild(document.createTextNode(str.slice(last)));
+                    return parent;
+                }
+
+                // ================= Regions =================
+                const shapeEls = {};
+                ["hard", "np", "p"].forEach(k => (shapeEls[k] = Array.from(svg.querySelectorAll('[data-s="' + k + '"]'))));
+                function draw() {
+                    for (const k in shapeEls) {
+                        const g = cur[k];
+                        shapeEls[k].forEach(e => {
+                            e.setAttribute("cx", g.cx);
+                            e.setAttribute("cy", g.cy);
+                            e.setAttribute("r", Math.max(0, g.r));
+                        });
+                    }
+                    for (const id in cur.names) {
+                        const t = $(id);
+                        if (!t) continue;
+                        const [x, y, o] = cur.names[id];
+                        t.setAttribute("x", x);
+                        t.setAttribute("y", y);
+                        t.style.opacity = o;
+                        t.style.visibility = o < 0.02 ? "hidden" : "visible";
+                    }
+                }
+                function tween(to, dur, done) {
+                    const from = clone(cur),
+                        start = performance.now();
+                    if (REDUCED) dur = 1;
+                    (function step(now) {
+                        const t = ease(Math.min(1, (now - start) / dur));
+                        ["hard", "np", "p"].forEach(k => {
+                            for (const f of ["cx", "cy", "r"]) cur[k][f] = lerp(from[k][f], to[k][f], t);
+                        });
+                        for (const id in to.names) cur.names[id] = from.names[id].map((v, i) => lerp(v, to.names[id][i], t));
+                        draw();
+                        if (t < 1) geoAnim = requestAnimationFrame(step);
+                        else done && done();
+                    })(start);
+                }
+                function jiggle(dur, done) {
+                    if (REDUCED) {
+                        done && done();
+                        return;
+                    }
+                    const base = clone(cur),
+                        start = performance.now();
+                    (function step(now) {
+                        const t = Math.min(1, (now - start) / dur),
+                            off = 14 * Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t);
+                        cur.p.cy = base.p.cy - off;
+                        cur.hard.cy = base.hard.cy + off;
+                        draw();
+                        if (t < 1) geoAnim = requestAnimationFrame(step);
+                        else {
+                            cur = base;
+                            draw();
+                            done && done();
+                        }
+                    })(start);
+                }
+                const STORY = {
+                    "eq:grow": "P and NP-complete grow at the same time…",
+                    "eq:jiggle": "…and unwillingly intersect in NP…",
+                    "eq:merge": "…until they’re the same circle.",
+                    "eq:done": "P = NP = NP-complete.",
+                    "neq:rew": "",
+                    "neq:done": ""
+                };
+                const PLANS = {
+                    eq: [
+                        { to: "contact", dur: 1300, key: "grow" },
+                        { jiggle: true, dur: 1200, key: "jiggle" },
+                        { to: "eq", dur: 1600, key: "merge" }
+                    ],
+                    neq: [
+                        { to: "contact", dur: 800, key: "rew" },
+                        { to: "neq", dur: 800, key: "rew" }
+                    ]
+                };
+                function setWorld(w) {
+                    if (w === world) return;
+                    world = w;
+                    svg.classList.toggle("twist", w === "eq");
+                    if (geoAnim) cancelAnimationFrame(geoAnim);
+                    const id = ++runId,
+                        plan = PLANS[w];
+                    let i = 0;
+                    (function next() {
+                        if (id !== runId) return;
+                        if (i >= plan.length) {
+                            $("story").textContent = STORY[w + ":done"];
+                            return;
+                        }
+                        const s = plan[i++];
+                        $("story").textContent = STORY[w + ":" + s.key];
+                        s.jiggle ? jiggle(s.dur, next) : tween(WORLDS[s.to], s.dur, next);
+                    })();
+                }
+
+                // ================= Trail =================
+                // 1) a smooth base route through WAY; 2) a gentle side-to-side swing between flags,
+                //    with a whole number of half-waves per stretch so the swing is exactly zero at every flag;
+                // 3) the final trail is a smooth curve through those points.
+                const SWING_AMP = 13; // how far the trail swings to each side
+                const SWING_LEN = 52; // length of one half-wave (one swing left or right)
+                const SAMPLE = 5; // sampling step along the base route
+                function crSeg(P, i) {
+                    const p0 = P[i - 1] || P[i],
+                        p1 = P[i],
+                        p2 = P[i + 1],
+                        p3 = P[i + 2] || P[i + 1];
+                    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+                    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+                    return (
+                        " C" +
+                        c1.map(v => v.toFixed(2)).join(",") +
+                        " " +
+                        c2.map(v => v.toFixed(2)).join(",") +
+                        " " +
+                        p2.map(v => v.toFixed(2)).join(",")
+                    );
+                }
+                function smooth(P) {
+                    let d = "M" + P[0].join(",");
+                    for (let i = 0; i < P.length - 1; i++) d += crSeg(P, i);
+                    return d;
+                }
+                function cumLengths(P) {
+                    const m = sv("path");
+                    svg.appendChild(m);
+                    const out = [0];
+                    for (let i = 0; i < P.length - 1; i++) {
+                        m.setAttribute("d", "M" + P[i].join(",") + crSeg(P, i));
+                        out.push(out[i] + m.getTotalLength());
+                    }
+                    m.remove();
+                    return out;
+                }
+                const base = sv("path", { d: smooth(WAY) });
+                svg.appendChild(base);
+                const baseWayL = cumLengths(WAY);
+                const baseFlagL = FLAG_IDX.map(i => baseWayL[i]);
+                const PTS = [],
+                    FLAG_PT = [];
+                for (let s = 0; s < baseFlagL.length - 1; s++) {
+                    const a = baseFlagL[s],
+                        b = baseFlagL[s + 1],
+                        len = b - a;
+                    const halves = Math.max(2, Math.round(len / SWING_LEN)),
+                        n = Math.ceil(len / SAMPLE);
+                    for (let k = s === 0 ? 0 : 1; k <= n; k++) {
+                        const l = a + (len * k) / n,
+                            p = base.getPointAtLength(l);
+                        const p1 = base.getPointAtLength(Math.max(0, l - 1)),
+                            p2 = base.getPointAtLength(Math.min(base.getTotalLength(), l + 1));
+                        let tx = p2.x - p1.x,
+                            ty = p2.y - p1.y;
+                        const tl = Math.hypot(tx, ty) || 1;
+                        tx /= tl;
+                        ty /= tl;
+                        const off = k === 0 || k === n ? 0 : SWING_AMP * Math.sin((Math.PI * halves * k) / n);
+                        PTS.push([+(p.x - ty * off).toFixed(2), +(p.y + tx * off).toFixed(2)]);
+                        if (k === 0 || k === n) FLAG_PT.push(PTS.length - 1);
+                    }
+                }
+                base.remove();
+                const trail = $("trailPath");
+                trail.setAttribute("d", smooth(PTS));
+                const ptsL = cumLengths(PTS);
+                const FLAG_L = FLAG_PT.map(i => ptsL[i]);
+
+                // Dots: each span between flags gets an exact whole number of gaps, so a dot sits on every flag base.
+                const dotsG = $("dots"),
+                    dots = [];
+                const anchors = FLAG_L.slice(); // starts at 0: flag 1
+                for (let s = 0; s < anchors.length - 1; s++) {
+                    const a = anchors[s],
+                        b = anchors[s + 1],
+                        n = Math.max(2, Math.round((b - a) / DOT_GAP));
+                    for (let k = s === 0 ? 0 : 1; k <= n; k++) {
+                        const len = a + ((b - a) * k) / n,
+                            pt = trail.getPointAtLength(len);
+                        const c = sv("circle", { class: "dot", cx: pt.x.toFixed(2), cy: pt.y.toFixed(2), r: 2.2 });
+                        dotsG.appendChild(c);
+                        dots.push({ len, c });
+                    }
+                }
+                function paintDots() {
+                    dots.forEach(o => o.c.classList.toggle("done", o.len <= revealed + 0.5));
+                }
+
+                // Flags: pole base drawn exactly at the trail point.
+                const flagG = $("flags"),
+                    flagEls = [];
+                FLAG_L.forEach((len, i) => {
+                    const pt = trail.getPointAtLength(len),
+                        x = +pt.x.toFixed(2),
+                        y = +pt.y.toFixed(2);
+                    const g = sv("g", {
+                        "class": "flag",
+                        "transform": "translate(" + x + "," + y + ")",
+                        "tabindex": "0",
+                        "role": "button",
+                        "aria-label": "Stop " + (i + 1) + ": " + STOP_LABELS[i]
+                    });
+                    g.appendChild(sv("rect", { class: "hit", x: -8, y: -38, width: 38, height: 44 }));
+                    g.appendChild(sv("line", { class: "pole", x1: 0, y1: 0, x2: 0, y2: -34 }));
+                    const cloth = sv("path", { class: "cloth", d: "M0,-34 L25,-26 L0,-18 Z" });
+                    cloth.style.fill = "var(" + STOP_COLORS[i] + ")";
+                    g.appendChild(cloth);
+                    const t = sv("text", { x: 8, y: -26 });
+                    t.textContent = String(i + 1);
+                    g.appendChild(t);
+                    g.appendChild(sv("circle", { class: "base", r: 3 }));
+                    g.addEventListener("click", e => {
+                        e.stopPropagation();
+                        goStop(i);
+                    });
+                    g.addEventListener("keydown", e => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            goStop(i);
+                        }
+                    });
+                    flagG.appendChild(g);
+                    flagEls.push(g);
+                });
+
+                // ================= Player =================
+                const player = $("player"),
+                    pbody = $("pbody"),
+                    pface = $("pface");
+                const PLAYER_L = FLAG_L.map(l => Math.max(0, l - PLAYER_BACK));
+                let facing = 1;
+                function placePlayer(len, bob) {
+                    const pt = trail.getPointAtLength(Math.max(0, Math.min(trail.getTotalLength(), len)));
+                    const side = -24 * Math.max(0, 1 - len / PLAYER_BACK); // at the start, stand beside flag 1 instead of on its pole
+                    player.setAttribute("transform", "translate(" + (pt.x + side).toFixed(1) + "," + pt.y.toFixed(1) + ")");
+                    pbody.setAttribute("transform", "translate(0," + (-14 - (bob || 0)).toFixed(1) + ")");
+                    pface.setAttribute("transform", "scale(" + facing + ",1)");
+                }
+                function walkTo(targetL, revealTo, done) {
+                    if (walkAnim) cancelAnimationFrame(walkAnim);
+                    const id = ++walkId,
+                        from = L,
+                        dist = Math.abs(targetL - from);
+                    const finish = () => {
+                        L = targetL;
+                        revealed = Math.max(revealed, revealTo);
+                        paintDots();
+                        placePlayer(L, 0);
+                        done && done();
+                    };
+                    if (dist < 1 || REDUCED) {
+                        finish();
+                        return;
+                    }
+                    const dur = Math.max(600, dist / 0.22),
+                        start = performance.now();
+                    let prevX = trail.getPointAtLength(from).x;
+                    (function step(now) {
+                        if (id !== walkId) return;
+                        const raw = Math.min(1, (now - start) / dur);
+                        L = lerp(from, targetL, ease(raw));
+                        revealed = Math.max(revealed, L);
+                        paintDots();
+                        const x = trail.getPointAtLength(L).x;
+                        if (Math.abs(x - prevX) > 0.4) facing = x > prevX ? 1 : -1;
+                        prevX = x;
+                        placePlayer(L, Math.abs(Math.sin((raw * dur) / 95)) * 5);
+                        if (raw < 1) walkAnim = requestAnimationFrame(step);
+                        else finish();
+                    })(start);
+                }
+
+                const fx = $("fx");
+                function burst(x, y, colors) {
+                    if (REDUCED) return;
+                    const parts = [],
+                        n = 12;
+                    for (let i = 0; i < n; i++) {
+                        const a = (Math.PI * 2 * i) / n + Math.random() * 0.4,
+                            dd = 22 + Math.random() * 14;
+                        const c = sv("circle", { cx: x, cy: y, r: 2.4 });
+                        c.style.fill = colors[i % colors.length];
+                        fx.appendChild(c);
+                        parts.push({ c, a, dd });
+                    }
+                    const start = performance.now();
+                    (function step(now) {
+                        const t = Math.min(1, (now - start) / 650),
+                            e = 1 - Math.pow(1 - t, 3);
+                        parts.forEach(p => {
+                            p.c.setAttribute("cx", x + Math.cos(p.a) * p.dd * e);
+                            p.c.setAttribute("cy", y + Math.sin(p.a) * p.dd * e);
+                            p.c.style.opacity = 1 - t;
+                        });
+                        if (t < 1) requestAnimationFrame(step);
+                        else parts.forEach(p => p.c.remove());
+                    })(start);
+                }
+
+                // ================= Navigation =================
+                function goStop(i) {
+                    if (i === 4) return goTwist();
+                    view = { kind: "stop", i };
+                    const wasEq = world === "eq";
+                    setWorld("neq");
+                    render();
+                    const go = () => walkTo(PLAYER_L[i], FLAG_L[i], () => arrive(i));
+                    if (wasEq && !REDUCED) setTimeout(go, 1600);
+                    else go();
+                }
+                function arrive(i) {
+                    atStop = i;
+                    visited.add(i);
+                    const pt = trail.getPointAtLength(FLAG_L[i]);
+                    burst(pt.x + 8, pt.y - 26, ["var(" + STOP_COLORS[i] + ")", "var(--trail)"]);
+                    renderMarkers();
+                }
+                function goTwist() {
+                    view = { kind: "twist" };
+                    setWorld("eq");
+                    render();
+                }
+                function currentStep() {
+                    return view.kind === "stop" ? view.i : view.kind === "twist" ? 4 : -1;
+                }
+
+                // ================= Rendering =================
+                function selectedRegion() {
+                    if (view.kind === "stop") return STOPS[view.i];
+                    if (view.kind === "twist") return "merged";
+                    if (view.kind === "regionInfo") return view.key;
+                    if (view.kind === "halt") return "hardOnly";
+                    return null;
+                }
+                function render() {
+                    const r = selectedRegion();
+                    svg.classList.toggle("has-sel", !!r);
+                    document.querySelectorAll(".region").forEach(e => e.classList.remove("on"));
+                    if (r)
+                        (REGION_ELS[r] || []).forEach(id => {
+                            const e = $(id);
+                            if (e) e.classList.add("on");
+                        });
+                    renderPanel();
+                    renderMarkers();
+                }
+                function renderMarkers() {
+                    flagEls.forEach((f, i) => f.classList.toggle("here", view.kind === "stop" && view.i === i));
+                    const h = document.getElementById("halt");
+                    if (h) h.classList.toggle("sel", view.kind === "halt");
+                    const idx = currentStep();
+                    Array.from(stepsBox.children).forEach((b, i) => {
+                        if (i === idx) b.setAttribute("aria-current", "step");
+                        else b.removeAttribute("aria-current");
+                        b.classList.toggle("visited", visited.has(i));
+                    });
+                    $("prev").disabled = idx <= 0;
+                    $("next").disabled = idx === 4;
+                    $("next").textContent = idx < 0 ? "Start →" : idx === 3 ? "Plot twist →" : "Next stop →";
+                    $("stepText").textContent = idx < 0 ? "4 stops" : idx === 4 ? "Plot twist" : "Stop " + (idx + 1) + " of 4";
+                }
+
+                function setVerdict(v) {
+                    const box = $("verdict");
+                    box.innerHTML = "";
+                    box.style.display = v ? "" : "none";
+                    if (!v) return;
+                    box.style.setProperty("--cols", v.length);
+                    const labels = ["Check an answer", "Find an answer", "As hard as all of NP?"];
+                    v.map((val, i) => [labels[i], val]).forEach(([lab, [txt, k]]) => {
+                        const b = el("div", "v " + k);
+                        b.appendChild(el("span", null, lab));
+                        b.appendChild(el("strong", null, txt));
+                        box.appendChild(b);
+                    });
+                }
+                function setDeeper(list) {
+                    const dl = $("deeperList");
+                    dl.innerHTML = "";
+                    (list || []).forEach(t => dl.appendChild(rich(el("li"), t)));
+                    $("deeper").style.display = list && list.length ? "" : "none";
+                }
+                function note(text, strong) {
+                    return rich(el("div", "note" + (strong ? " strong" : "")), text);
+                }
+                function rsaBlock() {
+                    const dt = el("details");
+                    dt.open = true;
+                    dt.appendChild(el("summary", null, "RSA in numbers"));
+                    const ul = el("ul");
+                    RSA_FACTS.forEach(([k, t]) => {
+                        const li = el("li");
+                        li.appendChild(el("strong", null, k + ": "));
+                        rich(li.appendChild(el("span")), t);
+                        ul.appendChild(li);
+                    });
+                    dt.appendChild(ul);
+                    return dt;
+                }
+
+                function renderPanel() {
+                    const cta = $("ctaWrap"),
+                        body = $("body");
+                    cta.innerHTML = "";
+                    body.innerHTML = "";
+                    let info;
+                    if (view.kind === "intro") {
+                        info = INTRO;
+                        const b = el("button", "cta", "Start →");
+                        b.addEventListener("click", () => goStop(0));
+                        cta.appendChild(b);
+                        setVerdict(null);
+                        body.appendChild(note(info.note));
+                        setDeeper(null);
+                    } else if (view.kind === "halt") {
+                        info = HALT;
+                        setVerdict(info.verdict);
+                        body.appendChild(note(info.note));
+                        setDeeper(info.deeper);
+                    } else if (view.kind === "twist") {
+                        info = TWIST;
+                        setVerdict(info.verdict);
+                        body.appendChild(note(info.note));
+                        setDeeper(info.deeper);
+                        const b = el("button", "cta ghost", "← Back to the map");
+                        b.addEventListener("click", () => goStop(Math.max(0, atStop)));
+                        cta.appendChild(b);
+                    } else {
+                        info = REGIONS[selectedRegion()];
+                        setVerdict(info.verdict);
+                        if (info.strongNote) body.appendChild(note(info.strongNote, true));
+                        if (info.examples) {
+                            body.appendChild(el("div", "label", info.examples.length > 1 ? "Examples" : "Example"));
+                            const box = el("div", "examples");
+                            info.examples.forEach(([h, t]) => {
+                                const c = el("div", "ex");
+                                c.appendChild(el("h3", null, h));
+                                c.appendChild(rich(el("p"), t));
+                                box.appendChild(c);
+                            });
+                            body.appendChild(box);
+                        }
+                        if (info.note) body.appendChild(note(info.note));
+                        if (info.rsa) body.appendChild(rsaBlock());
+                        setDeeper(info.deeper);
+                    }
+                    $("panel").style.setProperty("--accent", info.color ? "var(" + info.color + ")" : "var(--line)");
+                    $("kicker").textContent = info.kicker;
+                    $("title").textContent = info.title;
+                    rich($("plain"), info.plain);
+                }
+
+                // ----- Stepper -----
+                const stepsBox = $("steps");
+                STOPS.forEach((k, i) => {
+                    const b = el("button", "step");
+                    b.type = "button";
+                    b.style.setProperty("--c", "var(" + STOP_COLORS[i] + ")");
+                    b.appendChild(el("b", null, String(i + 1)));
+                    b.appendChild(el("i"));
+                    b.appendChild(document.createTextNode(STOP_LABELS[i]));
+                    b.addEventListener("click", () => goStop(i));
+                    stepsBox.appendChild(b);
+                });
+                const tb = el("button", "step twistbtn");
+                tb.type = "button";
+                tb.appendChild(el("b", null, "★"));
+                tb.appendChild(document.createTextNode("Plot twist: what if P = NP?"));
+                tb.addEventListener("click", goTwist);
+                stepsBox.appendChild(tb);
+                $("prev").addEventListener("click", () => {
+                    const i = currentStep();
+                    if (i > 0) goStop(i - 1);
+                });
+                $("next").addEventListener("click", () => {
+                    const i = currentStep();
+                    goStop(Math.min(4, i + 1));
+                });
+                document.addEventListener("keydown", e => {
+                    if (e.target.closest && e.target.closest("input,textarea,select")) return;
+                    if (e.key === "ArrowRight") $("next").click();
+                    else if (e.key === "ArrowLeft") $("prev").click();
+                });
+
+                // ----- Map: hover = visual cue only; click = travel -----
+                const inC = (c, x, y) => (x - c.cx) * (x - c.cx) + (y - c.cy) * (y - c.cy) <= c.r * c.r;
+                function regionAt(x, y) {
+                    const g = WORLDS[world];
+                    const h = inC(g.hard, x, y),
+                        n = inC(g.np, x, y),
+                        p = inC(g.p, x, y);
+                    if (world === "eq") return n ? "merged" : h ? "hardOnly" : null;
+                    if (p) return "p";
+                    if (n && h) return "npc";
+                    if (n) return "npRest";
+                    if (h) return "hardOnly";
+                    return null;
+                }
+                function svgPoint(evt) {
+                    const m = svg.getScreenCTM();
+                    if (!m) return { x: -1, y: -1 };
+                    const pt = svg.createSVGPoint();
+                    pt.x = evt.clientX;
+                    pt.y = evt.clientY;
+                    return pt.matrixTransform(m.inverse());
+                }
+                function paintHover() {
+                    document.querySelectorAll(".region").forEach(e => e.classList.remove("hov"));
+                    if (hov)
+                        (REGION_ELS[hov] || []).forEach(id => {
+                            const e = $(id);
+                            if (e) e.classList.add("hov");
+                        });
+                    svg.style.cursor = hov ? "pointer" : "default";
+                }
+                svg.addEventListener("pointermove", e => {
+                    if (e.pointerType !== "mouse") return;
+                    if (e.target.closest && e.target.closest(".flag,.poi")) {
+                        if (hov) {
+                            hov = null;
+                            paintHover();
+                        }
+                        svg.style.cursor = "pointer";
+                        return;
+                    }
+                    const { x, y } = svgPoint(e);
+                    const r = regionAt(x, y);
+                    if (r !== hov) {
+                        hov = r;
+                        paintHover();
+                    }
+                });
+                svg.addEventListener("pointerleave", () => {
+                    hov = null;
+                    paintHover();
+                });
+                svg.addEventListener("click", e => {
+                    if (e.target.closest && e.target.closest(".flag,.poi")) return;
+                    const { x, y } = svgPoint(e);
+                    const r = regionAt(x, y);
+                    if (!r) return;
+                    if (r === "merged") return goTwist();
+                    if (world === "eq" && r === "hardOnly") {
+                        view = { kind: "regionInfo", key: "hardOnly" };
+                        render();
+                        return;
+                    }
+                    goStop(REGIONS[r].stop);
+                });
+
+                // ----- Halting problem dot -----
+                const haltEl = $("halt");
+                function showHalt() {
+                    view = { kind: "halt" };
+                    render();
+                }
+                haltEl.addEventListener("click", e => {
+                    e.stopPropagation();
+                    showHalt();
+                });
+                haltEl.addEventListener("keydown", e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        showHalt();
+                    }
+                });
+
+                // ----- Link tooltips -----
+                const tip = $("tip");
+                function showTip(a) {
+                    tip.innerHTML = "";
+                    tip.appendChild(el("div", null, a.dataset.tip));
+                    tip.appendChild(el("small", null, "Opens in a new tab"));
+                    tip.hidden = false;
+                    a.setAttribute("aria-describedby", "tip");
+                    const r = a.getBoundingClientRect(),
+                        t = tip.getBoundingClientRect(),
+                        pad = 8;
+                    let x = Math.max(pad, Math.min(r.left + r.width / 2 - t.width / 2, window.innerWidth - t.width - pad));
+                    let y = r.top - t.height - 8;
+                    if (y < pad) y = r.bottom + 8;
+                    tip.style.left = x + "px";
+                    tip.style.top = y + "px";
+                }
+                function hideTip(a) {
+                    tip.hidden = true;
+                    if (a) a.removeAttribute("aria-describedby");
+                }
+                document.addEventListener("mouseover", e => {
+                    const a = e.target.closest && e.target.closest("a.src");
+                    if (a) showTip(a);
+                });
+                document.addEventListener("mouseout", e => {
+                    const a = e.target.closest && e.target.closest("a.src");
+                    if (a && !a.contains(e.relatedTarget)) hideTip(a);
+                });
+                document.addEventListener("focusin", e => {
+                    if (e.target.matches && e.target.matches("a.src")) showTip(e.target);
+                });
+                document.addEventListener("focusout", e => {
+                    if (e.target.matches && e.target.matches("a.src")) hideTip(e.target);
+                });
+                window.addEventListener("scroll", () => hideTip(), { passive: true });
+
+                // ================= Go =================
+                draw();
+                placePlayer(0, 0);
+                paintDots();
+                render();
+            })();
+        </script>
+    </body>
+</html>
