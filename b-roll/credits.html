@@ -112,7 +112,7 @@
             }
             .row {
                 display: grid;
-                grid-template-columns: 128px 1fr 44px;
+                grid-template-columns: 120px 1fr 62px;
                 align-items: center;
                 gap: 8px;
                 margin: 5px 0;
@@ -133,11 +133,32 @@
             #panel h3:hover {
                 color: #fff;
             }
-            .row .val {
+            .row input.val {
+                width: 100%;
+                box-sizing: border-box;
+                background: #0b0b10;
+                color: #e6e6ec;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 6px;
+                padding: 3px 6px;
+                font:
+                    12px/1.3 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
                 font-variant-numeric: tabular-nums;
-                color: #8d8d99;
                 text-align: right;
-                font-size: 12px;
+                -moz-appearance: textfield;
+                appearance: textfield;
+            }
+            .row input.val:focus {
+                outline: none;
+                border-color: #8fd3ff;
+            }
+            .row input.val::-webkit-outer-spin-button,
+            .row input.val::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
             }
             .row select,
             .row input[type="text"] {
@@ -332,8 +353,7 @@
             body.panel-open #guide {
                 display: block;
             }
-            .row label.scrub,
-            .row .val.scrub {
+            .row label.scrub {
                 cursor: ew-resize;
             }
             #keyhelp {
@@ -536,8 +556,8 @@
                 <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
                 position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or the mouse wheel resizes it; <kbd>+</kbd> /
                 <kbd>−</kbd> resize, <kbd>0</kbd> resets.<br />
-                <b style="color: #aaa">Settings:</b> drag a label sideways or scroll over it to change its value. Double-click a
-                label to reset it, or a section title to reset the whole section.<br />
+                <b style="color: #aaa">Settings:</b> type a number in the box next to a slider and press Enter, or drag a label
+                sideways or scroll over it. Double-click a label to reset it, or a section title to reset the whole section.<br />
                 The picture always fills the window; the credits sit inside the area you set under Layout.
             </footer>
         </aside>
@@ -566,7 +586,7 @@
             /* ---------------- settings schema ---------------- */
             const SCHEMA = [
                 { group: "Motion" },
-                { key: "duration", label: "Roll duration (s)", type: "range", min: 5, max: 900, step: 1, def: 40 },
+                { key: "duration", label: "Roll duration (s)", type: "range", min: 5, max: 900, step: 0.1, def: 40 },
                 { key: "titleHold", label: "Hold title first (s)", type: "range", min: 0, max: 10, step: 0.5, def: 0 },
                 {
                     key: "endMode",
@@ -1651,7 +1671,7 @@ void main(){
             /* ---------------- UI ---------------- */
             const ctrls = {};
             function fmtVal(v, d) {
-                return d.step < 1 ? (+v).toFixed(d.step < 0.1 ? 2 : 1).replace(/\.0+$/, "") : String(Math.round(v));
+                return d.step < 1 ? String(+(+v).toFixed(3)) : String(Math.round(v));
             }
             function syncCtrl(k) {
                 const c = ctrls[k];
@@ -1659,7 +1679,7 @@ void main(){
                 const v = S[k];
                 if (c.d.type === "check") c.inp.checked = !!v;
                 else c.inp.value = v;
-                if (c.out) c.out.textContent = fmtVal(v, c.d);
+                if (c.out && document.activeElement !== c.out) c.out.value = fmtVal(v, c.d); // don't overwrite while you're typing
             }
             function setVal(k, v) {
                 S[k] = v;
@@ -1718,6 +1738,47 @@ void main(){
                     { passive: false }
                 );
             }
+            // typed value next to each slider: Enter or leaving the box applies it, Esc cancels
+            function numberBox(d) {
+                const n = el("input", "val");
+                n.type = "number";
+                n.min = d.min;
+                n.max = d.max;
+                n.step = "any";
+                n.inputMode = "decimal";
+                n.title = `Type a value (${d.min} – ${d.max}), then press Enter`;
+                const commit = () => {
+                    const v = parseFloat(String(n.value).replace(",", "."));
+                    // typed values are kept as typed (only kept within range); whole-number settings stay whole
+                    if (isFinite(v)) setVal(d.key, +Math.min(d.max, Math.max(d.min, d.step >= 1 ? Math.round(v) : v)).toFixed(4));
+                    n.value = fmtVal(S[d.key], d);
+                };
+                n.addEventListener("change", commit);
+                n.addEventListener("keydown", e => {
+                    if (e.key === "Enter") {
+                        commit();
+                        n.blur();
+                    } else if (e.key === "Escape") {
+                        n.value = fmtVal(S[d.key], d);
+                        n.blur();
+                    } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        // arrows step the value (Shift = ×10)
+                        e.preventDefault();
+                        setVal(d.key, stepVal(d, S[d.key] + (e.key === "ArrowUp" ? 1 : -1) * d.step * (e.shiftKey ? 10 : 1)));
+                        n.value = fmtVal(S[d.key], d);
+                    }
+                });
+                n.addEventListener("focus", () => n.select());
+                n.addEventListener(
+                    "wheel",
+                    e => {
+                        if (document.activeElement !== n) return;
+                        e.preventDefault();
+                    },
+                    { passive: false }
+                );
+                return n;
+            }
             function buildPanel() {
                 const host = $("#settings");
                 let sec;
@@ -1760,7 +1821,7 @@ void main(){
                         inp.min = d.min;
                         inp.max = d.max;
                         inp.step = d.step;
-                        out = el("span", "val");
+                        out = numberBox(d);
                         inp.oninput = () => setVal(d.key, parseFloat(inp.value));
                         inp.onchange = () => inp.blur();
                     } else if (d.type === "text") {
@@ -1794,7 +1855,7 @@ void main(){
                     }
                     row.append(lab, inp);
                     if (out) row.append(out);
-                    if (d.type === "range") for (const h of [lab, out]) attachScrub(h, d);
+                    if (d.type === "range") attachScrub(lab, d);
                     sec.append(row);
                     ctrls[d.key] = { inp, out, d };
                     syncCtrl(d.key);
@@ -1948,7 +2009,8 @@ void main(){
             addEventListener("keydown", e => {
                 if (keyDlg.open) return; // the dialog handles Esc itself; ignore shortcuts while it's open
                 const tg = e.target;
-                if (tg.closest && tg.closest("textarea, input[type=text], input[type=password], select")) return;
+                if (tg.closest && tg.closest("textarea, input[type=text], input[type=password], input[type=number], select"))
+                    return;
                 if (tg.type === "range" && e.key.startsWith("Arrow")) return;
                 if (e.metaKey || e.ctrlKey || e.altKey) return;
                 const k = e.key.toLowerCase();
