@@ -1,0 +1,2201 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Credits</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;600;700&display=swap"
+            rel="stylesheet" />
+        <style>
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                background: #000;
+                overflow: hidden;
+            }
+            body {
+                font:
+                    13px/1.4 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+                color: #d8d8de;
+            }
+            #c {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                display: block;
+                touch-action: none;
+                cursor: default;
+            }
+            body.idle #c {
+                cursor: none;
+            }
+            #panel {
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 360px;
+                background: rgba(16, 16, 22, 0.94);
+                border-left: 1px solid rgba(255, 255, 255, 0.08);
+                overflow-y: auto;
+                transform: translateX(100%);
+                transition: transform 0.25s ease;
+                z-index: 10;
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+            #panel.open {
+                transform: none;
+            }
+            #panel header {
+                position: sticky;
+                top: 0;
+                background: rgba(16, 16, 22, 0.98);
+                padding: 12px 16px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+                z-index: 2;
+            }
+            #panel header b {
+                font-size: 14px;
+                color: #fff;
+                font-weight: 600;
+            }
+            #panel header .keys {
+                display: block;
+                color: #8a8a96;
+                font-size: 11.5px;
+                margin-top: 2px;
+            }
+            #panel section {
+                padding: 12px 16px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            }
+            #panel h3 {
+                margin: 0 0 8px;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #9a9aa8;
+                cursor: default;
+                user-select: none;
+            }
+            section.fold h3 {
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin: 0;
+            }
+            section.fold .fold-body {
+                margin-top: 8px;
+            }
+            section.fold.collapsed .fold-body {
+                display: none;
+            }
+            section.fold .chev {
+                display: inline-block;
+                width: 10px;
+                font-size: 10px;
+                transition: transform 0.15s;
+            }
+            section.fold.collapsed .chev {
+                transform: rotate(-90deg);
+            }
+            .row {
+                display: grid;
+                grid-template-columns: 128px 1fr 44px;
+                align-items: center;
+                gap: 8px;
+                margin: 5px 0;
+            }
+            .row.wide {
+                grid-template-columns: 1fr;
+            }
+            .row label {
+                color: #c4c4cc;
+                cursor: default;
+                user-select: none;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .row label:hover,
+            .lvl .lname:hover,
+            #panel h3:hover {
+                color: #fff;
+            }
+            .row .val {
+                font-variant-numeric: tabular-nums;
+                color: #8d8d99;
+                text-align: right;
+                font-size: 12px;
+            }
+            .row select,
+            .row input[type="text"] {
+                grid-column: span 2;
+            }
+            .row.wide input {
+                grid-column: auto;
+            }
+            input[type="text"],
+            input[type="password"],
+            select,
+            textarea {
+                background: #0b0b10;
+                color: #eee;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 6px;
+                padding: 5px 7px;
+                font: inherit;
+                min-width: 0;
+            }
+            textarea {
+                width: 100%;
+                box-sizing: border-box;
+                height: 90px;
+                resize: vertical;
+                font:
+                    12px/1.35 ui-monospace,
+                    Menlo,
+                    Consolas,
+                    monospace;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: #8fd3ff;
+            }
+            input[type="checkbox"] {
+                accent-color: #8fd3ff;
+                justify-self: start;
+                width: 16px;
+                height: 16px;
+                margin: 0;
+            }
+            input[type="color"] {
+                width: 36px;
+                height: 22px;
+                border: none;
+                background: none;
+                padding: 0;
+                cursor: pointer;
+            }
+            button {
+                background: #23232d;
+                color: #e8e8ee;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 6px;
+                padding: 5px 10px;
+                font: inherit;
+                cursor: pointer;
+            }
+            button:hover {
+                background: #2e2e3a;
+            }
+            button.small {
+                padding: 2px 7px;
+                font-size: 12px;
+            }
+            .btns {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                margin: 6px 0;
+            }
+            .hint {
+                color: #80808c;
+                font-size: 11.5px;
+                margin: 4px 0;
+            }
+            .status {
+                color: #cfe9ff;
+                font-size: 12.5px;
+                margin: 2px 0 4px;
+            }
+            .warn {
+                color: #ffcf7a;
+            }
+            .cols {
+                font-size: 11.5px;
+                color: #8d8d99;
+                margin-top: 4px;
+            }
+            .cols span {
+                display: inline-block;
+                margin-right: 8px;
+            }
+            .cols .ok {
+                color: #7fe0a8;
+            }
+            .cols .no {
+                color: #6d6d78;
+            }
+            .lvl {
+                display: grid;
+                grid-template-columns: 18px 30px 1fr auto auto auto;
+                gap: 6px;
+                align-items: center;
+                margin: 6px 0;
+            }
+            .lvl .lname {
+                grid-column: 1 / -1;
+                color: #9a9aa8;
+                font-size: 11.5px;
+                cursor: default;
+                user-select: none;
+                margin-bottom: -4px;
+            }
+            .lvl .cnt {
+                color: #8d8d99;
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+            }
+            #tl {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #tl input {
+                flex: 1;
+            }
+            #tltime {
+                font-variant-numeric: tabular-nums;
+                color: #cfd0d8;
+                min-width: 92px;
+                text-align: right;
+                font-size: 12px;
+            }
+            #speed {
+                font-size: 12px;
+                color: #8d8d99;
+                margin-top: 6px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            #hint {
+                position: fixed;
+                left: 50%;
+                bottom: 28px;
+                transform: translateX(-50%);
+                color: #9a9aa6;
+                font-size: 13px;
+                background: rgba(20, 20, 26, 0.8);
+                padding: 6px 12px;
+                border-radius: 20px;
+                transition: opacity 0.6s;
+                pointer-events: none;
+                z-index: 5;
+            }
+            #drop {
+                position: fixed;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                background: rgba(10, 20, 30, 0.75);
+                color: #fff;
+                font-size: 22px;
+                z-index: 20;
+                border: 3px dashed #8fd3ff;
+                box-sizing: border-box;
+            }
+            #drop.on {
+                display: flex;
+            }
+            #guide {
+                position: fixed;
+                border: 1.5px dashed rgba(143, 211, 255, 0.55);
+                pointer-events: none;
+                display: none;
+                z-index: 4;
+                box-sizing: border-box;
+            }
+            #guide span {
+                position: absolute;
+                left: 8px;
+                top: 6px;
+                font-size: 11px;
+                color: #8fd3ff;
+                background: rgba(0, 0, 0, 0.6);
+                padding: 1px 6px;
+                border-radius: 4px;
+            }
+            body.panel-open #guide {
+                display: block;
+            }
+            .row label.scrub,
+            .row .val.scrub {
+                cursor: ew-resize;
+            }
+            #keyhelp {
+                max-width: 440px;
+                width: calc(100vw - 48px);
+                background: #15151c;
+                color: #d8d8de;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 12px;
+                padding: 18px 20px 16px;
+                font:
+                    13px/1.5 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+            }
+            #keyhelp::backdrop {
+                background: rgba(0, 0, 0, 0.55);
+            }
+            #keyhelp h2 {
+                margin: 0 0 10px;
+                font-size: 15px;
+                font-weight: 600;
+                color: #fff;
+            }
+            #keyhelp ol {
+                margin: 0 0 10px;
+                padding-left: 20px;
+            }
+            #keyhelp li {
+                margin: 0 0 8px;
+            }
+            #keyhelp a {
+                color: #8fd3ff;
+            }
+            #keyhelp b {
+                color: #fff;
+                font-weight: 600;
+            }
+            #keyhelp .note {
+                color: #8d8d99;
+                font-size: 12px;
+                margin: 0 0 12px;
+            }
+            #keyhelp .end {
+                display: flex;
+                justify-content: flex-end;
+            }
+            footer {
+                padding: 12px 16px 24px;
+                color: #7a7a86;
+                font-size: 11.5px;
+                line-height: 1.6;
+            }
+            kbd {
+                background: #24242e;
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 4px;
+                padding: 0 5px;
+                font:
+                    11px ui-monospace,
+                    monospace;
+                color: #ddd;
+            }
+        </style>
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+                }
+            }
+        </script>
+    </head>
+    <body>
+        <canvas id="c"></canvas>
+        <div id="hint" style="opacity: 0">Press S for settings</div>
+        <div id="guide"><span>Credits area (outline shows only while settings are open)</span></div>
+        <dialog id="keyhelp">
+            <h2>Get a YouTube Data API key</h2>
+            <ol>
+                <li>
+                    Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> and
+                    sign in with any Google account.
+                </li>
+                <li>
+                    Use the project picker at the top of the page and choose <b>New project</b>. Any name works, for example
+                    "credits". Make sure the new project is selected afterwards.
+                </li>
+                <li>
+                    Open the
+                    <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener"
+                        >YouTube Data API v3</a
+                    >
+                    page in the API Library and click <b>Enable</b>.
+                </li>
+                <li>
+                    Go to
+                    <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener"
+                        >APIs &amp; Services → Credentials</a
+                    >, click <b>Create credentials</b> and pick <b>API key</b>. Copy the key it shows.
+                </li>
+                <li>
+                    Recommended: edit the key and under <b>API restrictions</b> allow only YouTube Data API v3. Leave
+                    <b>Application restrictions</b> on None, because a key limited to websites won't work when this page is opened
+                    as a local file.
+                </li>
+                <li>Paste the key into the field here and click <b>Fetch pictures</b>.</li>
+            </ol>
+            <p class="note">
+                The key only reads public channel info. Looking up pictures costs 1 unit of the daily free quota per 50 members.
+                The key is saved in this browser only.
+            </p>
+            <div class="end"><button id="keyhelpclose">Close</button></div>
+        </dialog>
+        <div id="drop">Drop your members export to load it</div>
+        <input type="file" id="file" multiple accept=".csv,.tsv,.txt,.json,text/csv,application/json" hidden />
+
+        <aside id="panel">
+            <header>
+                <b>Credits</b
+                ><span class="keys"
+                    ><kbd>S</kbd> settings · <kbd>R</kbd> restart · <kbd>F</kbd> fullscreen · <kbd>Space</kbd> pause</span
+                >
+            </header>
+
+            <section>
+                <h3>Playback</h3>
+                <div id="tl">
+                    <button class="small" id="playbtn">Pause</button
+                    ><input type="range" id="scrub" min="0" max="1" step="0.01" value="0" /><span id="tltime">0.0 / 0.0 s</span>
+                </div>
+                <div id="speed">
+                    <span id="speedtxt"></span
+                    ><button
+                        class="small"
+                        id="pacebtn"
+                        title="Sets roll duration so names move at about 100 px per second on a 1080p frame">
+                        Set readable pace
+                    </button>
+                </div>
+            </section>
+
+            <section>
+                <h3>Members</h3>
+                <div class="status" id="status"></div>
+                <div class="btns">
+                    <button id="uploadbtn">Upload export…</button>
+                    <button id="demobtn">Demo data</button>
+                </div>
+                <label class="hint" style="display: flex; gap: 6px; align-items: center"
+                    ><input type="checkbox" id="append" /> Add to current list instead of replacing</label
+                >
+                <textarea
+                    id="paste"
+                    placeholder="Paste the CSV from YouTube Studio here, or the members.list API JSON, or one name per line (Name, Level)"></textarea>
+                <div class="btns"><button id="pastebtn">Load pasted text</button></div>
+                <div class="cols" id="cols"></div>
+                <p class="hint">
+                    In YouTube Studio go to Earn → Memberships, then Download (top right) for a CSV of your current members. Drop
+                    the file anywhere on this window.
+                </p>
+                <h3 style="margin-top: 12px">Profile pictures</h3>
+                <p class="hint">
+                    The Studio CSV links each member's channel but has no pictures. With a regular YouTube Data API key the
+                    pictures are looked up from those links (1 quota unit per 50 members). Without one, members get initials.
+                </p>
+                <div class="row wide">
+                    <input type="password" id="apikey" placeholder="YouTube Data API key (optional)" autocomplete="off" />
+                </div>
+                <div class="btns">
+                    <button id="avbtn">Fetch pictures</button><button id="keyhelpbtn">How do I get a key?</button>
+                </div>
+                <div class="hint" id="avstatus"></div>
+            </section>
+
+            <section>
+                <h3>Levels</h3>
+                <p class="hint">
+                    The first visible level rolls first and gets the largest names. Rename how a level reads on screen, recolor or
+                    hide it. Double-click a level's name to reset it.
+                </p>
+                <div id="levels"></div>
+            </section>
+
+            <section>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                    <h3 style="margin: 0">Settings</h3>
+                    <button
+                        class="small"
+                        id="resetall"
+                        title="Resets text, sizes, layout, motion, look and scene position. Your members, levels and API key stay.">
+                        Reset all settings
+                    </button>
+                </div>
+            </section>
+            <div id="settings"></div>
+
+            <footer>
+                <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
+                position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or the mouse wheel resizes it; <kbd>+</kbd> /
+                <kbd>−</kbd> resize, <kbd>0</kbd> resets.<br />
+                <b style="color: #aaa">Settings:</b> drag a label sideways or scroll over it to change its value. Double-click a
+                label to reset it, or a section title to reset the whole section.<br />
+                The picture always fills the window; the credits sit inside the area you set under Layout.
+            </footer>
+        </aside>
+
+        <script type="module">
+            import * as THREE from "three";
+            import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+            import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+            import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+            import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+            const STAGE_W = 1920,
+                STAGE_H = 1080,
+                FOV = 30;
+            const LS_KEY = "credits.v2",
+                LS_OLD = "memberCredits.v1";
+            const PALETTE = ["#ffcf6b", "#b89cff", "#62d6ff", "#62e3b4", "#ff9170", "#ff83bb", "#a9bccd", "#e6e67a"];
+            const $ = s => document.querySelector(s);
+            const el = (t, cls, txt) => {
+                const e = document.createElement(t);
+                if (cls) e.className = cls;
+                if (txt != null) e.textContent = txt;
+                return e;
+            };
+
+            /* ---------------- settings schema ---------------- */
+            const SCHEMA = [
+                { group: "Motion" },
+                { key: "duration", label: "Roll duration (s)", type: "range", min: 5, max: 900, step: 1, def: 40 },
+                { key: "titleHold", label: "Hold title first (s)", type: "range", min: 0, max: 10, step: 0.5, def: 0 },
+                {
+                    key: "endMode",
+                    label: "Ending",
+                    type: "select",
+                    options: [
+                        ["hold", "Stop on closing line"],
+                        ["off", "Roll off screen"]
+                    ],
+                    def: "hold"
+                },
+                { key: "ease", label: "Ease start and stop", type: "check", def: true },
+                { key: "tilt", label: "Perspective tilt (°)", type: "range", min: 0, max: 60, step: 1, def: 0 },
+                { key: "edgeFade", label: "Edge fade", type: "range", min: 0, max: 0.4, step: 0.01, def: 0.14 },
+                { group: "Text" },
+                { key: "title", label: "Title", type: "text", def: "Thank you to my channel members" },
+                { key: "subtitle", label: "Subtitle", type: "text", def: "Your support keeps me from developing AI psychosis" },
+                { key: "closing", label: "Closing line", type: "text", def: "Thank you for watching!" },
+                {
+                    key: "font",
+                    label: "Font",
+                    type: "select",
+                    options: ["Inter", "Montserrat", "Space Grotesk", "Playfair Display", "Cinzel"],
+                    def: "Inter"
+                },
+                { key: "showCounts", label: "Count in heading", type: "check", def: false },
+                { group: "Text sizes" },
+                { key: "titleSize", label: "Title", type: "range", min: 20, max: 180, step: 1, def: 76 },
+                { key: "subtitleSize", label: "Subtitle", type: "range", min: 10, max: 90, step: 1, def: 30 },
+                { key: "headingSize", label: "Level headings", type: "range", min: 10, max: 80, step: 1, def: 26 },
+                { key: "topSize", label: "Top level names", type: "range", min: 14, max: 140, step: 1, def: 54 },
+                { key: "nameSize", label: "Other names", type: "range", min: 12, max: 110, step: 1, def: 36 },
+                { key: "closingSize", label: "Closing line", type: "range", min: 10, max: 120, step: 1, def: 38 },
+                { key: "avatarSize", label: "Pictures (% of name)", type: "range", min: 60, max: 250, step: 5, def: 130 },
+                { key: "monthsSize", label: "Months (% of name)", type: "range", min: 30, max: 100, step: 5, def: 50 },
+                { group: "Layout" },
+                { key: "areaWidth", label: "Credits area width (%)", type: "range", min: 20, max: 100, step: 1, def: 65 },
+                {
+                    key: "areaAlign",
+                    label: "Credits area sits",
+                    type: "select",
+                    options: [
+                        ["left", "Left (room on the right)"],
+                        ["center", "Centered"],
+                        ["right", "Right (room on the left)"]
+                    ],
+                    def: "left"
+                },
+                { key: "contentPct", label: "Text width (% of area)", type: "range", min: 40, max: 100, step: 1, def: 88 },
+                { key: "topCols", label: "Top level columns", type: "range", min: 1, max: 6, step: 1, def: 2 },
+                { key: "cols", label: "Other columns", type: "range", min: 1, max: 8, step: 1, def: 4 },
+                { key: "rowSpacing", label: "Row spacing", type: "range", min: 1, max: 3, step: 0.05, def: 1.45 },
+                { key: "tierGap", label: "Gap between levels", type: "range", min: 40, max: 400, step: 5, def: 150 },
+                {
+                    key: "sort",
+                    label: "Order in level",
+                    type: "select",
+                    options: [
+                        ["longest", "Longest membership first"],
+                        ["alpha", "Alphabetical"],
+                        ["file", "As in the file"]
+                    ],
+                    def: "longest"
+                },
+                { key: "avatars", label: "Show pictures", type: "check", def: true },
+                { key: "months", label: "Show months as member", type: "check", def: false },
+                { group: "Look" },
+                { key: "nameColor", label: "Name color", type: "color", def: "#ffffff" },
+                { key: "bloom", label: "Glow", type: "range", min: 0, max: 2, step: 0.05, def: 0.1 },
+                { key: "shimmer", label: "Top level shimmer", type: "check", def: true },
+                { key: "dust", label: "Dust particles", type: "range", min: 0, max: 3000, step: 50, def: 600 },
+                { key: "dustSpeed", label: "Dust drift", type: "range", min: 0, max: 3, step: 0.05, def: 1 },
+                { group: "Scene position" },
+                { key: "viewScale", label: "Scene size", type: "range", min: 0.2, max: 4, step: 0.01, def: 1 },
+                { key: "viewX", label: "Move left / right (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 },
+                { key: "viewY", label: "Move up / down (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 },
+                {
+                    key: "wheelMode",
+                    label: "Scroll / trackpad",
+                    type: "select",
+                    options: [
+                        ["auto", "Wheel and pinch resize, trackpad swipe ignored"],
+                        ["zoom", "Any scrolling resizes"]
+                    ],
+                    def: "auto"
+                }
+            ];
+            {
+                let g;
+                for (const d of SCHEMA) {
+                    if (d.group) g = d.group;
+                    else d.g = g;
+                }
+            }
+            const DEFS = Object.fromEntries(SCHEMA.filter(d => d.key).map(d => [d.key, d.def]));
+            const LAYOUT_KEYS = new Set([
+                "title",
+                "subtitle",
+                "closing",
+                "font",
+                "titleSize",
+                "subtitleSize",
+                "closingSize",
+                "avatarSize",
+                "monthsSize",
+                "headingSize",
+                "showCounts",
+                "topSize",
+                "topCols",
+                "nameSize",
+                "cols",
+                "rowSpacing",
+                "tierGap",
+                "areaWidth",
+                "areaAlign",
+                "contentPct",
+                "sort",
+                "avatars",
+                "months",
+                "nameColor"
+            ]);
+
+            /* ---------------- state ---------------- */
+            let S = { ...DEFS };
+            let members = []; // {name, level, channelId, avatar, months, idx}
+            let levels = []; // {id, label, color, hidden}
+            let isDemo = true;
+            let apiKey = "";
+            let prefs = { panelOpen: true, seenHint: false };
+
+            function load() {
+                try {
+                    let j = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+                    if (!j) {
+                        j = JSON.parse(localStorage.getItem(LS_OLD) || "null");
+                        if (j) j.S = {};
+                    } // carry members over from the first version
+                    if (!j) return;
+                    S = { ...DEFS };
+                    for (const k in j.S || {}) if (k in DEFS) S[k] = j.S[k];
+                    if (!["auto", "zoom"].includes(S.wheelMode)) S.wheelMode = DEFS.wheelMode;
+                    if (Array.isArray(j.members) && j.members.length) {
+                        members = j.members;
+                        isDemo = false;
+                    }
+                    if (Array.isArray(j.levels)) levels = j.levels;
+                    apiKey = j.apiKey || "";
+                    prefs = { ...prefs, ...(j.prefs || {}) };
+                } catch (e) {}
+            }
+            let saveTimer;
+            function save() {
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(() => {
+                    try {
+                        localStorage.setItem(
+                            LS_KEY,
+                            JSON.stringify({ S, members: isDemo ? [] : members, levels, apiKey, prefs })
+                        );
+                    } catch (e) {}
+                }, 300);
+            }
+
+            /* ---------------- parsing ---------------- */
+            function decodeBuffer(buf) {
+                const b = new Uint8Array(buf);
+                if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(buf);
+                if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(buf);
+                return new TextDecoder("utf-8").decode(buf);
+            }
+            function parseDelimited(s, d) {
+                const rows = [];
+                let row = [],
+                    f = "",
+                    q = false;
+                for (let i = 0; i < s.length; i++) {
+                    const c = s[i];
+                    if (q) {
+                        if (c === '"') {
+                            if (s[i + 1] === '"') {
+                                f += '"';
+                                i++;
+                            } else q = false;
+                        } else f += c;
+                    } else if (c === '"' && f.trim() === "") {
+                        q = true;
+                        f = "";
+                    } else if (c === d) {
+                        row.push(f);
+                        f = "";
+                    } else if (c === "\n" || c === "\r") {
+                        if (c === "\r" && s[i + 1] === "\n") i++;
+                        row.push(f);
+                        rows.push(row);
+                        row = [];
+                        f = "";
+                    } else f += c;
+                }
+                if (f !== "" || row.length) {
+                    row.push(f);
+                    rows.push(row);
+                }
+                return rows.filter(r => r.some(x => x.trim() !== ""));
+            }
+            function mapHeader(h) {
+                const c = h.map(x => String(x).trim().toLowerCase());
+                const find = t => c.findIndex(t);
+                const idx = {
+                    name: find(x =>
+                        /^(member|members|name|member name|display name|channel name|username|user name|handle|channel)$/.test(x)
+                    ),
+                    level: find(x => /level|tier/.test(x) && !/time|month|duration|update|since/.test(x)),
+                    link: find(x => /link|profile|url/.test(x) && !/image|avatar|photo|thumb|picture|icon/.test(x)),
+                    avatar: find(x => /avatar|image|photo|thumb|picture|icon/.test(x)),
+                    months: find(
+                        x => /total time as member|member.*(month|duration)|^months?$|total.*month/.test(x) && !/level/.test(x)
+                    ),
+                    channelId: find(x => /channel\s*id/.test(x))
+                };
+                if (idx.name < 0)
+                    idx.name = find(x => /member|name/.test(x) && !/time|level|link|update|url|since|month/.test(x));
+                return idx;
+            }
+            const UC_RE = /(UC[\w-]{22})/;
+            function rowsToMembers(rows) {
+                if (!rows.length) return { list: [], cols: null };
+                const idx = mapHeader(rows[0]);
+                const hasHeader = idx.name >= 0 || idx.level >= 0;
+                let body = rows,
+                    I = { name: 0, level: 1, link: -1, avatar: -1, months: -1, channelId: -1 };
+                if (hasHeader) {
+                    body = rows.slice(1);
+                    I = idx;
+                    if (I.name < 0) I.name = 0;
+                }
+                const list = [];
+                for (const r of body) {
+                    const get = k => (I[k] >= 0 && I[k] < r.length ? String(r[I[k]]).trim() : "");
+                    const name = get("name").replace(/\s+/g, " ");
+                    if (!name) continue;
+                    const link = get("link"),
+                        cid = get("channelId");
+                    const m = (cid.match(UC_RE) || link.match(UC_RE) || [])[1] || "";
+                    const mo = parseFloat(get("months"));
+                    list.push({
+                        name,
+                        level: get("level") || "Members",
+                        channelId: m,
+                        avatar: /^https?:\/\//.test(get("avatar")) ? get("avatar") : "",
+                        months: isFinite(mo) ? mo : null
+                    });
+                }
+                return { list, cols: hasHeader ? { header: rows[0], idx } : null };
+            }
+            function fromJSON(j) {
+                const arr = Array.isArray(j) ? j : j.items || j.members || [];
+                return arr
+                    .map(it => {
+                        if (typeof it === "string") return { name: it, level: "Members" };
+                        const sn = it.snippet || {},
+                            md = sn.memberDetails || {},
+                            ms = sn.membershipsDetails || {};
+                        const dur = ms.membershipsDuration || sn.membershipsDuration || {};
+                        return {
+                            name: String(md.displayName || it.name || it.displayName || it.member || "").trim(),
+                            level: ms.highestAccessibleLevelDisplayName || it.level || it.tier || "Members",
+                            channelId: md.channelId || it.channelId || "",
+                            avatar: md.profileImageUrl || it.avatar || it.image || it.profileImageUrl || "",
+                            months: dur.memberTotalDurationMonths ?? it.months ?? null
+                        };
+                    })
+                    .filter(m => m.name);
+            }
+            function parseText(text) {
+                text = text.replace(/^﻿/, "");
+                const t = text.trim();
+                if (!t) return { list: [], cols: null };
+                if (t[0] === "{" || t[0] === "[") {
+                    try {
+                        return { list: fromJSON(JSON.parse(t)), cols: "json" };
+                    } catch (e) {}
+                }
+                const head = t.split(/\r?\n/).slice(0, 30).join("\n");
+                const delim = head.includes("\t") ? "\t" : head.includes(",") ? "," : head.includes(";") ? ";" : null;
+                const rows = delim
+                    ? parseDelimited(t, delim)
+                    : t
+                          .split(/\r?\n/)
+                          .map(l => [l])
+                          .filter(r => r[0].trim());
+                return rowsToMembers(rows);
+            }
+
+            /* ---------------- members / levels ---------------- */
+            // demo: one team, one member, with the picture inlined (200 px WebP) so it works offline
+            const DEMO_AVATAR =
+                "data:image/webp;base64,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";
+            const DEMO_LEVEL = "Team Humans",
+                DEMO_COLOR = "#ffcb0f"; // rgb(255, 203, 15)
+            function demoMembers() {
+                return [{ name: "bobby mom", level: DEMO_LEVEL, channelId: "", avatar: DEMO_AVATAR, months: null, idx: 0 }];
+            }
+            function countByLevel() {
+                const c = {};
+                for (const m of members) c[m.level] = (c[m.level] || 0) + 1;
+                return c;
+            }
+            function syncLevels() {
+                const counts = countByLevel();
+                if (!isDemo)
+                    levels = levels.filter(L => !L.demo); // demo levels never shape the order of real data
+                else levels = levels.filter(L => !L.demo || counts[L.id]); // drop leftovers from older demo data
+                const newIds = Object.keys(counts)
+                    .filter(id => !levels.some(L => L.id === id))
+                    .sort((a, b) => counts[a] - counts[b]);
+                for (const id of newIds) levels.push({ id, label: "", color: null, hidden: false, demo: isDemo });
+                for (const L of levels) if (L.demo && L.id === DEMO_LEVEL && L.color === "#ffc83d") L.color = DEMO_COLOR; // replace the earlier shade if it was saved
+                levels
+                    .filter(L => !!L.demo === isDemo)
+                    .forEach((L, i) => {
+                        if (!L.color) L.color = L.demo && L.id === DEMO_LEVEL ? DEMO_COLOR : PALETTE[i % PALETTE.length];
+                    });
+            }
+            function setMembers(list, { append = false, demo = false } = {}) {
+                list.forEach((m, i) => {
+                    m.idx = i;
+                    m.name = String(m.name).trim();
+                    m.level = String(m.level || "Members").trim();
+                });
+                if (append && !isDemo) {
+                    const seen = new Set(members.map(m => m.channelId || m.name + "|" + m.level));
+                    const base = members.length;
+                    for (const m of list) {
+                        const k = m.channelId || m.name + "|" + m.level;
+                        if (!seen.has(k)) {
+                            seen.add(k);
+                            m.idx = base + m.idx;
+                            members.push(m);
+                        }
+                    }
+                } else members = list;
+                isDemo = demo;
+                syncLevels();
+                renderLevels();
+                updateStatus();
+                rebuild();
+                save();
+            }
+
+            /* ---------------- avatars ---------------- */
+            const imgCache = new Map();
+            let avatarDirty = new Set();
+            function getAvatar(url) {
+                if (!url) return null;
+                let e = imgCache.get(url);
+                if (!e) {
+                    e = { state: "loading", img: new Image() };
+                    e.img.crossOrigin = "anonymous";
+                    e.img.referrerPolicy = "no-referrer";
+                    e.img.onload = () => {
+                        e.state = "ok";
+                        avatarDirty.add(url);
+                    };
+                    e.img.onerror = () => {
+                        e.state = "fail";
+                        avatarDirty.add(url);
+                        updateAvatarStatus();
+                    };
+                    e.img.src = url;
+                    imgCache.set(url, e);
+                }
+                return e;
+            }
+            function preloadAvatars() {
+                if (!S.avatars) return;
+                for (const m of members) if (m.avatar) getAvatar(m.avatar);
+            }
+            function updateAvatarStatus(msg) {
+                const box = $("#avstatus");
+                if (msg) {
+                    box.textContent = msg;
+                    return;
+                }
+                const withUrl = members.filter(m => m.avatar).length;
+                const failed = [...imgCache.values()].filter(e => e.state === "fail").length;
+                const ids = members.filter(m => m.channelId).length;
+                let t = isDemo ? "" : `${withUrl} of ${members.length} members have a picture.`;
+                if (!isDemo && !withUrl && ids) t += ` ${ids} channel links found, ready to fetch.`;
+                if (failed) t += ` ${failed} couldn't load and show initials instead.`;
+                box.textContent = t;
+            }
+            async function fetchAvatars() {
+                const key = $("#apikey").value.trim();
+                if (!key) {
+                    updateAvatarStatus("Enter an API key first.");
+                    return;
+                }
+                const ids = [...new Set(members.filter(m => m.channelId).map(m => m.channelId))];
+                if (!ids.length) {
+                    updateAvatarStatus("No channel links in the loaded list. The CSV needs its profile link column.");
+                    return;
+                }
+                let got = 0;
+                try {
+                    for (let i = 0; i < ids.length; i += 50) {
+                        updateAvatarStatus(`Looking up pictures… ${i} / ${ids.length}`);
+                        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id=${ids.slice(i, i + 50).join(",")}&key=${encodeURIComponent(key)}`;
+                        const r = await fetch(url, { referrerPolicy: "no-referrer-when-downgrade" });
+                        const j = await r.json();
+                        if (j.error) throw new Error(j.error.message || "API error");
+                        for (const it of j.items || []) {
+                            const th = it.snippet?.thumbnails || {};
+                            const u = (th.medium || th.high || th.default || {}).url;
+                            if (u)
+                                for (const m of members)
+                                    if (m.channelId === it.id) {
+                                        m.avatar = u;
+                                        got++;
+                                    }
+                        }
+                    }
+                    save();
+                    preloadAvatars();
+                    rebuild();
+                    updateAvatarStatus(`Found pictures for ${got} members.`);
+                    setTimeout(() => updateAvatarStatus(), 4000);
+                } catch (e) {
+                    updateAvatarStatus(
+                        "Lookup failed: " + e.message + " (a key restricted to certain websites won't work from a local file)."
+                    );
+                }
+            }
+
+            /* ---------------- three.js setup ---------------- */
+            const canvas = $("#c");
+            const renderer = new THREE.WebGLRenderer({
+                canvas,
+                antialias: true,
+                alpha: false,
+                powerPreference: "high-performance"
+            });
+            renderer.setClearColor(0x000000, 1);
+            renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 10, 20000);
+            const root = new THREE.Group();
+            scene.add(root); // view transform (pan / zoom)
+            const tiltGroup = new THREE.Group();
+            root.add(tiltGroup); // perspective tilt
+            const scroller = new THREE.Group();
+            tiltGroup.add(scroller);
+
+            const composer = new EffectComposer(renderer);
+            composer.addPass(new RenderPass(scene, camera));
+            const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), S.bloom, 0.12, 0.3);
+            composer.addPass(bloomPass);
+            composer.addPass(new OutputPass());
+
+            let visibleH = STAGE_H,
+                visibleW = STAGE_W,
+                layoutCW = 1600,
+                layoutCX = 0,
+                areaW = STAGE_W,
+                areaCX = 0;
+            function resize() {
+                const w = innerWidth,
+                    h = innerHeight;
+                renderer.setSize(w, h, false);
+                composer.setPixelRatio(renderer.getPixelRatio());
+                composer.setSize(w, h);
+                const aspect = w / h;
+                camera.aspect = aspect;
+                // the scene always fills the whole window: its height is 1080 units, its width follows the window
+                const oldW = visibleW;
+                visibleH = STAGE_H;
+                visibleW = STAGE_H * aspect;
+                if (Math.abs(oldW - visibleW) > 1 && rows.length) rebuild(150);
+                root.position.set(offX(), offY(), 0);
+                const dist = visibleH / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+                camera.position.set(0, 0, dist);
+                camera.near = 10;
+                camera.far = dist * 6;
+                camera.lookAt(0, 0, 0);
+                camera.updateProjectionMatrix();
+                checkTexRes();
+            }
+            addEventListener("resize", resize);
+
+            const offX = () => (S.viewX / 100) * visibleW,
+                offY = () => (S.viewY / 100) * visibleH;
+            function applyView() {
+                root.position.set(offX(), offY(), 0);
+                root.scale.setScalar(S.viewScale);
+                checkTexRes();
+            }
+            function applyLook() {
+                bloomPass.strength = S.bloom;
+                bloomPass.enabled = S.bloom > 0.001;
+                tiltGroup.rotation.x = -THREE.MathUtils.degToRad(S.tilt);
+            }
+
+            /* ---------------- text rows ---------------- */
+            const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+            const FRAG = `
+uniform sampler2D map; uniform float opacity; uniform float shimmer; uniform float time; uniform vec3 tint;
+varying vec2 vUv;
+void main(){
+  vec4 c = texture2D(map, vUv);
+  float x = vUv.x * 1.4 + vUv.y * 0.12;
+  float p = fract(time * 0.16) * 3.2 - 0.9;
+  float d = x - p;
+  float band = exp(-d * d * 60.0);
+  c.rgb += tint * band * shimmer * 0.9;
+  gl_FragColor = vec4(c.rgb, c.a * opacity);
+}`;
+            const planeGeo = new THREE.PlaneGeometry(1, 1);
+            const mctx = document.createElement("canvas").getContext("2d");
+            let rows = [],
+                totalH = 0,
+                titleCenter = null,
+                endAnchor = null,
+                texRes = 1;
+            const fontStack = () => `"${S.font}", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif`;
+            function hexA(hex, a) {
+                const n = parseInt(hex.slice(1), 16);
+                return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+            }
+            function initials(name) {
+                const w = name
+                    .replace(/^@/, "")
+                    .split(/[\s._-]+/)
+                    .filter(Boolean);
+                const a = Array.from(w[0] || "?")[0] || "?",
+                    b = w[1] ? Array.from(w[1])[0] : "";
+                return (a + (b || "")).toUpperCase();
+            }
+            const fmtMonths = m => (m >= 12 ? `${(m / 12).toFixed(m % 12 ? 1 : 0)} yr` : `${Math.round(m)} mo`);
+            function fitFont(text, weight, size, maxW) {
+                mctx.font = `${weight} ${size}px ${fontStack()}`;
+                const w = mctx.measureText(text).width;
+                return w > maxW ? (size * maxW) / w : size;
+            }
+            function setLS(ctx, v) {
+                if ("letterSpacing" in ctx) ctx.letterSpacing = v;
+            }
+            function sortMembers(list) {
+                const l = list.slice();
+                if (S.sort === "alpha")
+                    l.sort((a, b) =>
+                        a.name.replace(/^@/, "").localeCompare(b.name.replace(/^@/, ""), undefined, { sensitivity: "base" })
+                    );
+                else if (S.sort === "longest") l.sort((a, b) => (b.months ?? -1) - (a.months ?? -1) || a.idx - b.idx);
+                else l.sort((a, b) => a.idx - b.idx);
+                return l;
+            }
+
+            function layoutGeom() {
+                areaW = (visibleW * S.areaWidth) / 100;
+                areaCX =
+                    S.areaAlign === "left" ? -visibleW / 2 + areaW / 2 : S.areaAlign === "right" ? visibleW / 2 - areaW / 2 : 0;
+                layoutCW = Math.max(200, (areaW * S.contentPct) / 100);
+                layoutCX = areaCX;
+            }
+            function buildLayout() {
+                freeAll();
+                layoutGeom();
+                checkTexRes();
+                const cw = layoutCW,
+                    F = fontStack();
+                rows = [];
+                let y = 0;
+                titleCenter = null;
+                endAnchor = null;
+                const push = r => {
+                    r.y = y;
+                    rows.push(r);
+                    y += r.h;
+                    return r;
+                };
+                if (S.title.trim()) {
+                    const fs = fitFont(S.title.trim(), 700, S.titleSize, cw);
+                    push({ kind: "title", text: S.title.trim(), fs, h: fs * 1.45 });
+                }
+                if (S.subtitle.trim()) {
+                    const fs = fitFont(S.subtitle.trim(), 400, S.subtitleSize, cw);
+                    push({ kind: "subtitle", text: S.subtitle.trim(), fs, h: fs * 2 });
+                }
+                if (rows.length) {
+                    titleCenter = y / 2;
+                    y += Math.max(110, S.tierGap * 0.9);
+                }
+
+                const byLevel = {};
+                for (const m of members) (byLevel[m.level] ||= []).push(m);
+                const vis = levels.filter(L => !L.hidden && byLevel[L.id]?.length);
+                vis.forEach((L, rank) => {
+                    if (rank > 0) y += S.tierGap;
+                    const color = L.color,
+                        list = sortMembers(byLevel[L.id]);
+                    const hfs = S.headingSize;
+                    const htext = (L.label || L.id).toUpperCase() + (S.showCounts ? `  ·  ${list.length}` : "");
+                    mctx.font = `600 ${hfs}px ${F}`;
+                    setLS(mctx, hfs * 0.28 + "px");
+                    const hw = mctx.measureText(htext).width;
+                    setLS(mctx, "0px");
+                    const hScale = hw > cw ? cw / hw : 1;
+                    push({ kind: "heading", text: htext, fs: hfs * hScale, textW: hw * hScale, color, h: hfs * 2.4 });
+                    y += hfs * 0.5;
+
+                    const top = rank === 0;
+                    const fs0 = top ? S.topSize : S.nameSize,
+                        weight = top ? 600 : 500;
+                    const wantCols = top ? S.topCols : S.cols;
+                    const items = list.map(m => {
+                        mctx.font = `${weight} ${fs0}px ${F}`;
+                        const tw0 = mctx.measureText(m.name).width;
+                        const mt = S.months && m.months != null ? fmtMonths(m.months) : "";
+                        let mw0 = 0;
+                        if (mt) {
+                            mctx.font = `500 ${(fs0 * S.monthsSize) / 100}px ${F}`;
+                            mw0 = mctx.measureText(mt).width;
+                        }
+                        return { m, tw0, mt, mw0 };
+                    });
+                    const AV = S.avatarSize / 100;
+                    const itemW = (it, fs) => {
+                        const k = fs / fs0;
+                        const av = S.avatars ? fs * AV : 0;
+                        return (av ? av + fs * 0.45 : 0) + it.tw0 * k + (it.mt ? fs * 0.4 + it.mw0 * k : 0);
+                    };
+                    const gap = fs0 * 0.9;
+                    let cols = Math.max(1, Math.min(wantCols, items.length));
+                    for (; cols > 1; cols--) {
+                        const slot = cw / cols;
+                        if (items.every(it => itemW(it, fs0 * 0.72) <= slot - gap)) break;
+                    }
+                    const slot = cw / cols;
+                    for (const it of items) {
+                        let fs = fs0;
+                        const w = itemW(it, fs0);
+                        if (w > slot - gap) fs = (fs0 * (slot - gap)) / w; // shrink this one name so it never touches its neighbour
+                        const k = fs / fs0;
+                        it.fs = fs;
+                        it.w = itemW(it, fs);
+                        it.av = S.avatars ? fs * AV : 0;
+                        it.tw = it.tw0 * k;
+                        it.mw = it.mw0 * k;
+                    }
+                    const rh = fs0 * Math.max(1.05, S.avatars ? AV : 0) * S.rowSpacing;
+                    for (let i = 0; i < items.length; i += cols) {
+                        const chunk = items.slice(i, i + cols);
+                        const off = ((cols - chunk.length) * slot) / 2; // center a partial last row
+                        chunk.forEach((it, j) => (it.cx = off + (j + 0.5) * slot));
+                        push({
+                            kind: "names",
+                            items: chunk,
+                            rank,
+                            color,
+                            weight,
+                            h: rh,
+                            urls: new Set(chunk.map(it => it.m.avatar).filter(Boolean))
+                        });
+                    }
+                });
+                if (S.closing.trim()) {
+                    y += S.tierGap;
+                    const fs = fitFont(S.closing.trim(), 500, S.closingSize, cw);
+                    const r = push({ kind: "closing", text: S.closing.trim(), fs, h: fs * 2 });
+                    endAnchor = r.y + r.h / 2;
+                }
+                totalH = y;
+                rows.forEach((r, i) => (r.i = i));
+                updateSpeedText();
+            }
+
+            function drawAvatar(ctx, m, cx, cy, r, color, F) {
+                const e = S.avatars ? getAvatar(m.avatar) : null;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.closePath();
+                if (e && e.state === "ok") {
+                    ctx.clip();
+                    const iw = e.img.naturalWidth,
+                        ih = e.img.naturalHeight,
+                        s = Math.max((2 * r) / iw, (2 * r) / ih);
+                    ctx.drawImage(e.img, cx - (iw * s) / 2, cy - (ih * s) / 2, iw * s, ih * s);
+                } else {
+                    ctx.fillStyle = hexA(color, 0.2);
+                    ctx.fill();
+                    ctx.fillStyle = color;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.font = `600 ${r * 0.78}px ${F}`;
+                    ctx.fillText(initials(m.name), cx, cy + r * 0.04);
+                }
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = hexA(color, 0.9);
+                ctx.lineWidth = Math.max(1.5, r * 0.07);
+                ctx.stroke();
+            }
+            function drawRow(ctx, row) {
+                const cw = layoutCW,
+                    h = row.h,
+                    F = fontStack();
+                ctx.textBaseline = "middle";
+                ctx.textAlign = "center";
+                if (row.kind === "title") {
+                    ctx.font = `700 ${row.fs}px ${F}`;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillText(row.text, cw / 2, h / 2);
+                } else if (row.kind === "subtitle") {
+                    ctx.font = `400 ${row.fs}px ${F}`;
+                    ctx.fillStyle = "rgba(255,255,255,0.62)";
+                    ctx.fillText(row.text, cw / 2, h / 2);
+                } else if (row.kind === "closing") {
+                    ctx.font = `500 ${row.fs}px ${F}`;
+                    ctx.fillStyle = "rgba(255,255,255,0.88)";
+                    ctx.fillText(row.text, cw / 2, h / 2);
+                } else if (row.kind === "heading") {
+                    ctx.font = `600 ${row.fs}px ${F}`;
+                    setLS(ctx, row.fs * 0.28 + "px");
+                    ctx.fillStyle = row.color;
+                    ctx.fillText(row.text, cw / 2 + row.fs * 0.14, h / 2);
+                    setLS(ctx, "0px");
+                    const gap = row.fs * 1.1,
+                        len = Math.min(280, cw / 2 - row.textW / 2 - gap);
+                    if (len > 24)
+                        for (const side of [-1, 1]) {
+                            const x0 = cw / 2 + side * (row.textW / 2 + gap),
+                                x1 = x0 + side * len;
+                            const g = ctx.createLinearGradient(x0, 0, x1, 0);
+                            g.addColorStop(0, hexA(row.color, 0.85));
+                            g.addColorStop(1, hexA(row.color, 0));
+                            ctx.strokeStyle = g;
+                            ctx.lineWidth = Math.max(1.5, row.fs * 0.07);
+                            ctx.beginPath();
+                            ctx.moveTo(x0, h / 2);
+                            ctx.lineTo(x1, h / 2);
+                            ctx.stroke();
+                        }
+                } else if (row.kind === "names") {
+                    for (const it of row.items) {
+                        let x = it.cx - it.w / 2;
+                        const cy = h / 2;
+                        if (it.av) {
+                            drawAvatar(ctx, it.m, x + it.av / 2, cy, it.av / 2, row.color, F);
+                            x += it.av + it.fs * 0.45;
+                        }
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "middle";
+                        ctx.font = `${row.weight} ${it.fs}px ${F}`;
+                        ctx.fillStyle = S.nameColor;
+                        ctx.fillText(it.m.name, x, cy);
+                        if (it.mt) {
+                            x += it.tw + it.fs * 0.4;
+                            ctx.font = `500 ${(it.fs * S.monthsSize) / 100}px ${F}`;
+                            ctx.fillStyle = hexA(row.color, 0.85);
+                            ctx.fillText(it.mt, x, cy);
+                        }
+                    }
+                }
+            }
+            function paintRow(row) {
+                const ctx = row.ctx;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, row.canvas.width, row.canvas.height);
+                ctx.setTransform(row.res, 0, 0, row.res, 0, 0);
+                drawRow(ctx, row);
+                row.tex.needsUpdate = true;
+            }
+            function makeMesh(row) {
+                const cw = layoutCW;
+                const res = texRes;
+                const cv = document.createElement("canvas");
+                cv.width = Math.max(2, Math.ceil(cw * res));
+                cv.height = Math.max(2, Math.ceil(row.h * res));
+                row.canvas = cv;
+                row.ctx = cv.getContext("2d");
+                row.res = res;
+                const tex = new THREE.CanvasTexture(cv);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                row.tex = tex;
+                paintRow(row);
+                const mat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        map: { value: tex },
+                        opacity: { value: 0 },
+                        shimmer: { value: 0 },
+                        time: { value: 0 },
+                        tint: { value: new THREE.Color(row.color || "#ffffff") }
+                    },
+                    vertexShader: VERT,
+                    fragmentShader: FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false
+                });
+                const mesh = new THREE.Mesh(planeGeo, mat);
+                mesh.scale.set(cw, row.h, 1);
+                mesh.position.set(layoutCX, -(row.y + row.h / 2), 0);
+                mesh.frustumCulled = false;
+                scroller.add(mesh);
+                row.mesh = mesh;
+                renderer.initTexture(tex);
+            }
+            function freeMesh(row) {
+                if (!row.mesh) return;
+                scroller.remove(row.mesh);
+                row.tex.dispose();
+                row.mesh.material.dispose();
+                row.mesh = null;
+                row.tex = null;
+                row.canvas = null;
+                row.ctx = null;
+            }
+            function freeAll() {
+                for (const r of rows) freeMesh(r);
+            }
+
+            let rebuildTimer = null;
+            function rebuild(delay = 30) {
+                clearTimeout(rebuildTimer);
+                rebuildTimer = setTimeout(async () => {
+                    await ensureFont();
+                    buildLayout();
+                }, delay);
+            }
+            const fontReady = new Set();
+            async function ensureFont() {
+                const f = S.font;
+                if (fontReady.has(f)) return;
+                try {
+                    await Promise.race([
+                        Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px "${f}"`, "AaÉé@1"))),
+                        new Promise(r => setTimeout(r, 3000))
+                    ]);
+                } catch (e) {}
+                fontReady.add(f);
+            }
+
+            let resTimer = null;
+            function checkTexRes() {
+                const pxPerUnit = (renderer.domElement.height / visibleH) * S.viewScale * (1 + S.tilt / 120);
+                let want = Math.ceil(pxPerUnit * 4) / 4;
+                want = Math.max(0.5, Math.min(want, 4096 / layoutCW, 3));
+                if (Math.abs(want - texRes) / texRes > 0.08) {
+                    clearTimeout(resTimer);
+                    resTimer = setTimeout(() => {
+                        texRes = want;
+                        freeAll();
+                    }, 250);
+                }
+            }
+
+            /* ---------------- dust ---------------- */
+            let dust = null;
+            const DUST_VERT = `
+attribute float aSeed; attribute vec3 aColor;
+uniform float uTime; uniform float uSpeed; uniform float uPx; uniform vec2 uSpan; uniform float uDist;
+varying float vA; varying vec3 vC;
+void main(){
+  // position.xy are normalised (-0.5..0.5); spread them over whatever the camera sees at this depth
+  float k = (uDist - position.z) / uDist;
+  float W = uSpan.x * k * 1.08, H = uSpan.y * k * 1.15;
+  vec3 p = vec3(position.x * W, position.y * H, position.z);
+  p.y = mod(p.y + uTime * uSpeed * (8.0 + aSeed * 22.0) + H * 0.5, H) - H * 0.5;
+  p.x += sin(uTime * 0.25 * uSpeed + aSeed * 40.0) * 18.0;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = max(1.0, (1.4 + aSeed * 3.2) * uPx / -mv.z);
+  vA = 0.25 + 0.75 * (0.5 + 0.5 * sin(uTime * (0.5 + aSeed * 1.3) + aSeed * 90.0));
+  vC = aColor;
+}`;
+            const DUST_FRAG = `
+uniform float uOpacity; varying float vA; varying vec3 vC;
+void main(){
+  float r = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.0, r); a *= a;
+  gl_FragColor = vec4(vC, a * vA * uOpacity);
+}`;
+            function buildDust() {
+                if (dust) {
+                    scene.remove(dust);
+                    dust.geometry.dispose();
+                    dust.material.dispose();
+                    dust = null;
+                }
+                const n = Math.round(S.dust);
+                if (!n) return;
+                const pos = new Float32Array(n * 3),
+                    seed = new Float32Array(n),
+                    col = new Float32Array(n * 3);
+                const cols = [new THREE.Color("#ffffff"), ...levels.slice(0, 3).map(L => new THREE.Color(L.color || "#ffffff"))];
+                for (let i = 0; i < n; i++) {
+                    pos[i * 3] = Math.random() - 0.5;
+                    pos[i * 3 + 1] = Math.random() - 0.5;
+                    pos[i * 3 + 2] = -900 + Math.random() * 1000;
+                    seed[i] = Math.random();
+                    const c = cols[Math.random() < 0.55 ? 0 : 1 + Math.floor(Math.random() * (cols.length - 1))] || cols[0];
+                    col[i * 3] = c.r;
+                    col[i * 3 + 1] = c.g;
+                    col[i * 3 + 2] = c.b;
+                }
+                const g = new THREE.BufferGeometry();
+                g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+                g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+                g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+                const m = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uSpeed: { value: S.dustSpeed },
+                        uPx: { value: 1 },
+                        uSpan: { value: new THREE.Vector2(1920, 1080) },
+                        uDist: { value: 2000 },
+                        uOpacity: { value: 0 }
+                    },
+                    vertexShader: DUST_VERT,
+                    fragmentShader: DUST_FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false,
+                    blending: THREE.AdditiveBlending
+                });
+                dust = new THREE.Points(g, m);
+                dust.frustumCulled = false;
+                dust.renderOrder = -1;
+                scene.add(dust);
+            }
+
+            /* ---------------- timeline ---------------- */
+            let t = 0,
+                playing = true,
+                blackUntil = 0,
+                animT = 0;
+            function timeline() {
+                const hold = S.titleHold > 0 && titleCenter != null ? S.titleHold : 0;
+                const startY = hold ? titleCenter : -(STAGE_H / 2 + 30);
+                let endY =
+                    S.endMode === "hold" ? (endAnchor != null ? endAnchor : totalH - STAGE_H * 0.1) : totalH + STAGE_H / 2 + 30;
+                endY = Math.max(endY, startY);
+                return { hold, startY, endY, dur: Math.max(1, S.duration), total: hold + Math.max(1, S.duration) };
+            }
+            function rollY(time) {
+                const tl = timeline();
+                if (time <= tl.hold) return tl.startY;
+                const u = time - tl.hold,
+                    T = tl.dur,
+                    D = tl.endY - tl.startY;
+                if (u >= T) return tl.endY;
+                const a = S.ease ? Math.min(1.5, T * 0.2) : 0;
+                const b = S.ease && S.endMode === "hold" ? Math.min(3, T * 0.25) : 0;
+                const v = D / (T - a / 2 - b / 2);
+                let p;
+                if (u < a) p = (v * u * u) / (2 * a);
+                else if (u <= T - b) p = v * (a / 2 + (u - a));
+                else {
+                    const r = T - u;
+                    p = D - (v * r * r) / (2 * b);
+                }
+                return tl.startY + p;
+            }
+            function updateSpeedText() {
+                const tl = timeline();
+                const sp = (tl.endY - tl.startY) / tl.dur;
+                const st = $("#speedtxt");
+                st.textContent = `Pace ≈ ${Math.round(sp)} px/s at 1080p` + (sp > 220 ? " (fast to read)" : "");
+                st.className = sp > 220 ? "warn" : "";
+                $("#scrub").max = tl.total.toFixed(2);
+            }
+            function updateGuide() {
+                const g = $("#guide"),
+                    cw = canvas.clientWidth,
+                    ch = canvas.clientHeight;
+                const toX = x => ((offX() + S.viewScale * x) / visibleW + 0.5) * cw;
+                const toY = y => (0.5 - (offY() + S.viewScale * y) / visibleH) * ch;
+                const l = toX(areaCX - areaW / 2),
+                    r = toX(areaCX + areaW / 2),
+                    t = toY(STAGE_H / 2),
+                    b = toY(-STAGE_H / 2);
+                g.style.left = l + "px";
+                g.style.top = t + "px";
+                g.style.width = r - l + "px";
+                g.style.height = b - t + "px";
+            }
+            function restart() {
+                blackUntil = performance.now() + 500;
+                t = 0;
+                animT = 0;
+                playing = true;
+                $("#playbtn").textContent = "Pause";
+            }
+
+            /* ---------------- per-frame row update ---------------- */
+            const _v = new THREE.Vector3();
+            function ndcY(obj, x, y) {
+                _v.set(x, y, 0).applyMatrix4(obj.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+                if (_v.z > -camera.near) return null;
+                _v.applyMatrix4(camera.projectionMatrix);
+                return _v.y;
+            }
+            function updateRows(globalA) {
+                scene.updateMatrixWorld(true);
+                const topN = ndcY(root, 0, STAGE_H / 2),
+                    botN = ndcY(root, 0, -STAGE_H / 2);
+                const span = topN - botN;
+                const e = S.edgeFade;
+                let made = 0;
+                for (const row of rows) {
+                    const ny = ndcY(scroller, layoutCX, -(row.y + row.h / 2));
+                    const n = ny == null ? -9 : (ny - botN) / span; // 0 = bottom edge of frame, 1 = top edge
+                    const need = n > -0.08 && n < 1.08;
+                    if (!row.mesh) {
+                        if (need || (n > -0.7 && n < 1.5 && made < 6)) {
+                            makeMesh(row);
+                            made++;
+                        } else continue;
+                    } else if (n < -1.2 || n > 2) {
+                        freeMesh(row);
+                        continue;
+                    }
+                    let o = 1;
+                    if (e > 0) {
+                        const s = x => {
+                            x = Math.min(1, Math.max(0, x));
+                            return x * x * (3 - 2 * x);
+                        };
+                        o = s(n / e) * s((1 - n) / e);
+                    }
+                    const u = row.mesh.material.uniforms;
+                    u.opacity.value = o * globalA;
+                    u.shimmer.value = S.shimmer && row.kind === "names" && row.rank === 0 ? 1 : 0;
+                    u.time.value = animT - row.i * 0.05;
+                    row.mesh.visible = u.opacity.value > 0.002;
+                    if (avatarDirty.size && row.urls && row.ctx)
+                        for (const url of row.urls)
+                            if (avatarDirty.has(url)) {
+                                paintRow(row);
+                                break;
+                            }
+                }
+                avatarDirty.clear();
+            }
+
+            let last = performance.now(),
+                uiTick = 0;
+            function frame(now) {
+                requestAnimationFrame(frame);
+                const dt = Math.min(0.1, (now - last) / 1000);
+                last = now;
+                const black = now < blackUntil;
+                if (!black && playing) {
+                    t += dt;
+                    animT += dt;
+                }
+                scroller.position.y = rollY(t);
+                const g = black ? 0 : Math.min(1, t / 0.6);
+                updateRows(g);
+                root.visible = !black;
+                if (dust) {
+                    const u = dust.material.uniforms;
+                    u.uTime.value = animT + 20;
+                    u.uSpeed.value = S.dustSpeed;
+                    u.uPx.value = (camera.projectionMatrix.elements[5] * renderer.domElement.height) / 2;
+                    u.uSpan.value.set(visibleW, visibleH);
+                    u.uDist.value = camera.position.z;
+                    u.uOpacity.value = 0.55 * (black ? 0 : Math.min(1, t / 1.2));
+                }
+                composer.render();
+                if (prefs.panelOpen) updateGuide();
+                if (now - uiTick > 100) {
+                    uiTick = now;
+                    const tl = timeline();
+                    $("#tltime").textContent = `${Math.min(t, tl.total).toFixed(1)} / ${tl.total.toFixed(1)} s`;
+                    if (!scrubbing) $("#scrub").value = Math.min(t, tl.total);
+                }
+            }
+
+            /* ---------------- UI ---------------- */
+            const ctrls = {};
+            function fmtVal(v, d) {
+                return d.step < 1 ? (+v).toFixed(d.step < 0.1 ? 2 : 1).replace(/\.0+$/, "") : String(Math.round(v));
+            }
+            function syncCtrl(k) {
+                const c = ctrls[k];
+                if (!c) return;
+                const v = S[k];
+                if (c.d.type === "check") c.inp.checked = !!v;
+                else c.inp.value = v;
+                if (c.out) c.out.textContent = fmtVal(v, c.d);
+            }
+            function setVal(k, v) {
+                S[k] = v;
+                syncCtrl(k);
+                if (LAYOUT_KEYS.has(k)) rebuild();
+                if (k === "viewScale" || k === "viewX" || k === "viewY") applyView();
+                if (k === "bloom" || k === "tilt") {
+                    applyLook();
+                    checkTexRes();
+                }
+                if (k === "dust") buildDust();
+                if (["duration", "titleHold", "endMode", "ease"].includes(k)) updateSpeedText();
+                if (k === "avatars") preloadAvatars();
+                save();
+            }
+            function stepVal(d, v) {
+                v = Math.round((v - d.min) / d.step) * d.step + d.min;
+                v = Math.min(d.max, Math.max(d.min, v));
+                return +v.toFixed(4);
+            }
+            // drag a label sideways (mouse or touch) or scroll over it to change its slider
+            function attachScrub(h, d) {
+                h.classList.add("scrub");
+                h.title = "Drag sideways or scroll to change. Double-click to reset.";
+                h.addEventListener("pointerdown", e => {
+                    const x0 = e.clientX,
+                        v0 = S[d.key];
+                    let moved = false;
+                    h.setPointerCapture(e.pointerId);
+                    const mv = ev => {
+                        const dx = ev.clientX - x0;
+                        if (!moved && Math.abs(dx) < 4) return;
+                        moved = true;
+                        setVal(d.key, stepVal(d, v0 + (dx * (d.max - d.min)) / (ev.shiftKey ? 1200 : 300)));
+                    };
+                    const up = () => {
+                        h.removeEventListener("pointermove", mv);
+                        h.removeEventListener("pointerup", up);
+                        h.removeEventListener("pointercancel", up);
+                    };
+                    h.addEventListener("pointermove", mv);
+                    h.addEventListener("pointerup", up);
+                    h.addEventListener("pointercancel", up);
+                });
+                let acc = 0;
+                h.addEventListener(
+                    "wheel",
+                    e => {
+                        e.preventDefault();
+                        acc += (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) + (e.deltaMode === 1 ? -e.deltaX * 33 : -e.deltaX);
+                        const n = Math.trunc(acc / 40);
+                        if (!n) return;
+                        acc -= n * 40;
+                        setVal(d.key, stepVal(d, S[d.key] - n * d.step * (e.shiftKey ? 10 : 1)));
+                    },
+                    { passive: false }
+                );
+            }
+            function buildPanel() {
+                const host = $("#settings");
+                let sec;
+                for (const d of SCHEMA) {
+                    if (d.group) {
+                        const box = el("section", "fold");
+                        const h = el("h3");
+                        h.append(el("span", "chev", "▾"), document.createTextNode(d.group));
+                        h.title = "Click to collapse or expand. Double-click to reset this section.";
+                        const grp = d.group;
+                        box.classList.toggle("collapsed", !!(prefs.collapsed || {})[grp]);
+                        // a single click folds the section; wait briefly so a double-click (reset) doesn't also fold it
+                        let clickTimer = null;
+                        h.onclick = () => {
+                            clearTimeout(clickTimer);
+                            clickTimer = setTimeout(() => {
+                                const c = box.classList.toggle("collapsed");
+                                prefs.collapsed = { ...(prefs.collapsed || {}), [grp]: c };
+                                save();
+                            }, 230);
+                        };
+                        h.ondblclick = () => {
+                            clearTimeout(clickTimer);
+                            SCHEMA.filter(x => x.g === grp).forEach(x => setVal(x.key, x.def));
+                        };
+                        sec = el("div", "fold-body");
+                        box.append(h, sec);
+                        host.append(box);
+                        continue;
+                    }
+                    const row = el("div", "row");
+                    const lab = el("label", null, d.label);
+                    lab.title = "Double-click to reset";
+                    lab.ondblclick = () => setVal(d.key, d.def);
+                    let inp,
+                        out = null;
+                    if (d.type === "range") {
+                        inp = el("input");
+                        inp.type = "range";
+                        inp.min = d.min;
+                        inp.max = d.max;
+                        inp.step = d.step;
+                        out = el("span", "val");
+                        inp.oninput = () => setVal(d.key, parseFloat(inp.value));
+                        inp.onchange = () => inp.blur();
+                    } else if (d.type === "text") {
+                        inp = el("input");
+                        inp.type = "text";
+                        inp.oninput = () => setVal(d.key, inp.value);
+                    } else if (d.type === "select") {
+                        inp = el("select");
+                        for (const o of d.options) {
+                            const [v, tx] = Array.isArray(o) ? o : [o, o];
+                            const op = el("option", null, tx);
+                            op.value = v;
+                            inp.append(op);
+                        }
+                        inp.onchange = () => {
+                            setVal(d.key, inp.value);
+                            inp.blur();
+                        };
+                    } else if (d.type === "check") {
+                        inp = el("input");
+                        inp.type = "checkbox";
+                        inp.onchange = () => {
+                            setVal(d.key, inp.checked);
+                            inp.blur();
+                        };
+                    } else if (d.type === "color") {
+                        inp = el("input");
+                        inp.type = "color";
+                        inp.oninput = () => setVal(d.key, inp.value);
+                        inp.onchange = () => inp.blur();
+                    }
+                    row.append(lab, inp);
+                    if (out) row.append(out);
+                    if (d.type === "range") for (const h of [lab, out]) attachScrub(h, d);
+                    sec.append(row);
+                    ctrls[d.key] = { inp, out, d };
+                    syncCtrl(d.key);
+                }
+            }
+            function renderLevels() {
+                const box = $("#levels");
+                box.innerHTML = "";
+                const counts = countByLevel();
+                const shown = levels.filter(L => counts[L.id]);
+                if (!shown.length) {
+                    box.append(el("p", "hint", "No levels yet."));
+                    return;
+                }
+                shown.forEach((L, i) => {
+                    const r = el("div", "lvl");
+                    const nm = el("div", "lname", L.id);
+                    nm.title = "Double-click to reset name, color and visibility";
+                    nm.ondblclick = () => {
+                        L.label = "";
+                        L.color =
+                            L.demo && L.id === DEMO_LEVEL
+                                ? DEMO_COLOR
+                                : PALETTE[levels.filter(x => !!x.demo === !!L.demo).indexOf(L) % PALETTE.length];
+                        L.hidden = false;
+                        renderLevels();
+                        rebuild();
+                        buildDust();
+                        save();
+                    };
+                    const vis = el("input");
+                    vis.type = "checkbox";
+                    vis.checked = !L.hidden;
+                    vis.title = "Show this level";
+                    vis.onchange = () => {
+                        L.hidden = !vis.checked;
+                        vis.blur();
+                        rebuild();
+                        save();
+                    };
+                    const col = el("input");
+                    col.type = "color";
+                    col.value = L.color;
+                    col.oninput = () => {
+                        L.color = col.value;
+                        rebuild();
+                        save();
+                    };
+                    col.onchange = () => {
+                        col.blur();
+                        buildDust();
+                    };
+                    const lab = el("input");
+                    lab.type = "text";
+                    lab.value = L.label;
+                    lab.placeholder = L.id;
+                    lab.oninput = () => {
+                        L.label = lab.value;
+                        rebuild();
+                        save();
+                    };
+                    const cnt = el("span", "cnt", String(counts[L.id]));
+                    const move = dir => {
+                        const j = shown.indexOf(L) + dir;
+                        if (j < 0 || j >= shown.length) return;
+                        const a = levels.indexOf(L),
+                            b = levels.indexOf(shown[j]);
+                        [levels[a], levels[b]] = [levels[b], levels[a]];
+                        renderLevels();
+                        rebuild();
+                        save();
+                    };
+                    const up = el("button", "small", "↑");
+                    up.title = "Move up";
+                    up.onclick = () => move(-1);
+                    up.disabled = i === 0;
+                    const dn = el("button", "small", "↓");
+                    dn.title = "Move down";
+                    dn.onclick = () => move(1);
+                    dn.disabled = i === shown.length - 1;
+                    r.append(nm, vis, col, lab, cnt, up, dn);
+                    box.append(r);
+                });
+            }
+            function updateStatus(extra) {
+                const lv = Object.keys(countByLevel()).length;
+                $("#status").innerHTML = isDemo
+                    ? '<span class="warn">Showing demo names.</span> Upload or paste your export.'
+                    : `${members.length} members across ${lv} level${lv === 1 ? "" : "s"}.` +
+                      (extra ? ` <span style="color:#8d8d99">${extra}</span>` : "");
+                updateAvatarStatus();
+            }
+            function showColumns(cols) {
+                const box = $("#cols");
+                if (!cols) {
+                    box.innerHTML = "";
+                    return;
+                }
+                if (cols === "json") {
+                    box.innerHTML = '<span class="ok">Read as JSON</span>';
+                    return;
+                }
+                const names = { name: "Name", level: "Level", link: "Channel link", avatar: "Picture", months: "Months" };
+                box.innerHTML =
+                    "Columns found: " +
+                    Object.entries(names)
+                        .map(([k, lbl]) => {
+                            const i = cols.idx[k];
+                            return i >= 0
+                                ? `<span class="ok" title="${String(cols.header[i]).replace(/"/g, "&quot;")}">✓ ${lbl}</span>`
+                                : `<span class="no">– ${lbl}</span>`;
+                        })
+                        .join("");
+            }
+            function loadText(text, label) {
+                const { list, cols } = parseText(text);
+                if (!list.length) {
+                    $("#status").innerHTML = '<span class="warn">No member names found in that text.</span>';
+                    showColumns(null);
+                    return;
+                }
+                showColumns(cols);
+                setMembers(list, { append: $("#append").checked });
+                preloadAvatars();
+                updateStatus(label ? `Loaded from ${label}.` : "");
+            }
+            async function loadFiles(files) {
+                const arr = [...files];
+                if (!arr.length) return;
+                const texts = await Promise.all(arr.map(f => f.arrayBuffer().then(decodeBuffer)));
+                const appendWas = $("#append").checked;
+                texts.forEach((tx, i) => {
+                    if (i > 0) $("#append").checked = true;
+                    loadText(tx, arr.map(f => f.name).join(", "));
+                });
+                $("#append").checked = appendWas;
+            }
+
+            function togglePanel(force) {
+                prefs.panelOpen = force ?? !prefs.panelOpen;
+                $("#panel").classList.toggle("open", prefs.panelOpen);
+                document.body.classList.toggle("panel-open", prefs.panelOpen);
+                save();
+            }
+            function toggleFs() {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+                else document.exitFullscreen?.();
+            }
+
+            /* ---------------- input: keys, pan, zoom ---------------- */
+            addEventListener("keydown", e => {
+                if (keyDlg.open) return; // the dialog handles Esc itself; ignore shortcuts while it's open
+                const tg = e.target;
+                if (tg.closest && tg.closest("textarea, input[type=text], input[type=password], select")) return;
+                if (tg.type === "range" && e.key.startsWith("Arrow")) return;
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                const k = e.key.toLowerCase();
+                if (k === "s") togglePanel();
+                else if (k === "r") restart();
+                else if (k === "f") toggleFs();
+                else if (k === " ") {
+                    e.preventDefault();
+                    playing = !playing;
+                    $("#playbtn").textContent = playing ? "Pause" : "Play";
+                } else if (k === "0") {
+                    setVal("viewScale", 1);
+                    setVal("viewX", 0);
+                    setVal("viewY", 0);
+                } else if (k.startsWith("arrow")) {
+                    e.preventDefault();
+                    const st = e.shiftKey ? 5 : 1;
+                    if (k === "arrowleft") S.viewX -= st;
+                    if (k === "arrowright") S.viewX += st;
+                    if (k === "arrowup") S.viewY += st;
+                    if (k === "arrowdown") S.viewY -= st;
+                    clampView();
+                } else if (k === "+" || k === "=" || k === "-" || k === "_") {
+                    const r = canvas.getBoundingClientRect();
+                    zoomAt(r.left + r.width / 2, r.top + r.height / 2, k === "-" || k === "_" ? 1 / 1.06 : 1.06);
+                }
+            });
+            const unitsPerPx = () => visibleH / canvas.clientHeight;
+            function panPx(dx, dy) {
+                S.viewX += (dx / canvas.clientWidth) * 100;
+                S.viewY -= (dy / canvas.clientHeight) * 100;
+            }
+            const clampView = () => {
+                S.viewScale = Math.min(4, Math.max(0.2, S.viewScale));
+                S.viewX = Math.round(Math.min(100, Math.max(-100, S.viewX)) * 10) / 10;
+                S.viewY = Math.round(Math.min(100, Math.max(-100, S.viewY)) * 10) / 10;
+                ["viewScale", "viewX", "viewY"].forEach(syncCtrl);
+                applyView();
+                save();
+            };
+            function zoomAt(clientX, clientY, factor) {
+                const r = canvas.getBoundingClientRect();
+                const wx = ((clientX - r.left) / r.width - 0.5) * visibleW;
+                const wy = (0.5 - (clientY - r.top) / r.height) * visibleH;
+                const s0 = S.viewScale,
+                    s1 = Math.min(4, Math.max(0.2, s0 * factor)),
+                    k = s1 / s0;
+                const ox = wx - (wx - offX()) * k,
+                    oy = wy - (wy - offY()) * k;
+                S.viewX = (ox / visibleW) * 100;
+                S.viewY = (oy / visibleH) * 100;
+                S.viewScale = s1;
+                clampView();
+            }
+            canvas.addEventListener(
+                "wheel",
+                e => {
+                    e.preventDefault();
+                    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY,
+                        dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+                    // trackpads send small pixel deltas; mouse wheels send 120-unit notches (Chrome/Safari) or lines (Firefox)
+                    const trackpad = e.wheelDeltaY ? e.wheelDeltaY === -3 * e.deltaY : e.deltaMode === 0;
+                    // a plain two-finger trackpad swipe does nothing, so the scene can't drift by accident
+                    let mode = S.wheelMode === "auto" ? (trackpad ? "none" : "zoom") : "zoom";
+                    if (e.ctrlKey)
+                        mode = "zoom"; // trackpad pinch arrives as ctrl+wheel
+                    else if (e.shiftKey) mode = "pan"; // deliberate move: hold Shift
+                    if (mode === "pan") {
+                        if (!dx) panPx(-dy, 0);
+                        else panPx(-dx, -dy);
+                        clampView();
+                    } else if (mode === "zoom") zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
+                },
+                { passive: false }
+            );
+            const ptrs = new Map();
+            let pinch = null;
+            canvas.addEventListener("pointerdown", e => {
+                canvas.setPointerCapture(e.pointerId);
+                ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (ptrs.size === 2) pinch = null;
+            });
+            canvas.addEventListener("pointermove", e => {
+                if (!ptrs.has(e.pointerId)) return;
+                const p = ptrs.get(e.pointerId);
+                p.x = e.clientX;
+                p.y = e.clientY;
+                if (ptrs.size < 2) return; // one finger or mouse drag: nothing moves
+                const [a, b] = [...ptrs.values()];
+                const mx = (a.x + b.x) / 2,
+                    my = (a.y + b.y) / 2,
+                    d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinch) zoomAt(mx, my, d / pinch.d);
+                pinch = { mx, my, d };
+            });
+            const endPtr = e => {
+                ptrs.delete(e.pointerId);
+                pinch = null;
+            };
+            canvas.addEventListener("pointerup", endPtr);
+            canvas.addEventListener("pointercancel", endPtr);
+
+            let idleTimer;
+            addEventListener("pointermove", () => {
+                document.body.classList.remove("idle");
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => document.body.classList.add("idle"), 1800);
+            });
+
+            /* drag-and-drop files */
+            let dragDepth = 0;
+            addEventListener("dragenter", e => {
+                if (e.dataTransfer?.types?.includes("Files")) {
+                    dragDepth++;
+                    $("#drop").classList.add("on");
+                }
+            });
+            addEventListener("dragleave", () => {
+                dragDepth = Math.max(0, dragDepth - 1);
+                if (!dragDepth) $("#drop").classList.remove("on");
+            });
+            addEventListener("dragover", e => e.preventDefault());
+            addEventListener("drop", e => {
+                e.preventDefault();
+                dragDepth = 0;
+                $("#drop").classList.remove("on");
+                if (e.dataTransfer?.files?.length) loadFiles(e.dataTransfer.files);
+            });
+
+            /* panel buttons */
+            $("#uploadbtn").onclick = () => $("#file").click();
+            $("#file").onchange = e => {
+                loadFiles(e.target.files);
+                e.target.value = "";
+            };
+            $("#pastebtn").onclick = () => loadText($("#paste").value, "pasted text");
+            $("#paste").addEventListener("paste", () => setTimeout(() => loadText($("#paste").value, "pasted text"), 0));
+            $("#demobtn").onclick = () => {
+                showColumns(null);
+                setMembers(demoMembers(), { demo: true });
+            };
+            $("#apikey").value = apiKey;
+            $("#apikey").oninput = e => {
+                apiKey = e.target.value;
+                save();
+            };
+            $("#avbtn").onclick = fetchAvatars;
+            // two-click confirm so a stray click can't wipe a carefully tuned setup
+            let resetArmed = null;
+            $("#resetall").onclick = e => {
+                const btn = e.currentTarget;
+                btn.blur();
+                if (!resetArmed) {
+                    btn.textContent = "Click again to reset";
+                    btn.style.borderColor = "#ffcf7a";
+                    btn.style.color = "#ffcf7a";
+                    resetArmed = setTimeout(() => {
+                        resetArmed = null;
+                        btn.textContent = "Reset all settings";
+                        btn.style.borderColor = "";
+                        btn.style.color = "";
+                    }, 3000);
+                    return;
+                }
+                clearTimeout(resetArmed);
+                resetArmed = null;
+                for (const d of SCHEMA) if (d.key) setVal(d.key, d.def);
+                btn.textContent = "Settings reset";
+                btn.style.borderColor = "";
+                btn.style.color = "#7fe0a8";
+                setTimeout(() => {
+                    btn.textContent = "Reset all settings";
+                    btn.style.color = "";
+                }, 1500);
+            };
+            const keyDlg = $("#keyhelp");
+            $("#keyhelpbtn").onclick = e => {
+                e.target.blur();
+                keyDlg.showModal();
+            };
+            $("#keyhelpclose").onclick = () => keyDlg.close();
+            keyDlg.addEventListener("click", e => {
+                // click on the dimmed backdrop closes
+                const r = keyDlg.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) keyDlg.close();
+            });
+            $("#playbtn").onclick = e => {
+                playing = !playing;
+                e.target.textContent = playing ? "Pause" : "Play";
+                e.target.blur();
+            };
+            let scrubbing = false;
+            $("#scrub").addEventListener("pointerdown", () => (scrubbing = true));
+            $("#scrub").addEventListener("pointerup", () => {
+                scrubbing = false;
+                $("#scrub").blur();
+            });
+            $("#scrub").oninput = e => {
+                blackUntil = 0;
+                t = parseFloat(e.target.value);
+            };
+            $("#pacebtn").onclick = e => {
+                const tl = timeline();
+                const D = tl.endY - tl.startY;
+                setVal("duration", Math.max(5, Math.min(900, Math.round(D / 100))));
+                e.target.blur();
+            };
+
+            /* ---------------- boot ---------------- */
+            load();
+            if (!members.length) {
+                members = demoMembers();
+                isDemo = true;
+            }
+            syncLevels();
+            buildPanel();
+            renderLevels();
+            updateStatus();
+            applyLook();
+            resize();
+            applyView();
+            buildDust();
+            preloadAvatars();
+            await ensureFont();
+            buildLayout();
+            $("#panel").classList.toggle("open", prefs.panelOpen);
+            document.body.classList.toggle("panel-open", prefs.panelOpen);
+            if (!prefs.seenHint && !prefs.panelOpen) {
+                const h = $("#hint");
+                h.style.opacity = 1;
+                setTimeout(() => (h.style.opacity = 0), 3000);
+            }
+            prefs.seenHint = true;
+            save();
+            restart();
+            requestAnimationFrame(frame);
+            // expose for debugging in the console
+            window.credits = {
+                get S() {
+                    return S;
+                },
+                members: () => members,
+                restart,
+                setT: v => {
+                    t = v;
+                }
+            };
+        </script>
+    </body>
+</html>
