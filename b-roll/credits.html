@@ -169,6 +169,7 @@
             }
             input[type="text"],
             input[type="password"],
+            input[type="number"],
             select,
             textarea {
                 background: #0b0b10;
@@ -356,6 +357,135 @@
             .row label.scrub {
                 cursor: ew-resize;
             }
+            dialog.dlg {
+                max-width: 440px;
+                width: calc(100vw - 48px);
+                background: #15151c;
+                color: #d8d8de;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 12px;
+                padding: 18px 20px 16px;
+                font:
+                    13px/1.5 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+            }
+            dialog.dlg::backdrop {
+                background: rgba(0, 0, 0, 0.55);
+            }
+            dialog.dlg h2 {
+                margin: 0 0 12px;
+                font-size: 15px;
+                font-weight: 600;
+                color: #fff;
+            }
+            #mdlg .field {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                margin: 0 0 10px;
+                color: #c4c4cc;
+            }
+            #mdlg .field input {
+                font-size: 13px;
+            }
+            #mdlg .picrow {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                margin: 0 0 12px;
+            }
+            #mdlg .err {
+                color: #ff8a8a;
+                font-size: 12px;
+                margin: -6px 0 8px;
+                min-height: 0;
+            }
+            #mdlg .end {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .mpic {
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+                flex: none;
+                background: #23232d center/cover no-repeat;
+                border: 2px solid rgba(255, 255, 255, 0.2);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 600;
+                color: #bbb;
+                font-size: 20px;
+                box-sizing: border-box;
+            }
+            .mlist .mrow {
+                display: grid;
+                grid-template-columns: 28px 1fr auto auto;
+                gap: 8px;
+                align-items: center;
+                margin: 5px 0;
+            }
+            .mlist .mrow .mpic {
+                width: 28px;
+                height: 28px;
+                font-size: 11px;
+                border-width: 1.5px;
+            }
+            .mlist .mname {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                color: #e6e6ec;
+            }
+            .mlist .mlvl {
+                display: block;
+                font-size: 11.5px;
+            }
+            button.danger {
+                color: #ff9c9c;
+            }
+            .ghost {
+                position: fixed;
+                z-index: 30;
+                pointer-events: none;
+                transform: translate(-50%, -50%) scale(1.04);
+                display: flex;
+                align-items: center;
+                gap: 0.45em;
+                color: #fff;
+                white-space: nowrap;
+                background: rgba(20, 20, 28, 0.78);
+                border: 1.5px solid;
+                border-radius: 999px;
+                padding: 0.18em 0.7em 0.18em 0.25em;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+                cursor: grabbing;
+            }
+            .ghost .gpic {
+                width: 1.3em;
+                height: 1.3em;
+                border-radius: 50%;
+                border: 2px solid;
+                background: #222 center/cover;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.5em;
+                font-weight: 600;
+                box-sizing: border-box;
+            }
+            #c.over-name {
+                cursor: grab;
+            }
+            body.dragging,
+            body.dragging #c {
+                cursor: grabbing !important;
+            }
             #keyhelp {
                 max-width: 440px;
                 width: calc(100vw - 48px);
@@ -432,7 +562,7 @@
         <canvas id="c"></canvas>
         <div id="hint" style="opacity: 0">Press S for settings</div>
         <div id="guide"><span>Credits area (outline shows only while settings are open)</span></div>
-        <dialog id="keyhelp">
+        <dialog id="keyhelp" class="dlg">
             <h2>Get a YouTube Data API key</h2>
             <ol>
                 <li>
@@ -468,6 +598,44 @@
                 The key is saved in this browser only.
             </p>
             <div class="end"><button id="keyhelpclose">Close</button></div>
+        </dialog>
+        <dialog id="mdlg" class="dlg">
+            <h2 id="mdlgtitle">Add member</h2>
+            <div class="picrow">
+                <div class="mpic" id="mpic"></div>
+                <div>
+                    <div class="btns" style="margin: 0 0 4px">
+                        <button id="mpicbtn">Upload picture…</button><button id="mpicclear">Remove picture</button>
+                    </div>
+                    <div class="hint" style="margin: 0">
+                        Optional. It's cropped to a circle, shrunk, and kept in this browser. You can also drop an image here.
+                    </div>
+                </div>
+            </div>
+            <label class="field">Name<input type="text" id="mname" autocomplete="off" placeholder="bobby mom" /></label>
+            <div class="err" id="mnameerr"></div>
+            <label class="field"
+                >Level<input
+                    type="text"
+                    id="mlevel"
+                    list="mlevels"
+                    autocomplete="off"
+                    placeholder="Pick a level or type a new one"
+            /></label>
+            <datalist id="mlevels"></datalist>
+            <label class="field"
+                >Months as member (optional)<input
+                    type="number"
+                    id="mmonths"
+                    min="0"
+                    step="1"
+                    placeholder="Used when ordering by longest membership"
+            /></label>
+            <div class="end">
+                <button id="mdelete" class="danger">Remove member</button><span style="flex: 1"></span
+                ><button id="mcancel">Cancel</button><button id="msave">Save</button>
+            </div>
+            <input type="file" id="mpicfile" accept="image/*" hidden />
         </dialog>
         <div id="drop">Drop your members export to load it</div>
         <input type="file" id="file" multiple accept=".csv,.tsv,.txt,.json,text/csv,application/json" hidden />
@@ -507,6 +675,10 @@
                 <label class="hint" style="display: flex; gap: 6px; align-items: center"
                     ><input type="checkbox" id="append" /> Add to current list instead of replacing</label
                 >
+                <label class="hint" style="display: flex; gap: 6px; align-items: center"
+                    ><input type="checkbox" id="keepdemo" /> Keep the demo member (bobby mom, Team Humans) in the credits with
+                    your own list</label
+                >
                 <textarea
                     id="paste"
                     placeholder="Paste the CSV from YouTube Studio here, or the members.list API JSON, or one name per line (Name, Level)"></textarea>
@@ -516,6 +688,13 @@
                     In YouTube Studio go to Earn → Memberships, then Download (top right) for a CSV of your current members. Drop
                     the file anywhere on this window.
                 </p>
+                <h3 style="margin-top: 12px">Added by hand</h3>
+                <p class="hint">
+                    People who aren't in the YouTube export. Loading a new export never replaces them, and a picture lookup never
+                    touches their pictures.
+                </p>
+                <div class="mlist" id="manuallist"></div>
+                <div class="btns"><button id="addmember">Add member…</button></div>
                 <h3 style="margin-top: 12px">Profile pictures</h3>
                 <p class="hint">
                     The Studio CSV links each member's channel but has no pictures. With a regular YouTube Data API key the
@@ -525,7 +704,12 @@
                     <input type="password" id="apikey" placeholder="YouTube Data API key (optional)" autocomplete="off" />
                 </div>
                 <div class="btns">
-                    <button id="avbtn">Fetch pictures</button><button id="keyhelpbtn">How do I get a key?</button>
+                    <button id="avbtn">Fetch pictures</button><button id="keyhelpbtn">How do I get a key?</button
+                    ><button
+                        id="avforget"
+                        title="Delete the pictures saved in this browser so the next fetch downloads them all again (use when members changed their pictures)">
+                        Forget saved pictures
+                    </button>
                 </div>
                 <div class="hint" id="avstatus"></div>
             </section>
@@ -553,8 +737,12 @@
             <div id="settings"></div>
 
             <footer>
+                <b style="color: #aaa">Reviewing:</b> scroll over the picture to slide the list up or down; it pauses so you can
+                read. <kbd>Space</kbd> plays on from there, <kbd>R</kbd> restarts.<br />
+                <b style="color: #aaa">Reordering:</b> drag a name on screen to a new spot (hold near the top or bottom edge to
+                scroll). People you added by hand can also be dragged into another level. <kbd>Esc</kbd> cancels a drag.<br />
                 <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
-                position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or the mouse wheel resizes it; <kbd>+</kbd> /
+                position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or <kbd>Ctrl</kbd>+scroll resizes it; <kbd>+</kbd> /
                 <kbd>−</kbd> resize, <kbd>0</kbd> resets.<br />
                 <b style="color: #aaa">Settings:</b> type a number in the box next to a slider and press Enter, or drag a label
                 sideways or scroll over it. Double-click a label to reset it, or a section title to reset the whole section.<br />
@@ -647,7 +835,8 @@
                     options: [
                         ["longest", "Longest membership first"],
                         ["alpha", "Alphabetical"],
-                        ["file", "As in the file"]
+                        ["file", "As in the file"],
+                        ["custom", "Custom (drag names on screen)"]
                     ],
                     def: "longest"
                 },
@@ -656,23 +845,12 @@
                 { group: "Look" },
                 { key: "nameColor", label: "Name color", type: "color", def: "#ffffff" },
                 { key: "bloom", label: "Glow", type: "range", min: 0, max: 2, step: 0.05, def: 0.1 },
-                { key: "shimmer", label: "Top level shimmer", type: "check", def: true },
                 { key: "dust", label: "Dust particles", type: "range", min: 0, max: 3000, step: 50, def: 600 },
                 { key: "dustSpeed", label: "Dust drift", type: "range", min: 0, max: 3, step: 0.05, def: 1 },
                 { group: "Scene position" },
                 { key: "viewScale", label: "Scene size", type: "range", min: 0.2, max: 4, step: 0.01, def: 1 },
                 { key: "viewX", label: "Move left / right (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 },
-                { key: "viewY", label: "Move up / down (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 },
-                {
-                    key: "wheelMode",
-                    label: "Scroll / trackpad",
-                    type: "select",
-                    options: [
-                        ["auto", "Wheel and pinch resize, trackpad swipe ignored"],
-                        ["zoom", "Any scrolling resizes"]
-                    ],
-                    def: "auto"
-                }
+                { key: "viewY", label: "Move up / down (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 }
             ];
             {
                 let g;
@@ -711,7 +889,9 @@
 
             /* ---------------- state ---------------- */
             let S = { ...DEFS };
-            let members = []; // {name, level, channelId, avatar, months, idx}
+            let members = []; // YouTube list: {name, level, channelId, avatar, months, idx}
+            let manual = []; // added by hand: {id, name, level, avatar (data URL or ''), months, manual: true}
+            let order = []; // custom order from dragging names on screen: member keys, first to last
             let levels = []; // {id, label, color, hidden}
             let isDemo = true;
             let apiKey = "";
@@ -727,28 +907,38 @@
                     if (!j) return;
                     S = { ...DEFS };
                     for (const k in j.S || {}) if (k in DEFS) S[k] = j.S[k];
-                    if (!["auto", "zoom"].includes(S.wheelMode)) S.wheelMode = DEFS.wheelMode;
                     if (Array.isArray(j.members) && j.members.length) {
                         members = j.members;
                         isDemo = false;
                     }
+                    if (Array.isArray(j.manual)) manual = j.manual.map(m => ({ ...m, manual: true }));
+                    if (Array.isArray(j.order)) order = j.order;
                     if (Array.isArray(j.levels)) levels = j.levels;
                     apiKey = j.apiKey || "";
                     prefs = { ...prefs, ...(j.prefs || {}) };
                 } catch (e) {}
             }
             let saveTimer;
+            function saveNow() {
+                clearTimeout(saveTimer);
+                try {
+                    localStorage.setItem(
+                        LS_KEY,
+                        JSON.stringify({ S, members: isDemo ? [] : members, manual, order, levels, apiKey, prefs })
+                    );
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
             function save() {
                 clearTimeout(saveTimer);
-                saveTimer = setTimeout(() => {
-                    try {
-                        localStorage.setItem(
-                            LS_KEY,
-                            JSON.stringify({ S, members: isDemo ? [] : members, levels, apiKey, prefs })
-                        );
-                    } catch (e) {}
-                }, 300);
+                saveTimer = setTimeout(saveNow, 300);
             }
+            addEventListener("pagehide", () => {
+                saveNow();
+                idbFlush();
+            }); // never lose the last change when the tab closes
 
             /* ---------------- parsing ---------------- */
             function decodeBuffer(buf) {
@@ -889,26 +1079,50 @@
             function demoMembers() {
                 return [{ name: "bobby mom", level: DEMO_LEVEL, channelId: "", avatar: DEMO_AVATAR, months: null, idx: 0 }];
             }
+            // "Keep the demo member" adds the demo data on top of your own list
+            const keepDemo = () => !isDemo && !!prefs.keepDemo;
+            function shownMembers() {
+                const base = isDemo ? demoMembers() : members;
+                manual.forEach((m, i) => (m.idx = base.length + i));
+                let out = base.concat(manual);
+                if (keepDemo()) {
+                    const have = new Set(out.map(m => m.name + "|" + m.level));
+                    out = out.concat(
+                        demoMembers()
+                            .filter(m => !have.has(m.name + "|" + m.level))
+                            .map((m, i) => ({ ...m, idx: out.length + i }))
+                    );
+                }
+                return out;
+            }
             function countByLevel() {
                 const c = {};
-                for (const m of members) c[m.level] = (c[m.level] || 0) + 1;
+                for (const m of shownMembers()) c[m.level] = (c[m.level] || 0) + 1;
                 return c;
             }
             function syncLevels() {
                 const counts = countByLevel();
-                if (!isDemo)
+                const demoIds = new Set(demoMembers().map(m => m.level));
+                if (!isDemo && !keepDemo())
                     levels = levels.filter(L => !L.demo); // demo levels never shape the order of real data
                 else levels = levels.filter(L => !L.demo || counts[L.id]); // drop leftovers from older demo data
                 const newIds = Object.keys(counts)
                     .filter(id => !levels.some(L => L.id === id))
                     .sort((a, b) => counts[a] - counts[b]);
-                for (const id of newIds) levels.push({ id, label: "", color: null, hidden: false, demo: isDemo });
+                for (const id of newIds) {
+                    const demo =
+                        (isDemo && !manual.some(m => m.level === id)) ||
+                        (demoIds.has(id) && !members.concat(manual).some(m => m.level === id));
+                    const L = { id, label: "", color: null, hidden: false, demo };
+                    if (demo && !isDemo) levels.unshift(L);
+                    else levels.push(L); // a kept demo level starts at the top; ↑/↓ move it
+                }
                 for (const L of levels) if (L.demo && L.id === DEMO_LEVEL && L.color === "#ffc83d") L.color = DEMO_COLOR; // replace the earlier shade if it was saved
-                levels
-                    .filter(L => !!L.demo === isDemo)
-                    .forEach((L, i) => {
-                        if (!L.color) L.color = L.demo && L.id === DEMO_LEVEL ? DEMO_COLOR : PALETTE[i % PALETTE.length];
-                    });
+                const n = { d: 0, r: 0 };
+                for (const L of levels) {
+                    const i = L.demo ? n.d++ : n.r++;
+                    if (!L.color) L.color = L.demo && L.id === DEMO_LEVEL ? DEMO_COLOR : PALETTE[i % PALETTE.length];
+                }
             }
             function setMembers(list, { append = false, demo = false } = {}) {
                 list.forEach((m, i) => {
@@ -929,14 +1143,188 @@
                     }
                 } else members = list;
                 isDemo = demo;
+                if (!append) pruneAvatarStore(); // hand-added members keep their pictures; they aren't in this store
                 syncLevels();
                 renderLevels();
+                renderManual();
                 updateStatus();
                 rebuild();
                 save();
             }
 
             /* ---------------- avatars ---------------- */
+            // Pictures are kept in this browser between refreshes:
+            //  * avStore maps a member's key (channel id, or the picture URL when there is no id) to
+            //    { url, blob, missing }. blob is a small WebP copy of the picture; missing marks a channel
+            //    the API had no picture for, so it isn't asked about again.
+            //  * It lives in IndexedDB (room for thousands of pictures); if that isn't available, only the
+            //    URLs are kept, in localStorage.
+            const AV_LS = "credits.avatars.v1";
+            const avStore = new Map();
+            const blobURLs = new Map();
+            let idbPromise = null;
+            function openIDB() {
+                if (!idbPromise)
+                    idbPromise = new Promise(res => {
+                        try {
+                            const r = indexedDB.open("credits", 1);
+                            r.onupgradeneeded = () => r.result.createObjectStore("avatars", { keyPath: "key" });
+                            r.onsuccess = () => {
+                                r.result.onversionchange = () => r.result.close();
+                                res(r.result);
+                            };
+                            r.onerror = () => res(null);
+                        } catch (e) {
+                            res(null);
+                        }
+                    });
+                return idbPromise;
+            }
+            async function loadAvatarStore() {
+                const db = await openIDB();
+                let recs = [];
+                if (db)
+                    recs = await new Promise(res => {
+                        try {
+                            const rq = db.transaction("avatars").objectStore("avatars").getAll();
+                            rq.onsuccess = () => res(rq.result || []);
+                            rq.onerror = () => res([]);
+                        } catch (e) {
+                            res([]);
+                        }
+                    });
+                else {
+                    try {
+                        recs = Object.entries(JSON.parse(localStorage.getItem(AV_LS) || "{}")).map(([key, v]) => ({ key, ...v }));
+                    } catch (e) {}
+                }
+                for (const r of recs) {
+                    avStore.set(r.key, r);
+                    if (r.blob) blobURLs.set(r.key, URL.createObjectURL(r.blob));
+                }
+            }
+            // writes are gathered and committed together in one transaction (many small ones can be lost on a quick refresh)
+            const idbQ = { put: new Map(), del: new Set() };
+            let idbTimer = null;
+            function idbSchedule() {
+                if (!idbTimer) idbTimer = setTimeout(idbFlush, 0);
+            }
+            async function idbFlush() {
+                clearTimeout(idbTimer);
+                idbTimer = null;
+                if (!idbQ.put.size && !idbQ.del.size) return;
+                const puts = [...idbQ.put.values()],
+                    dels = [...idbQ.del];
+                idbQ.put.clear();
+                idbQ.del.clear();
+                const db = await openIDB();
+                if (db) {
+                    try {
+                        const st = db.transaction("avatars", "readwrite").objectStore("avatars");
+                        for (const k of dels) st.delete(k);
+                        for (const r of puts) st.put(r);
+                    } catch (e) {}
+                } else {
+                    try {
+                        const o = {};
+                        for (const [k, r] of avStore) o[k] = { url: r.url, missing: !!r.missing };
+                        localStorage.setItem(AV_LS, JSON.stringify(o));
+                    } catch (e) {}
+                }
+            }
+            function putAvatar(rec) {
+                avStore.set(rec.key, rec);
+                idbQ.del.delete(rec.key);
+                idbQ.put.set(rec.key, rec);
+                idbSchedule();
+            }
+            function delAvatar(key) {
+                avStore.delete(key);
+                idbQ.put.delete(key);
+                idbQ.del.add(key);
+                idbSchedule();
+                const u = blobURLs.get(key);
+                if (u) {
+                    URL.revokeObjectURL(u);
+                    blobURLs.delete(key);
+                }
+            }
+            // drop saved pictures (and "no picture" notes) for channels that are no longer in the YouTube list
+            function pruneAvatarStore() {
+                const keep = new Set(members.map(m => m.channelId || m.avatar).filter(Boolean));
+                for (const k of [...avStore.keys()]) if (!keep.has(k)) delAvatar(k);
+            }
+            async function clearAvatarStore() {
+                for (const u of blobURLs.values()) URL.revokeObjectURL(u);
+                blobURLs.clear();
+                avStore.clear();
+                idbQ.put.clear();
+                idbQ.del.clear();
+                const db = await openIDB();
+                if (db) {
+                    try {
+                        db.transaction("avatars", "readwrite").objectStore("avatars").clear();
+                    } catch (e) {}
+                }
+                try {
+                    localStorage.removeItem(AV_LS);
+                } catch (e) {}
+            }
+            const avKey = m => m.channelId || m.avatar || "";
+            // the picture to draw: the saved copy if there is one, otherwise the web address
+            function avatarSrc(m) {
+                if (m.manual) return m.avatar || "";
+                const k = avKey(m);
+                return (k && blobURLs.get(k)) || m.avatar || avStore.get(k)?.url || "";
+            }
+            // give members the picture addresses already known from earlier sessions, and remember new ones
+            function applyStoredAvatars() {
+                for (const m of members) {
+                    const rec = m.channelId && avStore.get(m.channelId);
+                    if (!m.avatar && rec?.url) m.avatar = rec.url;
+                    const k = avKey(m);
+                    if (k && m.avatar && /^https?:/.test(m.avatar) && !avStore.has(k))
+                        putAvatar({ key: k, url: m.avatar, blob: null });
+                }
+            }
+            // Every picture is shrunk on a canvas before it's saved (looked-up and uploaded alike):
+            // a 200 × 200 centre crop, re-encoded as WebP (PNG where the browser can't write WebP, e.g. Safari).
+            const PIC_SIZE = 200,
+                PIC_QUALITY = 0.82;
+            function minifyPicture(img) {
+                const c = document.createElement("canvas");
+                c.width = c.height = PIC_SIZE;
+                const x = c.getContext("2d");
+                x.imageSmoothingEnabled = true;
+                x.imageSmoothingQuality = "high";
+                const w = img.naturalWidth || img.width,
+                    h = img.naturalHeight || img.height,
+                    sc = Math.max(PIC_SIZE / w, PIC_SIZE / h);
+                x.drawImage(img, (PIC_SIZE - w * sc) / 2, (PIC_SIZE - h * sc) / 2, w * sc, h * sc);
+                return c;
+            }
+            const pictureBlob = c => new Promise(res => c.toBlob(res, "image/webp", PIC_QUALITY));
+            function pictureDataURL(c) {
+                const d = c.toDataURL("image/webp", PIC_QUALITY);
+                return d.startsWith("data:image/webp") ? d : c.toDataURL("image/png");
+            }
+            // once a web picture has loaded, keep a minified copy so the next refresh needs no download
+            function cacheLoadedPicture(url, img) {
+                const keys = [...avStore.values()].filter(r => r.url === url && !r.blob).map(r => r.key);
+                if (!keys.length) return;
+                try {
+                    pictureBlob(minifyPicture(img)).then(blob => {
+                        if (!blob) return;
+                        for (const k of keys) {
+                            const r = avStore.get(k);
+                            if (!r) continue;
+                            putAvatar({ ...r, blob });
+                            if (!blobURLs.has(k)) blobURLs.set(k, URL.createObjectURL(blob));
+                        }
+                        updateAvatarStatus();
+                    });
+                } catch (e) {}
+            }
             const imgCache = new Map();
             let avatarDirty = new Set();
             function getAvatar(url) {
@@ -949,6 +1337,7 @@
                     e.img.onload = () => {
                         e.state = "ok";
                         avatarDirty.add(url);
+                        if (/^https?:/.test(url)) cacheLoadedPicture(url, e.img);
                     };
                     e.img.onerror = () => {
                         e.state = "fail";
@@ -962,61 +1351,106 @@
             }
             function preloadAvatars() {
                 if (!S.avatars) return;
-                for (const m of members) if (m.avatar) getAvatar(m.avatar);
+                for (const m of shownMembers()) {
+                    const u = avatarSrc(m);
+                    if (u) getAvatar(u);
+                }
             }
+            const needLookup = () => [
+                ...new Set(members.filter(m => m.channelId && !avStore.has(m.channelId) && !m.avatar).map(m => m.channelId))
+            ];
             function updateAvatarStatus(msg) {
                 const box = $("#avstatus");
                 if (msg) {
                     box.textContent = msg;
                     return;
                 }
-                const withUrl = members.filter(m => m.avatar).length;
-                const failed = [...imgCache.values()].filter(e => e.state === "fail").length;
-                const ids = members.filter(m => m.channelId).length;
-                let t = isDemo ? "" : `${withUrl} of ${members.length} members have a picture.`;
-                if (!isDemo && !withUrl && ids) t += ` ${ids} channel links found, ready to fetch.`;
+                if (isDemo) {
+                    box.textContent = "";
+                    return;
+                }
+                const withPic = members.filter(m => avatarSrc(m)).length;
+                const saved = members.filter(m => blobURLs.has(avKey(m))).length;
+                const failed = members.filter(m => imgCache.get(avatarSrc(m))?.state === "fail").length;
+                const todo = needLookup().length;
+                let t =
+                    `${withPic} of ${members.length} members have a picture` +
+                    (saved ? `, ${saved} saved in this browser.` : ".");
+                if (todo) t += ` ${todo} new channel${todo === 1 ? "" : "s"} to look up.`;
                 if (failed) t += ` ${failed} couldn't load and show initials instead.`;
                 box.textContent = t;
             }
-            async function fetchAvatars() {
+            let fetching = false,
+                refetch = false;
+            async function fetchAvatars({ auto = false } = {}) {
+                if (fetching) {
+                    refetch = true;
+                    return;
+                }
+                const ids = needLookup();
+                if (!ids.length) {
+                    if (!auto)
+                        updateAvatarStatus(
+                            members.some(m => m.channelId)
+                                ? "All pictures are already known, so the API wasn't called."
+                                : "No channel links in the loaded list. The CSV needs its profile link column."
+                        );
+                    if (!auto) setTimeout(() => updateAvatarStatus(), 4000);
+                    return;
+                }
                 const key = $("#apikey").value.trim();
                 if (!key) {
-                    updateAvatarStatus("Enter an API key first.");
+                    if (!auto)
+                        updateAvatarStatus(
+                            `Enter an API key first. ${ids.length} channel${ids.length === 1 ? "" : "s"} to look up.`
+                        );
                     return;
                 }
-                const ids = [...new Set(members.filter(m => m.channelId).map(m => m.channelId))];
-                if (!ids.length) {
-                    updateAvatarStatus("No channel links in the loaded list. The CSV needs its profile link column.");
-                    return;
-                }
+                fetching = true;
                 let got = 0;
                 try {
                     for (let i = 0; i < ids.length; i += 50) {
-                        updateAvatarStatus(`Looking up pictures… ${i} / ${ids.length}`);
-                        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id=${ids.slice(i, i + 50).join(",")}&key=${encodeURIComponent(key)}`;
+                        const batch = ids.slice(i, i + 50);
+                        updateAvatarStatus(
+                            `Looking up ${ids.length} new channel${ids.length === 1 ? "" : "s"}… ${i} / ${ids.length}`
+                        );
+                        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id=${batch.join(",")}&key=${encodeURIComponent(key)}`;
                         const r = await fetch(url, { referrerPolicy: "no-referrer-when-downgrade" });
                         const j = await r.json();
                         if (j.error) throw new Error(j.error.message || "API error");
+                        const found = new Set();
                         for (const it of j.items || []) {
                             const th = it.snippet?.thumbnails || {};
                             const u = (th.medium || th.high || th.default || {}).url;
-                            if (u)
-                                for (const m of members)
-                                    if (m.channelId === it.id) {
-                                        m.avatar = u;
-                                        got++;
-                                    }
+                            if (!u) continue;
+                            found.add(it.id);
+                            putAvatar({ key: it.id, url: u, blob: null });
+                            for (const m of members)
+                                if (m.channelId === it.id) {
+                                    m.avatar = u;
+                                    got++;
+                                }
                         }
+                        // channels the API doesn't return (deleted or hidden) are remembered too, so they aren't looked up again
+                        for (const id of batch) if (!found.has(id)) putAvatar({ key: id, url: "", blob: null, missing: true });
                     }
                     save();
                     preloadAvatars();
                     rebuild();
-                    updateAvatarStatus(`Found pictures for ${got} members.`);
-                    setTimeout(() => updateAvatarStatus(), 4000);
+                    updateAvatarStatus(
+                        `Looked up ${ids.length} new channel${ids.length === 1 ? "" : "s"}: found ${got} picture${got === 1 ? "" : "s"}.`
+                    );
+                    setTimeout(() => updateAvatarStatus(), 5000);
                 } catch (e) {
                     updateAvatarStatus(
                         "Lookup failed: " + e.message + " (a key restricted to certain websites won't work from a local file)."
                     );
+                } finally {
+                    fetching = false;
+                    if (refetch) {
+                        refetch = false;
+                        fetchAvatars({ auto: true });
+                    }
                 }
             }
 
@@ -1132,8 +1566,20 @@ void main(){
             function setLS(ctx, v) {
                 if ("letterSpacing" in ctx) ctx.letterSpacing = v;
             }
+            // a stable identity for each member, used by the custom order
+            const memberKey = m => (m.manual ? "m:" + m.id : m.channelId ? "yt:" + m.channelId : "n:" + m.name + "|" + m.level);
             function sortMembers(list) {
                 const l = list.slice();
+                if (S.sort === "custom") {
+                    const pos = new Map(order.map((k, i) => [k, i]));
+                    // people not placed yet (new in an export) go after the placed ones, longest membership first
+                    return l.sort(
+                        (a, b) =>
+                            (pos.get(memberKey(a)) ?? 1e9) - (pos.get(memberKey(b)) ?? 1e9) ||
+                            (b.months ?? -1) - (a.months ?? -1) ||
+                            a.idx - b.idx
+                    );
+                }
                 if (S.sort === "alpha")
                     l.sort((a, b) =>
                         a.name.replace(/^@/, "").localeCompare(b.name.replace(/^@/, ""), undefined, { sensitivity: "base" })
@@ -1180,7 +1626,7 @@ void main(){
                 }
 
                 const byLevel = {};
-                for (const m of members) (byLevel[m.level] ||= []).push(m);
+                for (const m of shownMembers()) (byLevel[m.level] ||= []).push(m);
                 const vis = levels.filter(L => !L.hidden && byLevel[L.id]?.length);
                 vis.forEach((L, rank) => {
                     if (rank > 0) y += S.tierGap;
@@ -1247,7 +1693,9 @@ void main(){
                             color,
                             weight,
                             h: rh,
-                            urls: new Set(chunk.map(it => it.m.avatar).filter(Boolean))
+                            slot,
+                            level: L.id,
+                            urls: new Set(chunk.map(it => avatarSrc(it.m)).filter(Boolean))
                         });
                     }
                 });
@@ -1263,7 +1711,7 @@ void main(){
             }
 
             function drawAvatar(ctx, m, cx, cy, r, color, F) {
-                const e = S.avatars ? getAvatar(m.avatar) : null;
+                const e = S.avatars ? getAvatar(avatarSrc(m)) : null;
                 ctx.save();
                 ctx.beginPath();
                 ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -1332,6 +1780,8 @@ void main(){
                         }
                 } else if (row.kind === "names") {
                     for (const it of row.items) {
+                        const lifted = drag && memberKey(it.m) === drag.key;
+                        ctx.globalAlpha = lifted ? 0.22 : 1;
                         let x = it.cx - it.w / 2;
                         const cy = h / 2;
                         if (it.av) {
@@ -1350,6 +1800,7 @@ void main(){
                             ctx.fillText(it.mt, x, cy);
                         }
                     }
+                    ctx.globalAlpha = 1;
                 }
             }
             function paintRow(row) {
@@ -1389,6 +1840,7 @@ void main(){
                     depthTest: false
                 });
                 const mesh = new THREE.Mesh(planeGeo, mat);
+                mesh.userData.row = row;
                 mesh.scale.set(cw, row.h, 1);
                 mesh.position.set(layoutCX, -(row.y + row.h / 2), 0);
                 mesh.frustumCulled = false;
@@ -1524,7 +1976,8 @@ void main(){
             let t = 0,
                 playing = true,
                 blackUntil = 0,
-                animT = 0;
+                animT = 0,
+                fadeT = 0;
             function timeline() {
                 const hold = S.titleHold > 0 && titleCenter != null ? S.titleHold : 0;
                 const startY = hold ? titleCenter : -(STAGE_H / 2 + 30);
@@ -1579,8 +2032,26 @@ void main(){
                 blackUntil = performance.now() + 500;
                 t = 0;
                 animT = 0;
+                fadeT = 0;
                 playing = true;
                 $("#playbtn").textContent = "Pause";
+            }
+            // scroll over the picture to slide the list up/down (pauses playback so you can read)
+            function scrollList(dyPx) {
+                const tl = timeline(),
+                    D = tl.endY - tl.startY;
+                if (D <= 0) return;
+                const dt = (((dyPx * unitsPerPx()) / S.viewScale) * tl.dur) / D; // follow the finger/wheel 1:1 on screen
+                blackUntil = 0;
+                fadeT = 10;
+                if (playing) {
+                    playing = false;
+                    $("#playbtn").textContent = "Play";
+                }
+                let nt = t + dt;
+                if (dt > 0 && t < tl.hold) nt = tl.hold + dt; // skip the still title hold
+                if (dt < 0 && nt < tl.hold) nt = 0;
+                t = Math.min(tl.total, Math.max(0, nt));
             }
 
             /* ---------------- per-frame row update ---------------- */
@@ -1621,7 +2092,7 @@ void main(){
                     }
                     const u = row.mesh.material.uniforms;
                     u.opacity.value = o * globalA;
-                    u.shimmer.value = S.shimmer && row.kind === "names" && row.rank === 0 ? 1 : 0;
+                    u.shimmer.value = row.kind === "names" ? 1 : 0; // every member shimmers
                     u.time.value = animT - row.i * 0.05;
                     row.mesh.visible = u.opacity.value > 0.002;
                     if (avatarDirty.size && row.urls && row.ctx)
@@ -1644,9 +2115,10 @@ void main(){
                 if (!black && playing) {
                     t += dt;
                     animT += dt;
+                    fadeT += dt;
                 }
                 scroller.position.y = rollY(t);
-                const g = black ? 0 : Math.min(1, t / 0.6);
+                const g = black ? 0 : Math.min(1, fadeT / 0.6);
                 updateRows(g);
                 root.visible = !black;
                 if (dust) {
@@ -1656,10 +2128,11 @@ void main(){
                     u.uPx.value = (camera.projectionMatrix.elements[5] * renderer.domElement.height) / 2;
                     u.uSpan.value.set(visibleW, visibleH);
                     u.uDist.value = camera.position.z;
-                    u.uOpacity.value = 0.55 * (black ? 0 : Math.min(1, t / 1.2));
+                    u.uOpacity.value = 0.55 * (black ? 0 : Math.min(1, fadeT / 1.2));
                 }
                 composer.render();
                 if (prefs.panelOpen) updateGuide();
+                if (drag) dragAutoScroll();
                 if (now - uiTick > 100) {
                     uiTick = now;
                     const tl = timeline();
@@ -1939,15 +2412,198 @@ void main(){
                     r.append(nm, vis, col, lab, cnt, up, dn);
                     box.append(r);
                 });
+                renderManual(); // level names and colors show in that list too
             }
             function updateStatus(extra) {
-                const lv = Object.keys(countByLevel()).length;
-                $("#status").innerHTML = isDemo
-                    ? '<span class="warn">Showing demo names.</span> Upload or paste your export.'
-                    : `${members.length} members across ${lv} level${lv === 1 ? "" : "s"}.` +
-                      (extra ? ` <span style="color:#8d8d99">${extra}</span>` : "");
+                const lv = new Set(members.map(m => m.level)).size; // levels in the YouTube list only
+                const hand = manual.length ? `${manual.length} added by hand` : "";
+                let t;
+                if (isDemo)
+                    t =
+                        '<span class="warn">Showing demo names.</span> Upload or paste your export.' +
+                        (hand ? ` Plus ${hand}.` : "");
+                else if (!members.length)
+                    t = `No YouTube list loaded${hand ? "; " + hand : ""}${keepDemo() ? ", plus the demo member" : ""}.`;
+                else
+                    t = `${members.length} from YouTube across ${lv} level${lv === 1 ? "" : "s"}${hand ? ", " + hand : ""}${keepDemo() ? ", plus the demo member" : ""}.`;
+                $("#status").innerHTML = t + (extra ? ` <span style="color:#8d8d99">${extra}</span>` : "");
                 updateAvatarStatus();
             }
+            /* ---------------- members added by hand ---------------- */
+            const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+            function picBox(div, m) {
+                div.style.backgroundImage = m.avatar ? `url("${m.avatar}")` : "";
+                div.textContent = m.avatar ? "" : m.name ? initials(m.name) : "+";
+            }
+            function renderManual() {
+                const box = $("#manuallist");
+                box.innerHTML = "";
+                if (!manual.length) {
+                    box.append(el("p", "hint", "Nobody added by hand yet."));
+                    return;
+                }
+                for (const m of manual) {
+                    const L = levels.find(x => x.id === m.level);
+                    const r = el("div", "mrow");
+                    const pic = el("div", "mpic");
+                    picBox(pic, m);
+                    const nm = el("div", "mname");
+                    nm.innerHTML = `${esc(m.name)}<span class="mlvl" style="color:${L?.color || "#8d8d99"}">${esc(L?.label || m.level)}</span>`;
+                    const ed = el("button", "small", "Edit");
+                    ed.onclick = () => openMember(m);
+                    const rm = el("button", "small danger", "Remove");
+                    rm.onclick = () => {
+                        // two clicks so a stray click can't remove someone
+                        if (rm.dataset.armed !== "1") {
+                            rm.dataset.armed = "1";
+                            rm.textContent = "Sure?";
+                            setTimeout(() => {
+                                rm.dataset.armed = "";
+                                rm.textContent = "Remove";
+                            }, 3000);
+                            return;
+                        }
+                        removeManual(m);
+                    };
+                    r.append(pic, nm, ed, rm);
+                    box.append(r);
+                }
+            }
+            function manualChanged() {
+                if (isDemo) {
+                    isDemo = false;
+                    members = [];
+                } // your own data replaces the demo
+                syncLevels();
+                renderLevels();
+                renderManual();
+                updateStatus();
+                preloadAvatars();
+                rebuild();
+                saveNow();
+            }
+            function removeManual(m) {
+                manual = manual.filter(x => x !== m); // its picture lives only in this record, so it goes with it
+                if (!members.length && !manual.length) isDemo = true;
+                syncLevels();
+                renderLevels();
+                renderManual();
+                updateStatus();
+                rebuild();
+                saveNow();
+            }
+            const mdlg = $("#mdlg");
+            let editing = null,
+                pendingPic = "";
+            function openMember(m) {
+                editing = m || null;
+                $("#mdlgtitle").textContent = m ? "Edit member" : "Add member";
+                $("#mname").value = m?.name || "";
+                const firstLevel = levels.find(L => !L.hidden && countByLevel()[L.id])?.id || "Members";
+                $("#mlevel").value = m?.level || firstLevel;
+                $("#mmonths").value = m?.months ?? "";
+                pendingPic = m?.avatar || "";
+                $("#mnameerr").textContent = "";
+                $("#mdelete").style.display = m ? "" : "none";
+                const dl = $("#mlevels");
+                dl.innerHTML = "";
+                for (const L of levels)
+                    if (countByLevel()[L.id]) {
+                        const o = el("option");
+                        o.value = L.id;
+                        if (L.label) o.label = L.label;
+                        dl.append(o);
+                    }
+                updatePicPreview();
+                mdlg.showModal();
+                $("#mname").focus();
+            }
+            function updatePicPreview() {
+                picBox($("#mpic"), { avatar: pendingPic, name: $("#mname").value.trim() });
+                $("#mpicclear").style.display = pendingPic ? "" : "none";
+            }
+            // minify an uploaded picture (200 × 200 WebP) so it fits comfortably in local storage
+            async function shrinkPicture(file) {
+                const url = URL.createObjectURL(file),
+                    img = new Image();
+                try {
+                    await new Promise((res, rej) => {
+                        img.onload = res;
+                        img.onerror = rej;
+                        img.src = url;
+                    });
+                    return pictureDataURL(minifyPicture(img));
+                } finally {
+                    URL.revokeObjectURL(url);
+                }
+            }
+            async function takePicture(file) {
+                if (!file || !file.type.startsWith("image/")) {
+                    $("#mnameerr").textContent = "That file isn't an image.";
+                    return;
+                }
+                try {
+                    pendingPic = await shrinkPicture(file);
+                    updatePicPreview();
+                } catch (e) {
+                    $("#mnameerr").textContent = "That image couldn't be read. Try a PNG or JPEG.";
+                }
+            }
+            $("#addmember").onclick = e => {
+                e.currentTarget.blur();
+                openMember(null);
+            };
+            $("#mpicbtn").onclick = () => $("#mpicfile").click();
+            $("#mpicfile").onchange = e => {
+                takePicture(e.target.files[0]);
+                e.target.value = "";
+            };
+            $("#mpicclear").onclick = () => {
+                pendingPic = "";
+                updatePicPreview();
+            };
+            $("#mname").oninput = () => {
+                $("#mnameerr").textContent = "";
+                if (!pendingPic) updatePicPreview();
+            };
+            $("#mcancel").onclick = () => mdlg.close();
+            $("#mdelete").onclick = () => {
+                if (editing) removeManual(editing);
+                mdlg.close();
+            };
+            function saveMember() {
+                const name = $("#mname").value.trim().replace(/\s+/g, " ");
+                if (!name) {
+                    $("#mnameerr").textContent = "Enter a name.";
+                    $("#mname").focus();
+                    return;
+                }
+                const level = $("#mlevel").value.trim() || "Members";
+                const mo = parseFloat($("#mmonths").value);
+                const fields = { name, level, avatar: pendingPic, months: isFinite(mo) ? mo : null };
+                if (editing) Object.assign(editing, fields);
+                else
+                    manual.push({
+                        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                        ...fields,
+                        manual: true
+                    });
+                mdlg.close();
+                manualChanged();
+            }
+            $("#msave").onclick = saveMember;
+            mdlg.addEventListener("keydown", e => {
+                if (e.key === "Enter" && e.target.tagName === "INPUT") {
+                    e.preventDefault();
+                    saveMember();
+                }
+            });
+            mdlg.addEventListener("click", e => {
+                // click on the dimmed backdrop closes
+                const r = mdlg.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) mdlg.close();
+            });
+
             function showColumns(cols) {
                 const box = $("#cols");
                 if (!cols) {
@@ -1979,8 +2635,15 @@ void main(){
                 }
                 showColumns(cols);
                 setMembers(list, { append: $("#append").checked });
+                applyStoredAvatars(); // reuse every picture already known in this browser
                 preloadAvatars();
                 updateStatus(label ? `Loaded from ${label}.` : "");
+                rebuild();
+                // with a key saved, look up only channels never seen before (no API call if there are none)
+                if (apiKey && needLookup().length) {
+                    clearTimeout(loadText.t);
+                    loadText.t = setTimeout(() => fetchAvatars({ auto: true }), 300);
+                }
             }
             async function loadFiles(files) {
                 const arr = [...files];
@@ -2007,7 +2670,11 @@ void main(){
 
             /* ---------------- input: keys, pan, zoom ---------------- */
             addEventListener("keydown", e => {
-                if (keyDlg.open) return; // the dialog handles Esc itself; ignore shortcuts while it's open
+                if (drag && e.key === "Escape") {
+                    endDrag(true);
+                    return;
+                }
+                if (keyDlg.open || mdlg.open) return; // dialogs handle Esc themselves; ignore shortcuts while one is open
                 const tg = e.target;
                 if (tg.closest && tg.closest("textarea, input[type=text], input[type=password], input[type=number], select"))
                     return;
@@ -2071,29 +2738,162 @@ void main(){
                     e.preventDefault();
                     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY,
                         dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
-                    // trackpads send small pixel deltas; mouse wheels send 120-unit notches (Chrome/Safari) or lines (Firefox)
-                    const trackpad = e.wheelDeltaY ? e.wheelDeltaY === -3 * e.deltaY : e.deltaMode === 0;
-                    // a plain two-finger trackpad swipe does nothing, so the scene can't drift by accident
-                    let mode = S.wheelMode === "auto" ? (trackpad ? "none" : "zoom") : "zoom";
                     if (e.ctrlKey)
-                        mode = "zoom"; // trackpad pinch arrives as ctrl+wheel
-                    else if (e.shiftKey) mode = "pan"; // deliberate move: hold Shift
-                    if (mode === "pan") {
+                        zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-0.08, Math.min(0.08, dy * 0.01)))); // pinch (or Ctrl+wheel) resizes, gently
+                    else if (e.shiftKey) {
                         if (!dx) panPx(-dy, 0);
-                        else panPx(-dx, -dy);
+                        else panPx(-dx, 0);
                         clampView();
-                    } else if (mode === "zoom") zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
+                    } // Shift+scroll moves sideways
+                    else scrollList(dy); // plain scroll slides the list
                 },
                 { passive: false }
             );
             const ptrs = new Map();
             let pinch = null;
+            /* ---------------- drag names on screen to reorder ---------------- */
+            const ray = new THREE.Raycaster(),
+                ndcV = new THREE.Vector2();
+            let drag = null; // { key, m, level, ghost, x, y, before }
+            // which member is under the pointer? (strict: on the name/picture itself; otherwise anywhere in its slot)
+            function hitMember(cx, cy, strict) {
+                const r = canvas.getBoundingClientRect();
+                ndcV.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+                scene.updateMatrixWorld(true);
+                ray.setFromCamera(ndcV, camera);
+                const meshes = rows.filter(w => w.mesh && w.kind === "names" && w.mesh.visible).map(w => w.mesh);
+                const hit = ray.intersectObjects(meshes, false)[0];
+                if (!hit) return null;
+                const row = hit.object.userData.row,
+                    lx = hit.uv.x * layoutCW;
+                const it = row.items.find(i => Math.abs(lx - i.cx) <= (strict ? i.w / 2 + i.fs * 0.3 : row.slot / 2));
+                return it ? { row, it } : null;
+            }
+            function shownOrderKeys() {
+                // the order on screen right now, all levels top to bottom
+                return rows.filter(r => r.kind === "names").flatMap(r => r.items.map(i => memberKey(i.m)));
+            }
+            function startDrag(hit, x, y) {
+                const shownKeys = shownOrderKeys(),
+                    set = new Set(shownKeys);
+                order = shownKeys.concat(order.filter(k => !set.has(k))); // freeze what's on screen as the starting order
+                const m = hit.it.m;
+                drag = { key: memberKey(m), m, x, y, before: { order: order.slice(), level: m.level, sort: S.sort } };
+                if (S.sort !== "custom") setVal("sort", "custom");
+                if (playing) {
+                    playing = false;
+                    $("#playbtn").textContent = "Play";
+                }
+                blackUntil = 0;
+                fadeT = 10;
+                // floating copy of the name that follows the pointer
+                const g = el("div", "ghost"),
+                    px = (canvas.clientHeight / STAGE_H) * S.viewScale;
+                const L = levels.find(x => x.id === m.level),
+                    col = L?.color || "#fff",
+                    src = avatarSrc(m);
+                g.style.cssText = `font: ${hit.row.weight} ${Math.max(12, hit.it.fs * px)}px ${fontStack()}; border-color:${col}`;
+                if (S.avatars) {
+                    const a = el("span", "gpic");
+                    a.style.borderColor = col;
+                    if (src) a.style.backgroundImage = `url("${src}")`;
+                    else {
+                        a.textContent = initials(m.name);
+                        a.style.color = col;
+                    }
+                    g.append(a);
+                }
+                g.append(document.createTextNode(m.name));
+                document.body.append(g);
+                drag.ghost = g;
+                moveGhost(x, y);
+                buildLayout(); // repaint with the lifted name dimmed
+            }
+            function moveGhost(x, y) {
+                document.body.classList.add("dragging");
+                drag.ghost.style.left = x + "px";
+                drag.ghost.style.top = y + "px";
+            }
+            function dragOver(x, y) {
+                drag.x = x;
+                drag.y = y;
+                moveGhost(x, y);
+                const hit = hitMember(x, y, false);
+                if (!hit) return;
+                const tk = memberKey(hit.it.m);
+                if (tk === drag.key) return;
+                const crossLevel = hit.it.m.level !== drag.m.level;
+                if (crossLevel && !drag.m.manual) return; // YouTube members stay in the level YouTube gave them
+                const from = order.indexOf(drag.key),
+                    to = order.indexOf(tk);
+                if (from < 0 || to < 0) return;
+                order.splice(from, 1);
+                const t2 = order.indexOf(tk);
+                order.splice(from < to ? t2 + 1 : t2, 0, drag.key); // moving down lands after the target, moving up before it
+                if (crossLevel) {
+                    drag.m.level = hit.it.m.level;
+                    syncLevels();
+                    renderLevels();
+                } // hand-added: moves to that level
+                buildLayout();
+            }
+            function dragAutoScroll() {
+                // hold near the top or bottom edge to bring more names into view
+                const edge = 70,
+                    h = canvas.clientHeight;
+                let d = 0;
+                if (drag.y < edge) d = -(edge - drag.y);
+                else if (drag.y > h - edge) d = drag.y - (h - edge);
+                if (d) {
+                    scrollList(d * 0.25);
+                    dragOver(drag.x, drag.y);
+                }
+            }
+            function endDrag(cancel) {
+                if (!drag) return;
+                if (cancel) {
+                    order = drag.before.order;
+                    drag.m.level = drag.before.level;
+                    if (drag.before.sort !== "custom") setVal("sort", drag.before.sort);
+                    syncLevels();
+                    renderLevels();
+                }
+                drag.ghost.remove();
+                drag = null;
+                document.body.classList.remove("dragging");
+                // the "Added by hand" list follows the order on screen
+                const pos = new Map(order.map((k, i) => [k, i]));
+                manual.sort((a, b) => (pos.get(memberKey(a)) ?? 1e9) - (pos.get(memberKey(b)) ?? 1e9));
+                renderManual();
+                buildLayout();
+                saveNow();
+            }
             canvas.addEventListener("pointerdown", e => {
                 canvas.setPointerCapture(e.pointerId);
                 ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-                if (ptrs.size === 2) pinch = null;
+                if (ptrs.size === 2) {
+                    pinch = null;
+                    if (drag) endDrag(true);
+                    return;
+                } // a second finger means pinch, not drag
+                if (e.button !== 0) return;
+                const hit = hitMember(e.clientX, e.clientY, true);
+                pressed = hit ? { hit, x: e.clientX, y: e.clientY } : null; // a drag starts only once the pointer actually moves
             });
+            let pressed = null;
             canvas.addEventListener("pointermove", e => {
+                if (pressed && !drag && ptrs.size === 1 && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 6) {
+                    startDrag(pressed.hit, e.clientX, e.clientY);
+                    pressed = null;
+                }
+                if (drag && ptrs.size === 1) {
+                    dragOver(e.clientX, e.clientY);
+                    return;
+                }
+                if (!ptrs.size) {
+                    canvas.classList.toggle("over-name", !!hitMember(e.clientX, e.clientY, true));
+                    return;
+                } // hint what can be dragged
                 if (!ptrs.has(e.pointerId)) return;
                 const p = ptrs.get(e.pointerId);
                 p.x = e.clientX;
@@ -2109,6 +2909,8 @@ void main(){
             const endPtr = e => {
                 ptrs.delete(e.pointerId);
                 pinch = null;
+                pressed = null;
+                if (drag && !ptrs.size) endDrag(e.type === "pointercancel");
             };
             canvas.addEventListener("pointerup", endPtr);
             canvas.addEventListener("pointercancel", endPtr);
@@ -2123,7 +2925,7 @@ void main(){
             /* drag-and-drop files */
             let dragDepth = 0;
             addEventListener("dragenter", e => {
-                if (e.dataTransfer?.types?.includes("Files")) {
+                if (!mdlg.open && e.dataTransfer?.types?.includes("Files")) {
                     dragDepth++;
                     $("#drop").classList.add("on");
                 }
@@ -2137,7 +2939,11 @@ void main(){
                 e.preventDefault();
                 dragDepth = 0;
                 $("#drop").classList.remove("on");
-                if (e.dataTransfer?.files?.length) loadFiles(e.dataTransfer.files);
+                const files = e.dataTransfer?.files;
+                if (!files?.length) return;
+                if (mdlg.open)
+                    takePicture(files[0]); // a picture for the member being edited
+                else loadFiles(files);
             });
 
             /* panel buttons */
@@ -2152,12 +2958,53 @@ void main(){
                 showColumns(null);
                 setMembers(demoMembers(), { demo: true });
             };
-            $("#apikey").value = apiKey;
+            // the key is stored in this browser's local storage the moment you paste or type it
             $("#apikey").oninput = e => {
-                apiKey = e.target.value;
+                apiKey = e.target.value.trim();
+                const ok = saveNow();
+                updateAvatarStatus(
+                    apiKey
+                        ? ok
+                            ? "API key saved in this browser."
+                            : "Couldn't save the key in this browser."
+                        : "API key removed."
+                );
+            };
+            $("#avbtn").onclick = e => {
+                e.currentTarget.blur();
+                fetchAvatars();
+            };
+            $("#avforget").onclick = async e => {
+                const btn = e.currentTarget;
+                btn.blur();
+                if (btn.dataset.armed !== "1") {
+                    btn.dataset.armed = "1";
+                    btn.textContent = "Click again to forget";
+                    setTimeout(() => {
+                        btn.dataset.armed = "";
+                        btn.textContent = "Forget saved pictures";
+                    }, 3000);
+                    return;
+                }
+                btn.dataset.armed = "";
+                btn.textContent = "Forget saved pictures";
+                await clearAvatarStore();
+                for (const m of members) if (m.channelId) m.avatar = ""; // channel pictures will be looked up again
+                imgCache.clear();
+                save();
+                rebuild();
+                updateAvatarStatus("Saved pictures forgotten. Fetch pictures to look them up again.");
+            };
+            $("#keepdemo").onchange = e => {
+                prefs.keepDemo = e.target.checked;
+                e.target.blur();
+                syncLevels();
+                renderLevels();
+                updateStatus();
+                preloadAvatars();
+                rebuild();
                 save();
             };
-            $("#avbtn").onclick = fetchAvatars;
             // two-click confirm so a stray click can't wipe a carefully tuned setup
             let resetArmed = null;
             $("#resetall").onclick = e => {
@@ -2210,6 +3057,7 @@ void main(){
             });
             $("#scrub").oninput = e => {
                 blackUntil = 0;
+                fadeT = 10;
                 t = parseFloat(e.target.value);
             };
             $("#pacebtn").onclick = e => {
@@ -2221,18 +3069,24 @@ void main(){
 
             /* ---------------- boot ---------------- */
             load();
-            if (!members.length) {
+            $("#apikey").value = apiKey; // restore the saved key into the box
+            if (!members.length && !manual.length) {
                 members = demoMembers();
                 isDemo = true;
-            }
+            } else if (!members.length) isDemo = false;
+            $("#keepdemo").checked = !!prefs.keepDemo;
             syncLevels();
             buildPanel();
             renderLevels();
+            renderManual();
             updateStatus();
             applyLook();
             resize();
             applyView();
             buildDust();
+            await loadAvatarStore();
+            if (!isDemo) applyStoredAvatars();
+            updateAvatarStatus();
             preloadAvatars();
             await ensureFont();
             buildLayout();
@@ -2253,6 +3107,23 @@ void main(){
                     return S;
                 },
                 members: () => members,
+                shown: () => shownMembers(),
+                avatars: () => ({ stored: avStore.size, saved: blobURLs.size }),
+                // where a name sits on screen (for testing): {x, y} in CSS pixels, or null
+                locate: name => {
+                    for (const r of rows)
+                        if (r.kind === "names")
+                            for (const it of r.items)
+                                if (it.m.name === name) {
+                                    scene.updateMatrixWorld(true);
+                                    const v = new THREE.Vector3(layoutCX - layoutCW / 2 + it.cx, -(r.y + r.h / 2), 0)
+                                        .applyMatrix4(scroller.matrixWorld)
+                                        .project(camera);
+                                    return { x: ((v.x + 1) / 2) * canvas.clientWidth, y: ((1 - v.y) / 2) * canvas.clientHeight };
+                                }
+                    return null;
+                },
+                order: () => rows.filter(r => r.kind === "names").map(r => r.items.map(i => i.m.name)),
                 restart,
                 setT: v => {
                     t = v;
