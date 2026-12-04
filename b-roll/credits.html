@@ -6,9 +6,7 @@
         <title>Credits</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;600;700&display=swap"
-            rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <style>
             html,
             body {
@@ -446,6 +444,52 @@
                 display: block;
                 font-size: 11.5px;
             }
+            .mlist .mrow.off .mpic,
+            .mlist .mrow.off .mname {
+                opacity: 0.4;
+            }
+            .switch {
+                position: relative;
+                display: inline-block;
+                width: 34px;
+                height: 20px;
+                cursor: pointer;
+                justify-self: end;
+            }
+            .switch input {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+            .switch .track {
+                position: absolute;
+                inset: 0;
+                background: #3a3a46;
+                border-radius: 20px;
+                transition: background 0.15s;
+            }
+            .switch .track::after {
+                content: "";
+                position: absolute;
+                left: 3px;
+                top: 3px;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: #fff;
+                transition: transform 0.15s;
+            }
+            .switch input:checked + .track {
+                background: #4fb6e8;
+            }
+            .switch input:checked + .track::after {
+                transform: translateX(14px);
+            }
+            .switch input:focus-visible + .track {
+                outline: 2px solid #8fd3ff;
+                outline-offset: 2px;
+            }
             button.danger {
                 color: #ff9c9c;
             }
@@ -601,6 +645,7 @@
         </dialog>
         <dialog id="mdlg" class="dlg">
             <h2 id="mdlgtitle">Add member</h2>
+            <p class="hint" id="mnote" style="margin: -6px 0 12px"></p>
             <div class="picrow">
                 <div class="mpic" id="mpic"></div>
                 <div>
@@ -613,6 +658,9 @@
                 </div>
             </div>
             <label class="field">Name<input type="text" id="mname" autocomplete="off" placeholder="bobby mom" /></label>
+            <label class="field"
+                >YouTube handle (optional)<input type="text" id="mhandle" autocomplete="off" placeholder="@user123"
+            /></label>
             <div class="err" id="mnameerr"></div>
             <label class="field"
                 >Level<input
@@ -632,8 +680,9 @@
                     placeholder="Used when ordering by longest membership"
             /></label>
             <div class="end">
-                <button id="mdelete" class="danger">Remove member</button><span style="flex: 1"></span
-                ><button id="mcancel">Cancel</button><button id="msave">Save</button>
+                <button id="mdelete" class="danger">Remove member</button
+                ><button id="mrestore" title="Back to bobby mom, Team Humans and her original picture">Restore default</button
+                ><span style="flex: 1"></span><button id="mcancel">Cancel</button><button id="msave">Save</button>
             </div>
             <input type="file" id="mpicfile" accept="image/*" hidden />
         </dialog>
@@ -670,28 +719,19 @@
                 <div class="status" id="status"></div>
                 <div class="btns">
                     <button id="uploadbtn">Upload export…</button>
-                    <button id="demobtn">Demo data</button>
+                    <button id="clearbtn" class="danger" title="Remove the YouTube list (people added by hand stay)">
+                        Clear list
+                    </button>
                 </div>
-                <label class="hint" style="display: flex; gap: 6px; align-items: center"
-                    ><input type="checkbox" id="append" /> Add to current list instead of replacing</label
-                >
-                <label class="hint" style="display: flex; gap: 6px; align-items: center"
-                    ><input type="checkbox" id="keepdemo" /> Keep the demo member (bobby mom, Team Humans) in the credits with
-                    your own list</label
-                >
-                <textarea
-                    id="paste"
-                    placeholder="Paste the CSV from YouTube Studio here, or the members.list API JSON, or one name per line (Name, Level)"></textarea>
-                <div class="btns"><button id="pastebtn">Load pasted text</button></div>
                 <div class="cols" id="cols"></div>
                 <p class="hint">
                     In YouTube Studio go to Earn → Memberships, then Download (top right) for a CSV of your current members. Drop
-                    the file anywhere on this window.
+                    the file anywhere on this window: it always replaces the whole YouTube list, and people added by hand stay.
                 </p>
                 <h3 style="margin-top: 12px">Added by hand</h3>
                 <p class="hint">
                     People who aren't in the YouTube export. Loading a new export never replaces them, and a picture lookup never
-                    touches their pictures.
+                    touches their pictures. bobby mom is built in: switch her on or off instead of removing her.
                 </p>
                 <div class="mlist" id="manuallist"></div>
                 <div class="btns"><button id="addmember">Add member…</button></div>
@@ -739,6 +779,8 @@
             <footer>
                 <b style="color: #aaa">Reviewing:</b> scroll over the picture to slide the list up or down; it pauses so you can
                 read. <kbd>Space</kbd> plays on from there, <kbd>R</kbd> restarts.<br />
+                <b style="color: #aaa">Editing:</b> double-click a name on screen to edit it (YouTube members too; your changes
+                stay with them across new exports).<br />
                 <b style="color: #aaa">Reordering:</b> drag a name on screen to a new spot (hold near the top or bottom edge to
                 scroll). People you added by hand can also be dragged into another level. <kbd>Esc</kbd> cancels a drag.<br />
                 <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
@@ -772,10 +814,128 @@
             };
 
             /* ---------------- settings schema ---------------- */
+            // Google Fonts on offer, by style. The weights are the ones each family actually has (asking for missing
+            // weights makes Google refuse the whole request); fonts with only one weight get a browser-made bold.
+            const FONT_GROUPS = [
+                [
+                    "Clean sans",
+                    [
+                        ["Inter", "400;500;600;700"],
+                        ["Montserrat", "400;500;600;700"],
+                        ["Poppins", "400;500;600;700"],
+                        ["DM Sans", "400;500;600;700"],
+                        ["Manrope", "400;500;600;700"],
+                        ["Outfit", "400;500;600;700"],
+                        ["Plus Jakarta Sans", "400;500;600;700"],
+                        ["Figtree", "400;500;600;700"],
+                        ["Sora", "400;500;600;700"],
+                        ["Urbanist", "400;500;600;700"],
+                        ["Lexend", "400;500;600;700"],
+                        ["Work Sans", "400;500;600;700"],
+                        ["Rubik", "400;500;600;700"],
+                        ["Nunito", "400;500;600;700"],
+                        ["Raleway", "400;500;600;700"],
+                        ["Roboto", "400;500;600;700"],
+                        ["Lato", "400;700"]
+                    ]
+                ],
+                [
+                    "Techy and geometric",
+                    [
+                        ["Space Grotesk", "400;500;600;700"],
+                        ["Unbounded", "400;500;600;700"],
+                        ["Syne", "400;500;600;700"],
+                        ["Orbitron", "400;500;600;700"],
+                        ["Exo 2", "400;500;600;700"],
+                        ["Rajdhani", "400;500;600;700"],
+                        ["Audiowide", "400"],
+                        ["Josefin Sans", "400;500;600;700"]
+                    ]
+                ],
+                [
+                    "Tall and bold",
+                    [
+                        ["Oswald", "400;500;600;700"],
+                        ["Bebas Neue", "400"],
+                        ["Anton", "400"],
+                        ["Barlow Condensed", "400;500;600;700"],
+                        ["Archivo Black", "400"]
+                    ]
+                ],
+                [
+                    "Elegant serif",
+                    [
+                        ["Playfair Display", "400;500;600;700"],
+                        ["Cinzel", "400;500;600;700"],
+                        ["Cormorant Garamond", "400;500;600;700"],
+                        ["EB Garamond", "400;500;600;700"],
+                        ["Lora", "400;500;600;700"],
+                        ["Fraunces", "400;500;600;700"],
+                        ["Bodoni Moda", "400;500;600;700"],
+                        ["Libre Baskerville", "400;700"],
+                        ["DM Serif Display", "400"],
+                        ["Abril Fatface", "400"]
+                    ]
+                ],
+                [
+                    "Handwritten",
+                    [
+                        ["Dancing Script", "400;500;600;700"],
+                        ["Caveat", "400;500;600;700"],
+                        ["Pacifico", "400"],
+                        ["Great Vibes", "400"],
+                        ["Satisfy", "400"]
+                    ]
+                ],
+                [
+                    "Fun and retro",
+                    [
+                        ["Righteous", "400"],
+                        ["Bungee", "400"],
+                        ["Fredoka", "400;500;600;700"],
+                        ["Comfortaa", "400;500;600;700"],
+                        ["Press Start 2P", "400"]
+                    ]
+                ],
+                [
+                    "Monospace",
+                    [
+                        ["JetBrains Mono", "400;500;600;700"],
+                        ["IBM Plex Mono", "400;500;600;700"],
+                        ["Space Mono", "400;700"],
+                        ["Fira Code", "400;500;600;700"]
+                    ]
+                ]
+            ].map(([g, list]) => [g, list.filter(([n], i, a) => a.findIndex(([m]) => m === n) === i)]);
+            const FONT_WEIGHTS = Object.fromEntries(FONT_GROUPS.flatMap(([, l]) => l));
+            // fetch a font's stylesheet the first time it's picked (falls back to its default weight if needed)
+            const fontCSS = {};
+            function loadFontCSS(name) {
+                if (fontCSS[name]) return fontCSS[name];
+                if (name === "Inter") return (fontCSS[name] = Promise.resolve(true)); // already in the page head
+                const fam = encodeURIComponent(name).replace(/%20/g, "+");
+                return (fontCSS[name] = new Promise(res => {
+                    const add = (href, fallback) => {
+                        const l = document.createElement("link");
+                        l.rel = "stylesheet";
+                        l.href = href;
+                        l.onload = () => res(true);
+                        l.onerror = () => {
+                            l.remove();
+                            fallback ? fallback() : res(false);
+                        };
+                        document.head.append(l);
+                    };
+                    add(
+                        `https://fonts.googleapis.com/css2?family=${fam}:wght@${FONT_WEIGHTS[name] || "400;700"}&display=swap`,
+                        () => add(`https://fonts.googleapis.com/css2?family=${fam}&display=swap`)
+                    );
+                    setTimeout(() => res(false), 5000); // offline: carry on with a system font
+                }));
+            }
             const SCHEMA = [
                 { group: "Motion" },
                 { key: "duration", label: "Roll duration (s)", type: "range", min: 5, max: 900, step: 0.1, def: 40 },
-                { key: "titleHold", label: "Hold title first (s)", type: "range", min: 0, max: 10, step: 0.5, def: 0 },
                 {
                     key: "endMode",
                     label: "Ending",
@@ -797,18 +957,19 @@
                     key: "font",
                     label: "Font",
                     type: "select",
-                    options: ["Inter", "Montserrat", "Space Grotesk", "Playfair Display", "Cinzel"],
+                    groups: () => FONT_GROUPS.map(([g, list]) => [g, list.map(([n]) => n)]),
                     def: "Inter"
                 },
                 { key: "showCounts", label: "Count in heading", type: "check", def: false },
                 { group: "Text sizes" },
-                { key: "titleSize", label: "Title", type: "range", min: 20, max: 180, step: 1, def: 76 },
+                { key: "titleSize", label: "Title", type: "range", min: 20, max: 180, step: 1, def: 64 },
                 { key: "subtitleSize", label: "Subtitle", type: "range", min: 10, max: 90, step: 1, def: 30 },
                 { key: "headingSize", label: "Level headings", type: "range", min: 10, max: 80, step: 1, def: 26 },
                 { key: "topSize", label: "Top level names", type: "range", min: 14, max: 140, step: 1, def: 54 },
                 { key: "nameSize", label: "Other names", type: "range", min: 12, max: 110, step: 1, def: 36 },
                 { key: "closingSize", label: "Closing line", type: "range", min: 10, max: 120, step: 1, def: 38 },
                 { key: "avatarSize", label: "Pictures (% of name)", type: "range", min: 60, max: 250, step: 5, def: 130 },
+                { key: "handleSize", label: "Handles (% of name)", type: "range", min: 30, max: 100, step: 5, def: 55 },
                 { key: "monthsSize", label: "Months (% of name)", type: "range", min: 30, max: 100, step: 5, def: 50 },
                 { group: "Layout" },
                 { key: "areaWidth", label: "Credits area width (%)", type: "range", min: 20, max: 100, step: 1, def: 65 },
@@ -869,6 +1030,7 @@
                 "subtitleSize",
                 "closingSize",
                 "avatarSize",
+                "handleSize",
                 "monthsSize",
                 "headingSize",
                 "showCounts",
@@ -892,8 +1054,9 @@
             let members = []; // YouTube list: {name, level, channelId, avatar, months, idx}
             let manual = []; // added by hand: {id, name, level, avatar (data URL or ''), months, manual: true}
             let order = []; // custom order from dragging names on screen: member keys, first to last
+            let edits = {}; // your changes to YouTube members, by person: { name, level, months, pic }
             let levels = []; // {id, label, color, hidden}
-            let isDemo = true;
+            let isDemo = false; // kept for older saved data; the built-in member replaced the demo list
             let apiKey = "";
             let prefs = { panelOpen: true, seenHint: false };
 
@@ -911,8 +1074,14 @@
                         members = j.members;
                         isDemo = false;
                     }
-                    if (Array.isArray(j.manual)) manual = j.manual.map(m => ({ ...m, manual: true }));
+                    if (Array.isArray(j.manual))
+                        manual = j.manual.map(m => ({
+                            ...m,
+                            manual: true,
+                            avatar: m.avatar === "@default" ? DEMO_AVATAR : m.avatar
+                        }));
                     if (Array.isArray(j.order)) order = j.order;
+                    if (j.edits && typeof j.edits === "object") edits = j.edits;
                     if (Array.isArray(j.levels)) levels = j.levels;
                     apiKey = j.apiKey || "";
                     prefs = { ...prefs, ...(j.prefs || {}) };
@@ -924,7 +1093,16 @@
                 try {
                     localStorage.setItem(
                         LS_KEY,
-                        JSON.stringify({ S, members: isDemo ? [] : members, manual, order, levels, apiKey, prefs })
+                        JSON.stringify({
+                            S,
+                            members: members.map(({ customPic, ...m }) => m),
+                            edits,
+                            manual: manual.map(m => (m.avatar === DEMO_AVATAR ? { ...m, avatar: "@default" } : m)),
+                            order,
+                            levels,
+                            apiKey,
+                            prefs
+                        })
                     );
                     return true;
                 } catch (e) {
@@ -1021,12 +1199,14 @@
                         cid = get("channelId");
                     const m = (cid.match(UC_RE) || link.match(UC_RE) || [])[1] || "";
                     const mo = parseFloat(get("months"));
+                    const linkHandle = (link.match(/youtube\.com\/(@[^/?#\s]+)/i) || [])[1] || "";
                     list.push({
                         name,
                         level: get("level") || "Members",
                         channelId: m,
                         avatar: /^https?:\/\//.test(get("avatar")) ? get("avatar") : "",
-                        months: isFinite(mo) ? mo : null
+                        months: isFinite(mo) ? mo : null,
+                        ytHandle: linkHandle
                     });
                 }
                 return { list, cols: hasHeader ? { header: rows[0], idx } : null };
@@ -1076,52 +1256,72 @@
                 "data:image/webp;base64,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";
             const DEMO_LEVEL = "Team Humans",
                 DEMO_COLOR = "#ffcb0f"; // rgb(255, 203, 15)
-            function demoMembers() {
-                return [{ name: "bobby mom", level: DEMO_LEVEL, channelId: "", avatar: DEMO_AVATAR, months: null, idx: 0 }];
+            // bobby mom is a built-in member of "Added by hand": she can be edited and switched off, never removed
+            const BUILTIN_ID = "bobby-mom";
+            const builtinDefaults = () => ({ name: "bobby mom", level: DEMO_LEVEL, avatar: DEMO_AVATAR, months: null });
+            function ensureBuiltin() {
+                if (manual.some(m => m.builtin)) return;
+                // someone who had their own list without "keep the demo member" switched on starts with her hidden
+                const hidden = members.length > 0 && !prefs.keepDemo;
+                manual.unshift({ id: BUILTIN_ID, ...builtinDefaults(), manual: true, builtin: true, hidden });
+                order = order.map(k => (k === "n:bobby mom|" + DEMO_LEVEL ? "m:" + BUILTIN_ID : k)); // keep her dragged position
+                delete prefs.keepDemo;
             }
-            // "Keep the demo member" adds the demo data on top of your own list
-            const keepDemo = () => !isDemo && !!prefs.keepDemo;
             function shownMembers() {
-                const base = isDemo ? demoMembers() : members;
-                manual.forEach((m, i) => (m.idx = base.length + i));
-                let out = base.concat(manual);
-                if (keepDemo()) {
-                    const have = new Set(out.map(m => m.name + "|" + m.level));
-                    out = out.concat(
-                        demoMembers()
-                            .filter(m => !have.has(m.name + "|" + m.level))
-                            .map((m, i) => ({ ...m, idx: out.length + i }))
-                    );
-                }
-                return out;
+                manual.forEach((m, i) => (m.idx = members.length + i));
+                return members.concat(manual.filter(m => !m.hidden));
             }
             function countByLevel() {
                 const c = {};
                 for (const m of shownMembers()) c[m.level] = (c[m.level] || 0) + 1;
                 return c;
             }
+            const levelDefaultColor = L =>
+                L.id === DEMO_LEVEL ? DEMO_COLOR : PALETTE[levels.filter(x => x.id !== DEMO_LEVEL).indexOf(L) % PALETTE.length];
             function syncLevels() {
                 const counts = countByLevel();
-                const demoIds = new Set(demoMembers().map(m => m.level));
-                if (!isDemo && !keepDemo())
-                    levels = levels.filter(L => !L.demo); // demo levels never shape the order of real data
-                else levels = levels.filter(L => !L.demo || counts[L.id]); // drop leftovers from older demo data
+                for (const L of levels) if (L.demo) delete L.demo; // older saves marked demo levels; keep their place
                 const newIds = Object.keys(counts)
                     .filter(id => !levels.some(L => L.id === id))
                     .sort((a, b) => counts[a] - counts[b]);
-                for (const id of newIds) {
-                    const demo =
-                        (isDemo && !manual.some(m => m.level === id)) ||
-                        (demoIds.has(id) && !members.concat(manual).some(m => m.level === id));
-                    const L = { id, label: "", color: null, hidden: false, demo };
-                    if (demo && !isDemo) levels.unshift(L);
-                    else levels.push(L); // a kept demo level starts at the top; ↑/↓ move it
-                }
-                for (const L of levels) if (L.demo && L.id === DEMO_LEVEL && L.color === "#ffc83d") L.color = DEMO_COLOR; // replace the earlier shade if it was saved
-                const n = { d: 0, r: 0 };
-                for (const L of levels) {
-                    const i = L.demo ? n.d++ : n.r++;
-                    if (!L.color) L.color = L.demo && L.id === DEMO_LEVEL ? DEMO_COLOR : PALETTE[i % PALETTE.length];
+                for (const id of newIds) levels.push({ id, label: "", color: null, hidden: false });
+                for (const L of levels) if (L.id === DEMO_LEVEL && L.color === "#ffc83d") L.color = DEMO_COLOR; // replace an earlier shade if it was saved
+                for (const L of levels) if (!L.color) L.color = levelDefaultColor(L);
+            }
+            // handles are shown as "@name"; whatever was typed or returned is tidied into that form
+            const normHandle = h => {
+                h = String(h || "")
+                    .trim()
+                    .replace(/^https?:\/\/(www\.)?youtube\.com\//i, "");
+                return h ? (h.startsWith("@") ? h : "@" + h) : "";
+            };
+            // the handle shown for a member: typed by you (hand-added or edited), else what YouTube returned
+            function memberHandle(m) {
+                if (m.manual) return normHandle(m.handle);
+                const e = edits[editKey(m)];
+                return normHandle(e && "handle" in e ? e.handle : m.ytHandle);
+            }
+            // [title line, subtitle line]: no name means the handle takes the title's place; a handle equal to the name isn't repeated
+            function memberLines(m) {
+                const n = String(m.name || "").trim(),
+                    h = memberHandle(m);
+                if (!n) return [h || "?", ""];
+                if (h && h.toLowerCase() === n.toLowerCase()) return [n, ""];
+                return [n, h];
+            }
+            const memberTitle = m => memberLines(m)[0];
+            // a YouTube member's identity: their channel, or (without one) the name and level from the file
+            const editKey = m =>
+                m.channelId ? "yt:" + m.channelId : "n:" + (m.orig?.name ?? m.name) + "|" + (m.orig?.level ?? m.level);
+            // show each YouTube member with your edits on top of what the file says
+            function applyEdits() {
+                for (const m of members) {
+                    if (!m.orig) m.orig = { name: m.name, level: m.level, months: m.months ?? null };
+                    const e = edits[editKey(m)] || {};
+                    m.name = e.name ?? m.orig.name;
+                    m.level = e.level ?? m.orig.level;
+                    m.months = "months" in e ? e.months : m.orig.months;
+                    m.customPic = e.pic || "";
                 }
             }
             function setMembers(list, { append = false, demo = false } = {}) {
@@ -1130,7 +1330,7 @@
                     m.name = String(m.name).trim();
                     m.level = String(m.level || "Members").trim();
                 });
-                if (append && !isDemo) {
+                if (append) {
                     const seen = new Set(members.map(m => m.channelId || m.name + "|" + m.level));
                     const base = members.length;
                     for (const m of list) {
@@ -1142,8 +1342,12 @@
                         }
                     }
                 } else members = list;
-                isDemo = demo;
-                if (!append) pruneAvatarStore(); // hand-added members keep their pictures; they aren't in this store
+                applyEdits();
+                if (!append) {
+                    pruneAvatarStore(); // hand-added members keep their pictures; they aren't in this store
+                    const present = new Set(members.map(editKey)); // edits (and uploaded pictures) of people no longer in the list go too
+                    for (const k of Object.keys(edits)) if (!present.has(k)) delete edits[k];
+                }
                 syncLevels();
                 renderLevels();
                 renderManual();
@@ -1274,6 +1478,9 @@
             // the picture to draw: the saved copy if there is one, otherwise the web address
             function avatarSrc(m) {
                 if (m.manual) return m.avatar || "";
+                return m.customPic || youTubePicture(m); // a picture you uploaded always wins over the looked-up one
+            }
+            function youTubePicture(m) {
                 const k = avKey(m);
                 return (k && blobURLs.get(k)) || m.avatar || avStore.get(k)?.url || "";
             }
@@ -1282,6 +1489,7 @@
                 for (const m of members) {
                     const rec = m.channelId && avStore.get(m.channelId);
                     if (!m.avatar && rec?.url) m.avatar = rec.url;
+                    if (rec?.handle) m.ytHandle = rec.handle;
                     const k = avKey(m);
                     if (k && m.avatar && /^https?:/.test(m.avatar) && !avStore.has(k))
                         putAvatar({ key: k, url: m.avatar, blob: null });
@@ -1356,9 +1564,25 @@
                     if (u) getAvatar(u);
                 }
             }
-            const needLookup = () => [
-                ...new Set(members.filter(m => m.channelId && !avStore.has(m.channelId) && !m.avatar).map(m => m.channelId))
-            ];
+            // channels whose picture is missing: never looked up, or looked up but no copy got saved (e.g. the download failed).
+            // Channels the API said have no picture are skipped, and so are pictures still downloading or already showing.
+            function needLookup() {
+                return [
+                    ...new Set(
+                        members
+                            .filter(m => {
+                                if (!m.channelId) return false;
+                                const rec = avStore.get(m.channelId);
+                                if (rec?.missing) return false;
+                                if (!rec || !("handle" in rec)) return true; // handle never looked up (also older saved lookups)
+                                if (m.customPic || blobURLs.has(m.channelId)) return false;
+                                const st = m.avatar && imgCache.get(m.avatar)?.state;
+                                return !(st === "loading" || st === "ok");
+                            })
+                            .map(m => m.channelId)
+                    )
+                ];
+            }
             function updateAvatarStatus(msg) {
                 const box = $("#avstatus");
                 if (msg) {
@@ -1369,14 +1593,14 @@
                     box.textContent = "";
                     return;
                 }
-                const withPic = members.filter(m => avatarSrc(m)).length;
+                const withPic = members.filter(m => avatarSrc(m) && imgCache.get(avatarSrc(m))?.state !== "fail").length;
                 const saved = members.filter(m => blobURLs.has(avKey(m))).length;
                 const failed = members.filter(m => imgCache.get(avatarSrc(m))?.state === "fail").length;
                 const todo = needLookup().length;
                 let t =
                     `${withPic} of ${members.length} members have a picture` +
                     (saved ? `, ${saved} saved in this browser.` : ".");
-                if (todo) t += ` ${todo} new channel${todo === 1 ? "" : "s"} to look up.`;
+                if (todo) t += ` ${todo} channel${todo === 1 ? "" : "s"} to look up (pictures or handles).`;
                 if (failed) t += ` ${failed} couldn't load and show initials instead.`;
                 box.textContent = t;
             }
@@ -1392,7 +1616,7 @@
                     if (!auto)
                         updateAvatarStatus(
                             members.some(m => m.channelId)
-                                ? "All pictures are already known, so the API wasn't called."
+                                ? "No pictures or handles are missing, so the API wasn't called."
                                 : "No channel links in the loaded list. The CSV needs its profile link column."
                         );
                     if (!auto) setTimeout(() => updateAvatarStatus(), 4000);
@@ -1412,7 +1636,7 @@
                     for (let i = 0; i < ids.length; i += 50) {
                         const batch = ids.slice(i, i + 50);
                         updateAvatarStatus(
-                            `Looking up ${ids.length} new channel${ids.length === 1 ? "" : "s"}… ${i} / ${ids.length}`
+                            `Looking up ${ids.length} channel${ids.length === 1 ? "" : "s"}… ${i} / ${ids.length}`
                         );
                         const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id=${batch.join(",")}&key=${encodeURIComponent(key)}`;
                         const r = await fetch(url, { referrerPolicy: "no-referrer-when-downgrade" });
@@ -1421,24 +1645,34 @@
                         const found = new Set();
                         for (const it of j.items || []) {
                             const th = it.snippet?.thumbnails || {};
-                            const u = (th.medium || th.high || th.default || {}).url;
-                            if (!u) continue;
+                            const u = (th.medium || th.high || th.default || {}).url || "";
+                            const handle = normHandle(it.snippet?.customUrl); // the channel's @handle comes in the same answer
                             found.add(it.id);
-                            putAvatar({ key: it.id, url: u, blob: null });
+                            const prev = avStore.get(it.id);
+                            // forget a failed download of the old address so the picture is downloaded again
+                            for (const old of [prev?.url, u])
+                                if (old && imgCache.get(old)?.state === "fail") imgCache.delete(old);
+                            // keep an already saved copy when the picture address hasn't changed
+                            putAvatar({ key: it.id, url: u, blob: prev && prev.url === u ? prev.blob || null : null, handle });
                             for (const m of members)
                                 if (m.channelId === it.id) {
-                                    m.avatar = u;
-                                    got++;
+                                    m.ytHandle = handle;
+                                    if (u) {
+                                        m.avatar = u;
+                                        got++;
+                                    }
                                 }
                         }
                         // channels the API doesn't return (deleted or hidden) are remembered too, so they aren't looked up again
-                        for (const id of batch) if (!found.has(id)) putAvatar({ key: id, url: "", blob: null, missing: true });
+                        for (const id of batch)
+                            if (!found.has(id)) putAvatar({ key: id, url: "", blob: null, missing: true, handle: "" });
                     }
                     save();
                     preloadAvatars();
                     rebuild();
+                    const nh = ids.filter(id => avStore.get(id)?.handle).length;
                     updateAvatarStatus(
-                        `Looked up ${ids.length} new channel${ids.length === 1 ? "" : "s"}: found ${got} picture${got === 1 ? "" : "s"}.`
+                        `Looked up ${ids.length} channel${ids.length === 1 ? "" : "s"}: ${got} picture${got === 1 ? "" : "s"}, ${nh} handle${nh === 1 ? "" : "s"}.`
                     );
                     setTimeout(() => updateAvatarStatus(), 5000);
                 } catch (e) {
@@ -1477,6 +1711,12 @@
             composer.addPass(new RenderPass(scene, camera));
             const bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), S.bloom, 0.12, 0.3);
             composer.addPass(bloomPass);
+            // after the glow, draw the pictures again on top: glow can spread around a picture but never over it
+            const PIC_LAYER = 1;
+            const picCam = new THREE.PerspectiveCamera();
+            const picPass = new RenderPass(scene, picCam);
+            picPass.clear = false;
+            composer.addPass(picPass);
             composer.addPass(new OutputPass());
 
             let visibleH = STAGE_H,
@@ -1519,6 +1759,7 @@
             function applyLook() {
                 bloomPass.strength = S.bloom;
                 bloomPass.enabled = S.bloom > 0.001;
+                picPass.enabled = bloomPass.enabled;
                 tiltGroup.rotation.x = -THREE.MathUtils.degToRad(S.tilt);
             }
 
@@ -1567,7 +1808,7 @@ void main(){
                 if ("letterSpacing" in ctx) ctx.letterSpacing = v;
             }
             // a stable identity for each member, used by the custom order
-            const memberKey = m => (m.manual ? "m:" + m.id : m.channelId ? "yt:" + m.channelId : "n:" + m.name + "|" + m.level);
+            const memberKey = m => (m.manual ? "m:" + m.id : editKey(m));
             function sortMembers(list) {
                 const l = list.slice();
                 if (S.sort === "custom") {
@@ -1582,7 +1823,9 @@ void main(){
                 }
                 if (S.sort === "alpha")
                     l.sort((a, b) =>
-                        a.name.replace(/^@/, "").localeCompare(b.name.replace(/^@/, ""), undefined, { sensitivity: "base" })
+                        memberTitle(a)
+                            .replace(/^@/, "")
+                            .localeCompare(memberTitle(b).replace(/^@/, ""), undefined, { sensitivity: "base" })
                     );
                 else if (S.sort === "longest") l.sort((a, b) => (b.months ?? -1) - (a.months ?? -1) || a.idx - b.idx);
                 else l.sort((a, b) => a.idx - b.idx);
@@ -1595,6 +1838,30 @@ void main(){
                     S.areaAlign === "left" ? -visibleW / 2 + areaW / 2 : S.areaAlign === "right" ? visibleW / 2 - areaW / 2 : 0;
                 layoutCW = Math.max(200, (areaW * S.contentPct) / 100);
                 layoutCX = areaCX;
+            }
+            // a line of text at the size you set; too wide for the column, it wraps onto more lines (centred).
+            // Only a single word wider than the column is made smaller, so it still fits.
+            function textBlock(kind, text, weight, size, maxW, lineH, pad) {
+                const F = fontStack();
+                mctx.font = `${weight} ${size}px ${F}`;
+                const words = text.trim().split(/\s+/);
+                let fs = size;
+                const widest = Math.max(...words.map(w => mctx.measureText(w).width));
+                if (widest > maxW) {
+                    fs = (size * maxW) / widest;
+                    mctx.font = `${weight} ${fs}px ${F}`;
+                }
+                const lines = [];
+                let cur = "";
+                for (const w of words) {
+                    const tryLine = cur ? cur + " " + w : w;
+                    if (cur && mctx.measureText(tryLine).width > maxW) {
+                        lines.push(cur);
+                        cur = w;
+                    } else cur = tryLine;
+                }
+                if (cur) lines.push(cur);
+                return { kind, text: text.trim(), lines, fs, lh: fs * lineH, h: fs * pad + (lines.length - 1) * fs * lineH };
             }
             function buildLayout() {
                 freeAll();
@@ -1612,14 +1879,8 @@ void main(){
                     y += r.h;
                     return r;
                 };
-                if (S.title.trim()) {
-                    const fs = fitFont(S.title.trim(), 700, S.titleSize, cw);
-                    push({ kind: "title", text: S.title.trim(), fs, h: fs * 1.45 });
-                }
-                if (S.subtitle.trim()) {
-                    const fs = fitFont(S.subtitle.trim(), 400, S.subtitleSize, cw);
-                    push({ kind: "subtitle", text: S.subtitle.trim(), fs, h: fs * 2 });
-                }
+                if (S.title.trim()) push(textBlock("title", S.title, 700, S.titleSize, cw, 1.12, 1.45));
+                if (S.subtitle.trim()) push(textBlock("subtitle", S.subtitle, 400, S.subtitleSize, cw, 1.35, 2));
                 if (rows.length) {
                     titleCenter = y / 2;
                     y += Math.max(110, S.tierGap * 0.9);
@@ -1646,22 +1907,31 @@ void main(){
                     const fs0 = top ? S.topSize : S.nameSize,
                         weight = top ? 600 : 500;
                     const wantCols = top ? S.topCols : S.cols;
+                    const HS = S.handleSize / 100;
                     const items = list.map(m => {
+                        const [title, sub] = memberLines(m);
                         mctx.font = `${weight} ${fs0}px ${F}`;
-                        const tw0 = mctx.measureText(m.name).width;
+                        const tw0 = mctx.measureText(title).width;
                         const mt = S.months && m.months != null ? fmtMonths(m.months) : "";
                         let mw0 = 0;
                         if (mt) {
                             mctx.font = `500 ${(fs0 * S.monthsSize) / 100}px ${F}`;
                             mw0 = mctx.measureText(mt).width;
                         }
-                        return { m, tw0, mt, mw0 };
+                        let sw0 = 0;
+                        if (sub) {
+                            mctx.font = `500 ${fs0 * HS}px ${F}`;
+                            sw0 = mctx.measureText(sub).width;
+                        }
+                        return { m, title, sub, tw0, mt, mw0, sw0 };
                     });
+                    const anySub = items.some(it => it.sub);
                     const AV = S.avatarSize / 100;
+                    // widest of the name line (with months) and the handle line, plus the picture
                     const itemW = (it, fs) => {
                         const k = fs / fs0;
                         const av = S.avatars ? fs * AV : 0;
-                        return (av ? av + fs * 0.45 : 0) + it.tw0 * k + (it.mt ? fs * 0.4 + it.mw0 * k : 0);
+                        return (av ? av + fs * 0.45 : 0) + Math.max(it.tw0 * k + (it.mt ? fs * 0.4 + it.mw0 * k : 0), it.sw0 * k);
                     };
                     const gap = fs0 * 0.9;
                     let cols = Math.max(1, Math.min(wantCols, items.length));
@@ -1681,7 +1951,7 @@ void main(){
                         it.tw = it.tw0 * k;
                         it.mw = it.mw0 * k;
                     }
-                    const rh = fs0 * Math.max(1.05, S.avatars ? AV : 0) * S.rowSpacing;
+                    const rh = fs0 * Math.max(1.05 + (anySub ? HS * 1.25 : 0), S.avatars ? AV : 0) * S.rowSpacing;
                     for (let i = 0; i < items.length; i += cols) {
                         const chunk = items.slice(i, i + cols);
                         const off = ((cols - chunk.length) * slot) / 2; // center a partial last row
@@ -1701,8 +1971,7 @@ void main(){
                 });
                 if (S.closing.trim()) {
                     y += S.tierGap;
-                    const fs = fitFont(S.closing.trim(), 500, S.closingSize, cw);
-                    const r = push({ kind: "closing", text: S.closing.trim(), fs, h: fs * 2 });
+                    const r = push(textBlock("closing", S.closing, 500, S.closingSize, cw, 1.3, 2));
                     endAnchor = r.y + r.h / 2;
                 }
                 totalH = y;
@@ -1729,7 +1998,7 @@ void main(){
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
                     ctx.font = `600 ${r * 0.78}px ${F}`;
-                    ctx.fillText(initials(m.name), cx, cy + r * 0.04);
+                    ctx.fillText(initials(memberTitle(m)), cx, cy + r * 0.04);
                 }
                 ctx.restore();
                 ctx.beginPath();
@@ -1738,24 +2007,23 @@ void main(){
                 ctx.lineWidth = Math.max(1.5, r * 0.07);
                 ctx.stroke();
             }
-            function drawRow(ctx, row) {
+            function drawRow(ctx, row, part = "text") {
+                if (part === "pics" && row.kind !== "names") return;
                 const cw = layoutCW,
                     h = row.h,
                     F = fontStack();
                 ctx.textBaseline = "middle";
                 ctx.textAlign = "center";
-                if (row.kind === "title") {
-                    ctx.font = `700 ${row.fs}px ${F}`;
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillText(row.text, cw / 2, h / 2);
-                } else if (row.kind === "subtitle") {
-                    ctx.font = `400 ${row.fs}px ${F}`;
-                    ctx.fillStyle = "rgba(255,255,255,0.62)";
-                    ctx.fillText(row.text, cw / 2, h / 2);
-                } else if (row.kind === "closing") {
-                    ctx.font = `500 ${row.fs}px ${F}`;
-                    ctx.fillStyle = "rgba(255,255,255,0.88)";
-                    ctx.fillText(row.text, cw / 2, h / 2);
+                const TEXT_STYLE = {
+                    title: [700, "#ffffff"],
+                    subtitle: [400, "rgba(255,255,255,0.62)"],
+                    closing: [500, "rgba(255,255,255,0.88)"]
+                };
+                if (TEXT_STYLE[row.kind]) {
+                    const [w, col] = TEXT_STYLE[row.kind];
+                    ctx.font = `${w} ${row.fs}px ${F}`;
+                    ctx.fillStyle = col;
+                    row.lines.forEach((ln, i) => ctx.fillText(ln, cw / 2, h / 2 + (i - (row.lines.length - 1) / 2) * row.lh));
                 } else if (row.kind === "heading") {
                     ctx.font = `600 ${row.fs}px ${F}`;
                     setLS(ctx, row.fs * 0.28 + "px");
@@ -1779,37 +2047,76 @@ void main(){
                             ctx.stroke();
                         }
                 } else if (row.kind === "names") {
+                    // part: 'text' draws names (+ months), 'pics' draws only the pictures, which live on their own layer
                     for (const it of row.items) {
                         const lifted = drag && memberKey(it.m) === drag.key;
                         ctx.globalAlpha = lifted ? 0.22 : 1;
                         let x = it.cx - it.w / 2;
                         const cy = h / 2;
                         if (it.av) {
-                            drawAvatar(ctx, it.m, x + it.av / 2, cy, it.av / 2, row.color, F);
+                            if (part === "pics") drawAvatar(ctx, it.m, x + it.av / 2, cy, it.av / 2, row.color, F);
                             x += it.av + it.fs * 0.45;
                         }
+                        if (part === "pics") continue;
                         ctx.textAlign = "left";
                         ctx.textBaseline = "middle";
+                        // with a handle: name above, handle below in a dimmer white, the pair centred on the picture
+                        const hs = (it.fs * S.handleSize) / 100,
+                            gapY = it.fs * 0.12;
+                        const ty = it.sub ? cy - (hs + gapY) / 2 : cy,
+                            sy = it.sub ? cy + (it.fs + gapY) / 2 : cy;
                         ctx.font = `${row.weight} ${it.fs}px ${F}`;
                         ctx.fillStyle = S.nameColor;
-                        ctx.fillText(it.m.name, x, cy);
+                        ctx.fillText(it.title, x, ty);
+                        if (it.sub) {
+                            ctx.font = `500 ${hs}px ${F}`;
+                            ctx.fillStyle = hexA(S.nameColor, 0.6);
+                            ctx.fillText(it.sub, x, sy);
+                        }
                         if (it.mt) {
-                            x += it.tw + it.fs * 0.4;
+                            const mx = x + it.tw + it.fs * 0.4;
                             ctx.font = `500 ${(it.fs * S.monthsSize) / 100}px ${F}`;
                             ctx.fillStyle = hexA(row.color, 0.85);
-                            ctx.fillText(it.mt, x, cy);
+                            ctx.fillText(it.mt, mx, ty);
                         }
                     }
                     ctx.globalAlpha = 1;
                 }
             }
             function paintRow(row) {
-                const ctx = row.ctx;
-                ctx.setTransform(1, 0, 0, 1, 0, 0);
-                ctx.clearRect(0, 0, row.canvas.width, row.canvas.height);
-                ctx.setTransform(row.res, 0, 0, row.res, 0, 0);
-                drawRow(ctx, row);
-                row.tex.needsUpdate = true;
+                for (const [ctx, cv, tex, part] of [
+                    [row.ctx, row.canvas, row.tex, "text"],
+                    [row.pctx, row.pcanvas, row.ptex, "pics"]
+                ]) {
+                    if (!ctx) continue;
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.clearRect(0, 0, cv.width, cv.height);
+                    ctx.setTransform(row.res, 0, 0, row.res, 0, 0);
+                    drawRow(ctx, row, part);
+                    tex.needsUpdate = true;
+                }
+            }
+            function rowTexture(cv) {
+                const tex = new THREE.CanvasTexture(cv);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                return tex;
+            }
+            function rowMaterial(tex, color) {
+                return new THREE.ShaderMaterial({
+                    uniforms: {
+                        map: { value: tex },
+                        opacity: { value: 0 },
+                        shimmer: { value: 0 },
+                        time: { value: 0 },
+                        tint: { value: new THREE.Color(color || "#ffffff") }
+                    },
+                    vertexShader: VERT,
+                    fragmentShader: FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false
+                });
             }
             function makeMesh(row) {
                 const cw = layoutCW;
@@ -1820,25 +2127,20 @@ void main(){
                 row.canvas = cv;
                 row.ctx = cv.getContext("2d");
                 row.res = res;
-                const tex = new THREE.CanvasTexture(cv);
-                tex.colorSpace = THREE.SRGBColorSpace;
-                tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                const tex = rowTexture(cv);
                 row.tex = tex;
+                // pictures get their own canvas and mesh (layer 1) so they can be drawn again on top of the glow
+                const hasPics = row.kind === "names" && row.items.some(it => it.av);
+                if (hasPics) {
+                    const pc = document.createElement("canvas");
+                    pc.width = cv.width;
+                    pc.height = cv.height;
+                    row.pcanvas = pc;
+                    row.pctx = pc.getContext("2d");
+                    row.ptex = rowTexture(pc);
+                }
                 paintRow(row);
-                const mat = new THREE.ShaderMaterial({
-                    uniforms: {
-                        map: { value: tex },
-                        opacity: { value: 0 },
-                        shimmer: { value: 0 },
-                        time: { value: 0 },
-                        tint: { value: new THREE.Color(row.color || "#ffffff") }
-                    },
-                    vertexShader: VERT,
-                    fragmentShader: FRAG,
-                    transparent: true,
-                    depthWrite: false,
-                    depthTest: false
-                });
+                const mat = rowMaterial(tex, row.color);
                 const mesh = new THREE.Mesh(planeGeo, mat);
                 mesh.userData.row = row;
                 mesh.scale.set(cw, row.h, 1);
@@ -1847,6 +2149,17 @@ void main(){
                 scroller.add(mesh);
                 row.mesh = mesh;
                 renderer.initTexture(tex);
+                if (hasPics) {
+                    const pm = new THREE.Mesh(planeGeo, rowMaterial(row.ptex, row.color));
+                    pm.scale.copy(mesh.scale);
+                    pm.position.copy(mesh.position);
+                    pm.frustumCulled = false;
+                    pm.layers.enable(PIC_LAYER);
+                    pm.renderOrder = 1;
+                    scroller.add(pm);
+                    row.pmesh = pm;
+                    renderer.initTexture(row.ptex);
+                }
             }
             function freeMesh(row) {
                 if (!row.mesh) return;
@@ -1857,6 +2170,15 @@ void main(){
                 row.tex = null;
                 row.canvas = null;
                 row.ctx = null;
+                if (row.pmesh) {
+                    scroller.remove(row.pmesh);
+                    row.ptex.dispose();
+                    row.pmesh.material.dispose();
+                }
+                row.pmesh = null;
+                row.ptex = null;
+                row.pcanvas = null;
+                row.pctx = null;
             }
             function freeAll() {
                 for (const r of rows) freeMesh(r);
@@ -1874,6 +2196,7 @@ void main(){
             async function ensureFont() {
                 const f = S.font;
                 if (fontReady.has(f)) return;
+                await loadFontCSS(f);
                 try {
                     await Promise.race([
                         Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px "${f}"`, "AaÉé@1"))),
@@ -1979,7 +2302,7 @@ void main(){
                 animT = 0,
                 fadeT = 0;
             function timeline() {
-                const hold = S.titleHold > 0 && titleCenter != null ? S.titleHold : 0;
+                const hold = 0; // the roll always starts with the title coming up from below
                 const startY = hold ? titleCenter : -(STAGE_H / 2 + 30);
                 let endY =
                     S.endMode === "hold" ? (endAnchor != null ? endAnchor : totalH - STAGE_H * 0.1) : totalH + STAGE_H / 2 + 30;
@@ -2095,6 +2418,10 @@ void main(){
                     u.shimmer.value = row.kind === "names" ? 1 : 0; // every member shimmers
                     u.time.value = animT - row.i * 0.05;
                     row.mesh.visible = u.opacity.value > 0.002;
+                    if (row.pmesh) {
+                        row.pmesh.material.uniforms.opacity.value = u.opacity.value;
+                        row.pmesh.visible = row.mesh.visible;
+                    }
                     if (avatarDirty.size && row.urls && row.ctx)
                         for (const url of row.urls)
                             if (avatarDirty.has(url)) {
@@ -2130,6 +2457,8 @@ void main(){
                     u.uDist.value = camera.position.z;
                     u.uOpacity.value = 0.55 * (black ? 0 : Math.min(1, fadeT / 1.2));
                 }
+                picCam.copy(camera);
+                picCam.layers.set(PIC_LAYER);
                 composer.render();
                 if (prefs.panelOpen) updateGuide();
                 if (drag) dragAutoScroll();
@@ -2164,7 +2493,7 @@ void main(){
                     checkTexRes();
                 }
                 if (k === "dust") buildDust();
-                if (["duration", "titleHold", "endMode", "ease"].includes(k)) updateSpeedText();
+                if (["duration", "endMode", "ease"].includes(k)) updateSpeedText();
                 if (k === "avatars") preloadAvatars();
                 save();
             }
@@ -2303,12 +2632,20 @@ void main(){
                         inp.oninput = () => setVal(d.key, inp.value);
                     } else if (d.type === "select") {
                         inp = el("select");
-                        for (const o of d.options) {
+                        const opt = o => {
                             const [v, tx] = Array.isArray(o) ? o : [o, o];
                             const op = el("option", null, tx);
                             op.value = v;
-                            inp.append(op);
-                        }
+                            return op;
+                        };
+                        if (d.groups)
+                            for (const [g, list] of d.groups()) {
+                                const og = el("optgroup");
+                                og.label = g;
+                                list.forEach(o => og.append(opt(o)));
+                                inp.append(og);
+                            }
+                        else for (const o of d.options) inp.append(opt(o));
                         inp.onchange = () => {
                             setVal(d.key, inp.value);
                             inp.blur();
@@ -2349,10 +2686,7 @@ void main(){
                     nm.title = "Double-click to reset name, color and visibility";
                     nm.ondblclick = () => {
                         L.label = "";
-                        L.color =
-                            L.demo && L.id === DEMO_LEVEL
-                                ? DEMO_COLOR
-                                : PALETTE[levels.filter(x => !!x.demo === !!L.demo).indexOf(L) % PALETTE.length];
+                        L.color = levelDefaultColor(L);
                         L.hidden = false;
                         renderLevels();
                         rebuild();
@@ -2416,16 +2750,12 @@ void main(){
             }
             function updateStatus(extra) {
                 const lv = new Set(members.map(m => m.level)).size; // levels in the YouTube list only
-                const hand = manual.length ? `${manual.length} added by hand` : "";
+                const on = manual.filter(m => !m.hidden).length;
+                const hand = on ? `${on} added by hand` : "";
                 let t;
-                if (isDemo)
-                    t =
-                        '<span class="warn">Showing demo names.</span> Upload or paste your export.' +
-                        (hand ? ` Plus ${hand}.` : "");
-                else if (!members.length)
-                    t = `No YouTube list loaded${hand ? "; " + hand : ""}${keepDemo() ? ", plus the demo member" : ""}.`;
-                else
-                    t = `${members.length} from YouTube across ${lv} level${lv === 1 ? "" : "s"}${hand ? ", " + hand : ""}${keepDemo() ? ", plus the demo member" : ""}.`;
+                if (!members.length)
+                    t = `No YouTube list loaded${hand ? "; showing " + hand : ""}. Drop your export anywhere on this window.`;
+                else t = `${members.length} from YouTube across ${lv} level${lv === 1 ? "" : "s"}${hand ? ", " + hand : ""}.`;
                 $("#status").innerHTML = t + (extra ? ` <span style="color:#8d8d99">${extra}</span>` : "");
                 updateAvatarStatus();
             }
@@ -2433,7 +2763,8 @@ void main(){
             const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
             function picBox(div, m) {
                 div.style.backgroundImage = m.avatar ? `url("${m.avatar}")` : "";
-                div.textContent = m.avatar ? "" : m.name ? initials(m.name) : "+";
+                const t = m.name || normHandle(m.handle);
+                div.textContent = m.avatar ? "" : t ? initials(t) : "+";
             }
             function renderManual() {
                 const box = $("#manuallist");
@@ -2447,33 +2778,49 @@ void main(){
                     const r = el("div", "mrow");
                     const pic = el("div", "mpic");
                     picBox(pic, m);
+                    const [t1, t2] = memberLines(m);
                     const nm = el("div", "mname");
-                    nm.innerHTML = `${esc(m.name)}<span class="mlvl" style="color:${L?.color || "#8d8d99"}">${esc(L?.label || m.level)}</span>`;
+                    nm.innerHTML = `${esc(t1)}${t2 ? ` <span style="color:#8d8d99">${esc(t2)}</span>` : ""}<span class="mlvl" style="color:${L?.color || "#8d8d99"}">${esc(L?.label || m.level)}</span>`;
                     const ed = el("button", "small", "Edit");
                     ed.onclick = () => openMember(m);
-                    const rm = el("button", "small danger", "Remove");
-                    rm.onclick = () => {
-                        // two clicks so a stray click can't remove someone
-                        if (rm.dataset.armed !== "1") {
-                            rm.dataset.armed = "1";
-                            rm.textContent = "Sure?";
-                            setTimeout(() => {
-                                rm.dataset.armed = "";
-                                rm.textContent = "Remove";
-                            }, 3000);
-                            return;
-                        }
-                        removeManual(m);
-                    };
-                    r.append(pic, nm, ed, rm);
+                    let last;
+                    if (m.builtin) {
+                        // built-in: a visibility switch where others have Remove
+                        last = el("label", "switch");
+                        last.title = m.hidden
+                            ? "Hidden from the credits. Click to show."
+                            : "Shown in the credits. Click to hide.";
+                        const cb = el("input");
+                        cb.type = "checkbox";
+                        cb.checked = !m.hidden;
+                        cb.onchange = () => {
+                            m.hidden = !cb.checked;
+                            cb.blur();
+                            manualChanged();
+                        };
+                        last.append(cb, el("span", "track"));
+                    } else {
+                        last = el("button", "small danger", "Remove");
+                        last.onclick = () => {
+                            // two clicks so a stray click can't remove someone
+                            if (last.dataset.armed !== "1") {
+                                last.dataset.armed = "1";
+                                last.textContent = "Sure?";
+                                setTimeout(() => {
+                                    last.dataset.armed = "";
+                                    last.textContent = "Remove";
+                                }, 3000);
+                                return;
+                            }
+                            removeManual(m);
+                        };
+                    }
+                    if (m.hidden) r.classList.add("off");
+                    r.append(pic, nm, ed, last);
                     box.append(r);
                 }
             }
             function manualChanged() {
-                if (isDemo) {
-                    isDemo = false;
-                    members = [];
-                } // your own data replaces the demo
                 syncLevels();
                 renderLevels();
                 renderManual();
@@ -2483,8 +2830,8 @@ void main(){
                 saveNow();
             }
             function removeManual(m) {
+                if (m.builtin) return; // the built-in member is switched off, never removed
                 manual = manual.filter(x => x !== m); // its picture lives only in this record, so it goes with it
-                if (!members.length && !manual.length) isDemo = true;
                 syncLevels();
                 renderLevels();
                 renderManual();
@@ -2497,14 +2844,25 @@ void main(){
                 pendingPic = "";
             function openMember(m) {
                 editing = m || null;
+                const yt = !!m && !m.manual;
                 $("#mdlgtitle").textContent = m ? "Edit member" : "Add member";
+                $("#mnote").textContent = yt
+                    ? "From your YouTube list. Your changes stay with this person when you drop a new export."
+                    : m?.builtin
+                      ? "Built in. Switch her off in the list instead of removing her."
+                      : "";
+                $("#mnote").style.display = $("#mnote").textContent ? "" : "none";
+                $("#mrestore").textContent = yt ? "Reset to YouTube data" : "Restore default";
                 $("#mname").value = m?.name || "";
+                $("#mhandle").value = m ? memberHandle(m) : "";
+                $("#mhandle").placeholder = m && !m.manual && m.ytHandle ? normHandle(m.ytHandle) : "@user123";
                 const firstLevel = levels.find(L => !L.hidden && countByLevel()[L.id])?.id || "Members";
                 $("#mlevel").value = m?.level || firstLevel;
                 $("#mmonths").value = m?.months ?? "";
-                pendingPic = m?.avatar || "";
+                pendingPic = yt ? m.customPic || "" : m?.avatar || "";
                 $("#mnameerr").textContent = "";
-                $("#mdelete").style.display = m ? "" : "none";
+                $("#mdelete").style.display = m && m.manual && !m.builtin ? "" : "none";
+                $("#mrestore").style.display = m?.builtin || yt ? "" : "none";
                 const dl = $("#mlevels");
                 dl.innerHTML = "";
                 for (const L of levels)
@@ -2519,7 +2877,13 @@ void main(){
                 $("#mname").focus();
             }
             function updatePicPreview() {
-                picBox($("#mpic"), { avatar: pendingPic, name: $("#mname").value.trim() });
+                const yt = editing && !editing.manual;
+                // a YouTube member without an uploaded picture shows the looked-up one
+                picBox($("#mpic"), {
+                    avatar: pendingPic || (yt ? youTubePicture(editing) : ""),
+                    name: $("#mname").value.trim() || normHandle($("#mhandle").value)
+                });
+                $("#mpicclear").textContent = yt ? "Use YouTube picture" : "Remove picture";
                 $("#mpicclear").style.display = pendingPic ? "" : "none";
             }
             // minify an uploaded picture (200 × 200 WebP) so it fits comfortably in local storage
@@ -2562,7 +2926,7 @@ void main(){
                 pendingPic = "";
                 updatePicPreview();
             };
-            $("#mname").oninput = () => {
+            $("#mname").oninput = $("#mhandle").oninput = () => {
                 $("#mnameerr").textContent = "";
                 if (!pendingPic) updatePicPreview();
             };
@@ -2571,16 +2935,58 @@ void main(){
                 if (editing) removeManual(editing);
                 mdlg.close();
             };
+            $("#mrestore").onclick = () => {
+                // put the built-in member's name, level and picture back
+                if (editing && !editing.manual) {
+                    // YouTube member: back to what the export says
+                    const o = editing.orig;
+                    $("#mname").value = o.name;
+                    $("#mhandle").value = normHandle(editing.ytHandle);
+                    $("#mlevel").value = o.level;
+                    $("#mmonths").value = o.months ?? "";
+                    pendingPic = "";
+                    $("#mnameerr").textContent = "";
+                    updatePicPreview();
+                    return;
+                }
+                const d = builtinDefaults();
+                $("#mname").value = d.name;
+                $("#mhandle").value = "";
+                $("#mlevel").value = d.level;
+                $("#mmonths").value = "";
+                pendingPic = d.avatar;
+                $("#mnameerr").textContent = "";
+                updatePicPreview();
+            };
             function saveMember() {
                 const name = $("#mname").value.trim().replace(/\s+/g, " ");
-                if (!name) {
-                    $("#mnameerr").textContent = "Enter a name.";
+                const handle = normHandle($("#mhandle").value);
+                if (!name && !handle) {
+                    $("#mnameerr").textContent = "Enter a name or a YouTube handle.";
                     $("#mname").focus();
                     return;
                 }
                 const level = $("#mlevel").value.trim() || "Members";
                 const mo = parseFloat($("#mmonths").value);
-                const fields = { name, level, avatar: pendingPic, months: isFinite(mo) ? mo : null };
+                const months = isFinite(mo) ? mo : null;
+                if (editing && !editing.manual) {
+                    // YouTube member: store only what differs from the export
+                    const o = editing.orig,
+                        e = {};
+                    if (name !== o.name) e.name = name;
+                    if (level !== o.level) e.level = level;
+                    if (months !== (o.months ?? null)) e.months = months;
+                    if (handle !== normHandle(editing.ytHandle)) e.handle = handle; // '' hides the handle YouTube gave
+                    if (pendingPic) e.pic = pendingPic;
+                    const k = editKey(editing);
+                    if (Object.keys(e).length) edits[k] = e;
+                    else delete edits[k];
+                    applyEdits();
+                    mdlg.close();
+                    manualChanged();
+                    return;
+                }
+                const fields = { name, handle, level, avatar: pendingPic, months };
                 if (editing) Object.assign(editing, fields);
                 else
                     manual.push({
@@ -2626,36 +3032,50 @@ void main(){
                         })
                         .join("");
             }
-            function loadText(text, label) {
-                const { list, cols } = parseText(text);
+            // a dropped export always replaces the whole YouTube list (several files dropped together make one list)
+            async function loadFiles(files) {
+                const arr = [...files].filter(f => !f.type.startsWith("image/"));
+                if (!arr.length) return;
+                const texts = await Promise.all(arr.map(f => f.arrayBuffer().then(decodeBuffer)));
+                let list = [],
+                    cols = null;
+                for (const tx of texts) {
+                    const r = parseText(tx);
+                    list = list.concat(r.list);
+                    cols = cols || r.cols;
+                }
+                const seen = new Set();
+                list = list.filter(m => {
+                    const k = m.channelId || m.name + "|" + m.level;
+                    if (seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+                const label = arr.map(f => f.name).join(", ");
                 if (!list.length) {
-                    $("#status").innerHTML = '<span class="warn">No member names found in that text.</span>';
+                    $("#status").innerHTML = `<span class="warn">No member names found in ${esc(label)}.</span>`;
                     showColumns(null);
                     return;
                 }
                 showColumns(cols);
-                setMembers(list, { append: $("#append").checked });
-                applyStoredAvatars(); // reuse every picture already known in this browser
+                setMembers(list); // people added by hand are separate and stay
+                applyStoredAvatars(); // reuse every picture already saved in this browser
                 preloadAvatars();
-                updateStatus(label ? `Loaded from ${label}.` : "");
+                updateStatus(`Loaded from ${esc(label)}.`);
                 rebuild();
-                // with a key saved, look up only channels never seen before (no API call if there are none)
-                if (apiKey && needLookup().length) {
-                    clearTimeout(loadText.t);
-                    loadText.t = setTimeout(() => fetchAvatars({ auto: true }), 300);
-                }
+                if (apiKey && S.avatars) lookUpMissingAfterLoad();
             }
-            async function loadFiles(files) {
-                const arr = [...files];
-                if (!arr.length) return;
-                const texts = await Promise.all(arr.map(f => f.arrayBuffer().then(decodeBuffer)));
-                const appendWas = $("#append").checked;
-                texts.forEach((tx, i) => {
-                    if (i > 0) $("#append").checked = true;
-                    loadText(tx, arr.map(f => f.name).join(", "));
-                });
-                $("#append").checked = appendWas;
+            // with a key saved: once the saved pictures have had a moment to load, look up only the ones still missing
+            // (no API call when nothing is missing)
+            async function lookUpMissingAfterLoad() {
+                const token = ++lookUpMissingAfterLoad.n;
+                const t0 = performance.now();
+                while (performance.now() - t0 < 5000 && members.some(m => imgCache.get(avatarSrc(m))?.state === "loading"))
+                    await new Promise(r => setTimeout(r, 150));
+                if (token !== lookUpMissingAfterLoad.n) return; // a newer drop took over
+                if (needLookup().length) fetchAvatars({ auto: true });
             }
+            lookUpMissingAfterLoad.n = 0;
 
             function togglePanel(force) {
                 prefs.panelOpen = force ?? !prefs.panelOpen;
@@ -2798,12 +3218,12 @@ void main(){
                     a.style.borderColor = col;
                     if (src) a.style.backgroundImage = `url("${src}")`;
                     else {
-                        a.textContent = initials(m.name);
+                        a.textContent = initials(memberTitle(m));
                         a.style.color = col;
                     }
                     g.append(a);
                 }
-                g.append(document.createTextNode(m.name));
+                g.append(document.createTextNode(memberTitle(m)));
                 document.body.append(g);
                 drag.ghost = g;
                 moveGhost(x, y);
@@ -2868,6 +3288,15 @@ void main(){
                 buildLayout();
                 saveNow();
             }
+            canvas.addEventListener("dblclick", e => {
+                const hit = hitMember(e.clientX, e.clientY, true);
+                if (!hit) return;
+                if (playing) {
+                    playing = false;
+                    $("#playbtn").textContent = "Play";
+                }
+                openMember(hit.it.m);
+            });
             canvas.addEventListener("pointerdown", e => {
                 canvas.setPointerCapture(e.pointerId);
                 ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2952,11 +3381,24 @@ void main(){
                 loadFiles(e.target.files);
                 e.target.value = "";
             };
-            $("#pastebtn").onclick = () => loadText($("#paste").value, "pasted text");
-            $("#paste").addEventListener("paste", () => setTimeout(() => loadText($("#paste").value, "pasted text"), 0));
-            $("#demobtn").onclick = () => {
+            $("#clearbtn").onclick = e => {
+                // two clicks so a stray click can't wipe the list
+                const btn = e.currentTarget;
+                btn.blur();
+                if (btn.dataset.armed !== "1") {
+                    btn.dataset.armed = "1";
+                    btn.textContent = "Click again to clear";
+                    setTimeout(() => {
+                        btn.dataset.armed = "";
+                        btn.textContent = "Clear list";
+                    }, 3000);
+                    return;
+                }
+                btn.dataset.armed = "";
+                btn.textContent = "Clear list";
                 showColumns(null);
-                setMembers(demoMembers(), { demo: true });
+                setMembers([]); // saved pictures of these channels are removed with them
+                updateStatus("YouTube list cleared.");
             };
             // the key is stored in this browser's local storage the moment you paste or type it
             $("#apikey").oninput = e => {
@@ -2994,16 +3436,6 @@ void main(){
                 save();
                 rebuild();
                 updateAvatarStatus("Saved pictures forgotten. Fetch pictures to look them up again.");
-            };
-            $("#keepdemo").onchange = e => {
-                prefs.keepDemo = e.target.checked;
-                e.target.blur();
-                syncLevels();
-                renderLevels();
-                updateStatus();
-                preloadAvatars();
-                rebuild();
-                save();
             };
             // two-click confirm so a stray click can't wipe a carefully tuned setup
             let resetArmed = null;
@@ -3070,11 +3502,8 @@ void main(){
             /* ---------------- boot ---------------- */
             load();
             $("#apikey").value = apiKey; // restore the saved key into the box
-            if (!members.length && !manual.length) {
-                members = demoMembers();
-                isDemo = true;
-            } else if (!members.length) isDemo = false;
-            $("#keepdemo").checked = !!prefs.keepDemo;
+            ensureBuiltin();
+            applyEdits();
             syncLevels();
             buildPanel();
             renderLevels();
@@ -3085,7 +3514,7 @@ void main(){
             applyView();
             buildDust();
             await loadAvatarStore();
-            if (!isDemo) applyStoredAvatars();
+            applyStoredAvatars();
             updateAvatarStatus();
             preloadAvatars();
             await ensureFont();
@@ -3114,7 +3543,7 @@ void main(){
                     for (const r of rows)
                         if (r.kind === "names")
                             for (const it of r.items)
-                                if (it.m.name === name) {
+                                if (it.m.name === name || it.title === name) {
                                     scene.updateMatrixWorld(true);
                                     const v = new THREE.Vector3(layoutCX - layoutCW / 2 + it.cx, -(r.y + r.h / 2), 0)
                                         .applyMatrix4(scroller.matrixWorld)
@@ -3124,6 +3553,10 @@ void main(){
                     return null;
                 },
                 order: () => rows.filter(r => r.kind === "names").map(r => r.items.map(i => i.m.name)),
+                titleSize: () => {
+                    const r = rows.find(r => r.kind === "title");
+                    return r && Math.round(r.fs) + "px, " + (r.lines || [r.text]).length + " line(s)";
+                },
                 restart,
                 setT: v => {
                     t = v;

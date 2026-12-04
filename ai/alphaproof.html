@@ -309,8 +309,8 @@
                 margin-bottom: 0;
             }
             pre {
-                background: var(--pre-bg);
-                color: #e8efe9;
+                background: #1e1e1e;
+                color: #d4d4d4;
                 border: 1px solid var(--line);
                 border-radius: 10px;
                 padding: 16px 18px;
@@ -324,7 +324,8 @@
                 margin: 12px 0 16px;
             }
             pre .c {
-                color: #8fb79f;
+                color: #6a9955;
+                font-style: italic;
             }
             code {
                 font:
@@ -615,25 +616,31 @@
             }
             /* Lean syntax colors (code panels are dark in both themes) */
             .tk-kw {
-                color: #f09ad0;
-                font-weight: 600;
+                color: #569cd6;
             }
             .tk-ty {
-                color: #f2c879;
+                color: #4ec9b0;
             }
-            .tk-fn {
-                color: #8fd0ff;
-            }
-            .tk-var {
-                color: #ffffff;
-                font-style: italic;
-            }
-            .tk-op {
-                color: #a9bdb2;
+            .tk-num {
+                color: #b5cea8;
             }
             .tk-cm {
-                color: #8fb79f;
+                color: #6a9955;
                 font-style: italic;
+            }
+            .tk-br0 {
+                color: #ffd700;
+            }
+            .tk-br1 {
+                color: #da70d6;
+            }
+            .tk-br2 {
+                color: #179fff;
+            }
+            .tk-fn,
+            .tk-var,
+            .tk-op {
+                color: inherit;
             }
             mark.new {
                 background: rgba(124, 201, 160, 0.28);
@@ -937,7 +944,7 @@
             </div>
 
             <h2>A minimal example: adding two numbers</h2>
-            <p>The same principle applies to a one-instruction program that adds two numbers.</p>
+            <p>The same principle applies to a two-instruction program that adds two numbers.</p>
 
             <div class="compare">
                 <div class="card bad">
@@ -952,43 +959,90 @@
                         >.
                     </p>
                     <p>
-                        Apply the machine's rules to the unknowns and show the result is <strong><em>a</em> + <em>b</em></strong
+                        Apply the rules to the unknowns and show the result is <strong><em>a</em> + <em>b</em></strong
                         >. One argument covers every pair.
                     </p>
                 </div>
             </div>
 
             <p>
-                The Lean version has the same structure as the real project: define the machine, define the program, state the
-                claim, prove it.
+                The Lean version follows the real project step by step: define the machine state and its instructions, write a
+                small emulator, load the program as raw bytes, state the claim, and prove it.
             </p>
 
-            <pre><span class="c">-- 1. The machine: two number slots (registers)</span>
-structure Machine where
-  x0 : Nat
-  x1 : Nat
+            <pre id="lean-code"><span class="c">-- 1. The memory: two registers and a program counter</span>
+structure Memory where
+  x0 : UInt64              <span class="c">-- 64-bit numbers, like the real chip</span>
+  x1 : UInt64
+  programCounter : Nat     <span class="c">-- which instruction comes next</span>
 
-<span class="c">-- 2. The rule for the ADD instruction: put x0 + x1 into x0</span>
-def add (m : Machine) : Machine := { m with x0 := m.x0 + m.x1 }
+<span class="c">-- 2. The instructions this tiny CPU understands</span>
+inductive Instruction where
+  | add              <span class="c">-- ADD x0, x0, x1: put x0 + x1 into x0</span>
+  | returnToCaller   <span class="c">-- RET: return to the caller</span>
+  | unknown          <span class="c">-- any other bytes</span>
 
-<span class="c">-- 3. The program: a single ADD</span>
-def program (m : Machine) : Machine := add m
+<span class="c">-- 3. The rules: what the bytes mean, and what each instruction does</span>
+def decode (fourBytes : List UInt8) : Instruction :=
+  if fourBytes = [0x00, 0x00, 0x01, 0x8b] then .add
+  else if fourBytes = [0xc0, 0x03, 0x5f, 0xd6] then .returnToCaller
+  else .unknown
 
-<span class="c">-- 4. The claim: for ANY numbers a and b, the result is a + b</span>
-theorem program_adds (a b : Nat) :
-    (program { x0 := a, x1 := b }).x0 = a + b := by
+def execute (instruction : Instruction) (memory : Memory) : Memory :=
+  match instruction with
+  | .add =&gt; { memory with
+              x0 := memory.x0 + memory.x1,
+              programCounter := memory.programCounter + 1 }
+  | _    =&gt; memory
+
+<span class="c">-- 4. The emulator: fetch 4 bytes at programCounter, decode, execute; repeat</span>
+def step (programBytes : List UInt8) (memory : Memory) : Memory :=
+  let fourBytes := (programBytes.drop (4 * memory.programCounter)).take 4
+  execute (decode fourBytes) memory
+
+def run (programBytes : List UInt8) : Nat → Memory → Memory
+  | 0,             memory =&gt; memory
+  | stepsLeft + 1, memory =&gt; run programBytes stepsLeft (step programBytes memory)
+
+<span class="c">-- 5. The program: the compiled binary, as raw bytes</span>
+def binary : List UInt8 :=
+  [0x00, 0x00, 0x01, 0x8b,    <span class="c">-- ADD x0, x0, x1</span>
+   0xc0, 0x03, 0x5f, 0xd6]    <span class="c">-- RET</span>
+
+def program (memory : Memory) : Memory := run binary 2 memory
+
+<span class="c">-- 6. The claim: for ANY a and b, running the binary leaves a + b in x0</span>
+theorem program_adds (a b : UInt64) :
+    (program { x0 := a, x1 := b, programCounter := 0 }).x0 = a + b := by
   rfl   <span class="c">-- the two sides are equal by definition; Lean checks this</span></pre>
+
+            <p>
+                The eight bytes in <code>binary</code> are real 64-bit Arm machine code: <code>ADD x0, x0, x1</code> followed by
+                <code>RET</code>, the two instructions a compiler can emit for a function that adds its two arguments. On Arm,
+                arguments arrive in registers <code>x0</code> and <code>x1</code>, and the result goes back in <code>x0</code>.
+                Here <code>decode</code>, <code>execute</code>, <code>step</code> and <code>run</code> are a tiny version of the
+                8,000-line machine model.
+            </p>
 
             <p>What Lean checks:</p>
             <div class="card">
                 <ol class="proof">
                     <li>
-                        Initially, <code>x0</code> holds <em>a</em> and <code>x1</code> holds <em>b</em>. Their values are unknown
-                        and never needed.
+                        Initially, <code>x0</code> holds <em>a</em>, <code>x1</code> holds <em>b</em>, and
+                        <code>programCounter</code> is 0. The values of <em>a</em> and <em>b</em> are unknown and never needed.
                     </li>
-                    <li>The program is one <code>add</code>, so <code>x0</code> becomes <code>x0 + x1</code>.</li>
-                    <li>Substituting gives <em>a</em> + <em>b</em>.</li>
-                    <li>That matches the claim, so it holds for every <em>a</em> and <em>b</em>.</li>
+                    <li>
+                        Step 1: the 4 bytes at <code>programCounter</code> 0 are <code>00 00 01 8b</code>, which decode to ADD.
+                        Executing it sets <code>x0</code> to <em>a</em> + <em>b</em> and moves <code>programCounter</code> to 1.
+                    </li>
+                    <li>
+                        Step 2: the 4 bytes at <code>programCounter</code> 1 are <code>c0 03 5f d6</code>, which decode to RET.
+                        The memory is unchanged.
+                    </li>
+                    <li>
+                        <code>x0</code> now holds <em>a</em> + <em>b</em>. That matches the claim, so it holds for every
+                        <em>a</em> and <em>b</em>.
+                    </li>
                 </ol>
             </div>
 
@@ -1021,17 +1075,20 @@ theorem program_adds (a b : Nat) :
             </p>
 
             <p>
-                Lean never substitutes numbers. It applies definitions to symbols, so the time to check depends on the length of
+                The bytes are concrete numbers, so Lean can work out which instruction they encode. The register values stay
+                symbolic: Lean never substitutes numbers for <em>a</em> and <em>b</em>. The time to check depends on the length of
                 the proof, not on the number of possible inputs.
             </p>
             <p>
-                The Signal proof works the same way at a far larger scale: about 140,000 instructions instead of one, with
+                The Signal proof works the same way at a far larger scale: about 140,000 instructions instead of two, with
                 branches handled by case analysis, loops handled by induction, and security properties in place of <em>a</em> +
                 <em>b</em>.
             </p>
             <p class="note">
-                One simplification: real processors store numbers in 64 bits, so very large sums wrap around. This example uses
-                unbounded numbers. The real machine model includes wrap-around, and the proofs account for it.
+                The registers are 64-bit numbers (<code>UInt64</code>), so a very large <em>a</em> + <em>b</em> wraps around
+                exactly as on the real chip, and the claim is about that 64-bit sum. Two simplifications: <code>run</code> takes a
+                fixed number of steps instead of running until the program exits, and <code>RET</code> simply stops instead of
+                jumping back to a caller.
             </p>
 
             <h2>Limitations and open questions</h2>
@@ -1098,8 +1155,28 @@ theorem program_adds (a b : Nat) :
                 <p>
                     The verified code is about 560&nbsp;KB, and it already needed about 6.5 million lines of proof. The proofs
                     cover one-to-one sessions in a command-line build of the library, run as a fresh process. They don't cover
-                    group messaging, key generation or the Signal mobile apps, and the machine model excludes dynamic linking.
-                    Scaling to large applications hasn't been demonstrated.
+                    group messaging, key generation or the Signal mobile apps. Scaling to large applications hasn't been
+                    demonstrated.
+                </p>
+            </div>
+
+            <div class="issue">
+                <h3>The emulator is deliberately limited</h3>
+                <p>
+                    At its core, the machine model is a full emulator of a 64-bit Arm Linux machine, written as Lean definitions.
+                    It covers only what this one command-line program needs. It leaves out:
+                </p>
+                <ul>
+                    <li>threads;</li>
+                    <li>signals (asynchronous interrupts and custom signal handlers);</li>
+                    <li>the vDSO (the kernel's shortcut for fast calls such as reading the clock);</li>
+                    <li>dynamic linking (the program has to be one self-contained, statically linked file);</li>
+                    <li>files outside the working directory.</li>
+                </ul>
+                <p>
+                    That is enough for one small program run as a fresh process, but not for a general-purpose emulator. Real
+                    applications rely on most of these features, so verifying them would first require a much larger, more complex
+                    model, which humans would also have to trust.
                 </p>
             </div>
 
@@ -1240,40 +1317,90 @@ theorem program_adds (a b : Nat) :
                 if (media && media.addEventListener) media.addEventListener("change", refresh);
             })();
 
+            /* Lean syntax colors, following the standard VS Code dark theme for Lean */
+            var LEAN_KW = /^(structure|inductive|where|def|theorem|fun|by|Type|match|with|if|then|else|let)$/;
+            var LEAN_RE = /(--[^\n]*)|(0x[0-9a-fA-F]+|\b\d+\b)|([A-Za-z_][A-Za-z0-9_']*)|([()\[\]{}])/g;
+            function leanEsc(s) {
+                return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+            function leanPlain(src, st) {
+                st = st || { d: 0 };
+                var out = "",
+                    last = 0,
+                    m,
+                    re = new RegExp(LEAN_RE.source, "g");
+                while ((m = re.exec(src))) {
+                    out += leanEsc(src.slice(last, m.index));
+                    var t = m[0],
+                        cls = "";
+                    if (m[1]) cls = "tk-cm";
+                    else if (m[2]) cls = "tk-num";
+                    else if (m[3])
+                        cls = LEAN_KW.test(t) ? "tk-kw" : /^[A-Z]/.test(t) && src.charAt(m.index - 1) !== "." ? "tk-ty" : "";
+                    else if (m[4]) {
+                        if ("([{".indexOf(t) >= 0) {
+                            cls = "tk-br" + (st.d % 3);
+                            st.d++;
+                        } else {
+                            st.d = Math.max(0, st.d - 1);
+                            cls = "tk-br" + (st.d % 3);
+                        }
+                    }
+                    out += cls ? '<span class="' + cls + '">' + leanEsc(t) + "</span>" : leanEsc(t);
+                    last = re.lastIndex;
+                }
+                return out + leanEsc(src.slice(last));
+            }
+            function leanHL(src) {
+                var st = { d: 0 };
+                return src
+                    .split(/(⟦[\s\S]*?⟧)/)
+                    .map(function (p) {
+                        return p.indexOf("⟦") === 0
+                            ? '<mark class="new">' + leanPlain(p.slice(1, -1), st) + "</mark>"
+                            : leanPlain(p, st);
+                    })
+                    .join("");
+            }
+            (function () {
+                var lc = document.getElementById("lean-code");
+                if (lc) lc.innerHTML = leanHL(lc.textContent);
+            })();
+
             /* ---------- rfl simulator ---------- */
             (function () {
-                // [[ ... ]] marks the part that just changed (shown in green).
+                // ⟦ ... ⟧ marks the part that just changed (shown in green).
                 var ITEMS = [
                     { phase: "Part 1 · What Lean generates from your code" },
                     {
                         tag: "from structure",
-                        title: "The Machine type and its helpers",
-                        code: "Machine    : Type\nMachine.mk : Nat → Nat → Machine   -- builds a machine\nMachine.x0 : Machine → Nat         -- reads field x0\nMachine.x1 : Machine → Nat         -- reads field x1",
+                        title: "The Memory type and its helpers",
+                        code: "Memory                : Type\nMemory.mk             : UInt64 → UInt64 → Nat → Memory    -- builds one\nMemory.x0             : Memory → UInt64                   -- reads x0\nMemory.x1             : Memory → UInt64                   -- reads x1\nMemory.programCounter : Memory → Nat                      -- reads programCounter",
                         note: "The structure declaration generates a type, a constructor, and one reader per field."
                     },
                     {
                         tag: "from structure",
                         title: "The reading rules",
-                        code: "Machine.x0 (Machine.mk p q)  ⟶  p\nMachine.x1 (Machine.mk p q)  ⟶  q",
-                        note: "Reading a field of a newly built machine returns the value stored there. rfl relies on these rules."
+                        code: "Memory.x0 (Memory.mk storedX0 storedX1 storedCounter)              ⟶  storedX0\nMemory.x1 (Memory.mk storedX0 storedX1 storedCounter)              ⟶  storedX1\nMemory.programCounter (Memory.mk storedX0 storedX1 storedCounter)  ⟶  storedCounter",
+                        note: "Reading a field of a newly built Memory returns the value stored there. rfl relies on these rules."
                     },
                     {
-                        tag: "from def add",
-                        title: "add, without shorthand",
-                        code: "add := fun m => Machine.mk (Machine.x0 m + Machine.x1 m) (Machine.x1 m)",
-                        note: '"{ m with x0 := … }" becomes a full constructor call: new x0 is x0 + x1, and x1 is copied.'
+                        tag: "from decode, execute",
+                        title: "What the bytes mean",
+                        code: "decode [0x00, 0x00, 0x01, 0x8b]  ⟶  .add\ndecode [0xc0, 0x03, 0x5f, 0xd6]  ⟶  .returnToCaller\nexecute .add memory  ⟶  Memory.mk (memory.x0 + memory.x1) memory.x1 (memory.programCounter + 1)\nexecute .returnToCaller memory  ⟶  memory",
+                        note: "The bytes are concrete numbers, so Lean can compute which instruction they encode."
                     },
                     {
-                        tag: "from def program",
-                        title: "program, without shorthand",
-                        code: "program := fun m => add m",
-                        note: 'Every def becomes a nameless function: "fun m => …" means "given m, return …".'
+                        tag: "from step, run",
+                        title: "The emulator",
+                        code: "step programBytes memory                 ⟶  execute (decode ((programBytes.drop (4 * memory.programCounter)).take 4)) memory\nrun programBytes 0 memory                ⟶  memory\nrun programBytes (stepsLeft + 1) memory  ⟶  run programBytes stepsLeft (step programBytes memory)",
+                        note: "One step: fetch, decode, execute. run repeats it a fixed number of times."
                     },
                     {
                         tag: "from theorem",
                         title: "The goal to prove",
-                        code: "a b : Nat\n⊢ Machine.x0 (program (Machine.mk a b)) = a + b",
-                        note: 'a and b are names with no values. "⊢" means "we must show". The claim now uses only core building blocks.'
+                        code: "a b : UInt64\n⊢ Memory.x0 (program (Memory.mk a b 0)) = a + b",
+                        note: 'a and b are names with no values. The program is the binary, loaded as raw bytes. "⊢" means "we must show".'
                     },
 
                     { phase: "Part 2 · What rfl does, step by step" },
@@ -1286,88 +1413,68 @@ theorem program_adds (a b : Nat) :
                     {
                         tag: "start",
                         title: "Left side of the goal",
-                        code: "Machine.x0 (program (Machine.mk a b))",
+                        code: "Memory.x0 (program (Memory.mk a b 0))",
                         note: "Lean unfolds this to see what it means by definition."
                     },
                     {
                         tag: "step 1",
-                        title: "Unfold program (replace the name with its definition)",
-                        code: "Machine.x0 ([[(fun m => add m)]] (Machine.mk a b))"
+                        title: "Unfold program",
+                        code: "Memory.x0 (⟦run binary 2⟧ (Memory.mk a b 0))",
+                        note: "The program is the emulator running over the binary for two steps."
                     },
                     {
                         tag: "step 2",
-                        title: "Apply the function: m := Machine.mk a b",
-                        code: "Machine.x0 ([[add (Machine.mk a b)]])"
+                        title: "Unfold run: two steps",
+                        code: "Memory.x0 (⟦step binary (step binary (Memory.mk a b 0))⟧)",
+                        note: "run binary 2 becomes step, then step again."
                     },
                     {
                         tag: "step 3",
-                        title: "Unfold add",
-                        code: "Machine.x0 ([[(fun m => Machine.mk (Machine.x0 m + Machine.x1 m) (Machine.x1 m))]] (Machine.mk a b))"
+                        title: "First step: fetch the 4 bytes at programCounter 0",
+                        code: "Memory.x0 (step binary (execute (decode ⟦[0x00, 0x00, 0x01, 0x8b]⟧) (Memory.mk a b 0)))"
                     },
                     {
                         tag: "step 4",
-                        title: "Apply the function: every m becomes Machine.mk a b",
-                        code: "Machine.x0 (Machine.mk (Machine.x0 ([[Machine.mk a b]]) + Machine.x1 ([[Machine.mk a b]])) (Machine.x1 ([[Machine.mk a b]])))",
-                        note: "The machine after ADD, written out in full."
+                        title: "Decode them",
+                        code: "Memory.x0 (step binary (execute ⟦.add⟧ (Memory.mk a b 0)))",
+                        note: "00 00 01 8b is Arm’s encoding of ADD x0, x0, x1."
                     },
                     {
                         tag: "step 5",
-                        title: "Read x0 of the outer machine (rule: x0 of mk p q ⟶ p)",
-                        code: "[[Machine.x0 (Machine.mk a b) + Machine.x1 (Machine.mk a b)]]",
-                        note: "The first field is kept; the second is discarded."
+                        title: "Execute ADD",
+                        code: "Memory.x0 (step binary ⟦(Memory.mk (a + b) b 1)⟧)",
+                        note: "x0 becomes a + b and the program counter moves to 1. a and b stay unknown."
                     },
-                    { tag: "step 6", title: "Read x0 of the inner machine", code: "[[a]] + Machine.x1 (Machine.mk a b)" },
-                    { tag: "step 7", title: "Read x1 of the inner machine", code: "a + [[b]]" },
+                    {
+                        tag: "step 6",
+                        title: "Second step: fetch the 4 bytes at programCounter 1",
+                        code: "Memory.x0 (execute (decode ⟦[0xc0, 0x03, 0x5f, 0xd6]⟧) (Memory.mk (a + b) b 1))"
+                    },
+                    {
+                        tag: "step 7",
+                        title: "Decode and execute RET",
+                        code: "Memory.x0 ⟦(Memory.mk (a + b) b 1)⟧",
+                        note: "c0 03 5f d6 is RET. It ends the function and leaves the memory unchanged."
+                    },
+                    { tag: "step 8", title: "Read x0", code: "⟦a + b⟧" },
                     {
                         tag: "verified",
                         title: "Lean confirms: equal by definition",
                         done: true,
                         code: "a + b  ≡  a + b",
-                        note: "Nothing was adjusted to make them match. The left side was always a + b; unfolding the definitions only revealed it, and Lean has now checked every step."
+                        note: "Nothing was adjusted to make them match. The left side always meant a + b; unfolding the definitions only revealed it, and Lean has now checked every step."
                     },
-                    { verdict: "✓ Proof accepted: for every a and b, the program puts a + b in x0. Numbers tried: none." }
+                    { verdict: "✓ Proof accepted: for every a and b, running the binary puts a + b in x0. Numbers tried: none." }
                 ];
 
-                var KW = /^(structure|where|def|theorem|fun|by|rfl|Type)$/;
-                var TOKEN = /(--[^\n]*)|(Machine\.(?:mk|x0|x1)|Eq\.refl)|([A-Za-z_][A-Za-z0-9_]*)|(=>|:=|⟶|→|≡|⊢|=|\+|:)/g;
-
                 function esc(s) {
-                    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    return leanEsc(s);
                 }
                 function highlightPlain(src) {
-                    var out = "",
-                        last = 0,
-                        m;
-                    TOKEN.lastIndex = 0;
-                    while ((m = TOKEN.exec(src))) {
-                        out += esc(src.slice(last, m.index));
-                        var t = esc(m[0]),
-                            cls;
-                        if (m[1]) cls = "tk-cm";
-                        else if (m[2]) cls = "tk-fn";
-                        else if (m[3])
-                            cls = KW.test(m[3])
-                                ? "tk-kw"
-                                : /^(Nat|Machine)$/.test(m[3])
-                                  ? "tk-ty"
-                                  : /^[abmpq]$/.test(m[3])
-                                    ? "tk-var"
-                                    : "tk-fn";
-                        else cls = "tk-op";
-                        out += '<span class="' + cls + '">' + t + "</span>";
-                        last = TOKEN.lastIndex;
-                    }
-                    return out + esc(src.slice(last));
+                    return leanPlain(src);
                 }
                 function highlight(src) {
-                    return src
-                        .split(/(\[\[[\s\S]*?\]\])/)
-                        .map(function (part) {
-                            if (part.indexOf("[[") === 0)
-                                return '<mark class="new">' + highlightPlain(part.slice(2, -2)) + "</mark>";
-                            return highlightPlain(part);
-                        })
-                        .join("");
+                    return leanHL(src);
                 }
 
                 var out = document.getElementById("simOut");
