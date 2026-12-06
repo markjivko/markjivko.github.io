@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>$3T Poorer</title>
+        <meta
+            name="description"
+            content="Three charts from official US data: AI investment is driving GDP growth while workers' share of corporate income has fallen to a record low." />
+        <style>
+            :root {
+                color-scheme: light;
+                --page: #f9f9f9;
+                --surface: #ffffff;
+                --ink: #191919;
+                --ink-2: #666666;
+                --grid: #e7e7e7;
+                --axis: #c2c2c2;
+                --ring: rgba(11, 11, 11, 0.1);
+                --s1: #257de0;
+                --s2: #f47230;
+                --neutral: #8a8a8a;
+                --shade: rgba(37, 125, 224, 0.06);
+                --link: #1b64be;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    color-scheme: dark;
+                    --page: #0b0b0b;
+                    --surface: #191919;
+                    --ink: #efefef;
+                    --ink-2: #9c9c9c;
+                    --grid: #303030;
+                    --axis: #474747;
+                    --ring: rgba(255, 255, 255, 0.1);
+                    --s1: #338ced;
+                    --s2: #e76624;
+                    --neutral: #8f8f8f;
+                    --shade: rgba(51, 140, 237, 0.09);
+                    --link: #84b9f3;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                -webkit-text-size-adjust: 100%;
+            }
+            body {
+                margin: 0;
+                background: var(--page);
+                color: var(--ink);
+                font:
+                    17px/1.55 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+            }
+            main {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 48px 32px 64px;
+            }
+            a {
+                color: var(--link);
+                text-underline-offset: 2px;
+            }
+            h1 {
+                font-size: clamp(28px, 5vw, 40px);
+                line-height: 1.15;
+                margin: 0 0 10px;
+                letter-spacing: -0.015em;
+            }
+            .dek {
+                color: var(--ink-2);
+                margin: 0 0 28px;
+                font-size: 18px;
+            }
+            h2 {
+                font-size: 21px;
+                line-height: 1.3;
+                margin: 0 0 6px;
+                letter-spacing: -0.005em;
+            }
+            p {
+                margin: 0 0 14px;
+            }
+            .hero {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin: 0 0 36px;
+            }
+            .tile {
+                background: var(--surface);
+                border: 1px solid var(--ring);
+                border-radius: 14px;
+                padding: 20px 22px;
+            }
+            .tile .num {
+                font-size: clamp(40px, 8vw, 60px);
+                font-weight: 700;
+                line-height: 1;
+                letter-spacing: -0.02em;
+                margin: 2px 0 10px;
+            }
+            .tile .lbl {
+                color: var(--ink-2);
+                font-size: 15px;
+                line-height: 1.45;
+                margin: 0;
+            }
+            .tile .kicker {
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: var(--ink-2);
+            }
+            section {
+                background: var(--surface);
+                border: 1px solid var(--ring);
+                border-radius: 14px;
+                padding: 26px 28px 16px;
+                margin: 0 0 22px;
+            }
+            .step {
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: var(--ink-2);
+                margin-bottom: 4px;
+            }
+            .lead {
+                color: var(--ink-2);
+                font-size: 16px;
+            }
+            .controls {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: center;
+                margin: 8px 0 4px;
+            }
+            .seg {
+                display: inline-flex;
+                border: 1px solid var(--axis);
+                border-radius: 999px;
+                padding: 2px;
+            }
+            .seg button {
+                font: inherit;
+                font-size: 14px;
+                border: 0;
+                background: transparent;
+                color: var(--ink-2);
+                padding: 5px 12px;
+                border-radius: 999px;
+                cursor: pointer;
+            }
+            .seg button[aria-pressed="true"] {
+                background: var(--ink);
+                color: var(--surface);
+                font-weight: 600;
+            }
+            .seg button:focus-visible {
+                outline: 2px solid var(--s1);
+                outline-offset: 2px;
+            }
+            .legend {
+                display: flex;
+                gap: 16px;
+                flex-wrap: wrap;
+                font-size: 14px;
+                color: var(--ink-2);
+                margin: 6px 0 0;
+            }
+            .legend span {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .legend i {
+                display: inline-block;
+                width: 14px;
+                height: 3px;
+                border-radius: 2px;
+            }
+            .legend i.dash {
+                height: 0;
+                border-top: 2px dashed var(--neutral);
+                background: none;
+            }
+            .pair {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 28px;
+                margin-top: 10px;
+            }
+            .ptitle {
+                font-size: 14px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .ptitle i {
+                display: inline-block;
+                width: 14px;
+                height: 3px;
+                border-radius: 2px;
+            }
+            @media (max-width: 620px) {
+                .pair {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .formula {
+                display: inline-block;
+                margin: 4px 0 12px;
+                padding: 7px 12px;
+                border-radius: 8px;
+                background: var(--page);
+                border: 1px solid var(--ring);
+                font-size: 16px;
+                font-variant-numeric: tabular-nums;
+            }
+            .formula sup {
+                font-size: 0.72em;
+            }
+            .formula .plain {
+                display: block;
+                font-size: 14px;
+                color: var(--ink-2);
+                margin-top: 2px;
+            }
+            .chart {
+                position: relative;
+                margin: 4px -6px 0;
+                touch-action: pan-y;
+            }
+            .chart svg {
+                display: block;
+                width: 100%;
+                height: auto;
+                overflow: visible;
+            }
+            .chart text {
+                font-family: inherit;
+            }
+            .tip {
+                position: absolute;
+                pointer-events: none;
+                background: var(--surface);
+                color: var(--ink);
+                border: 1px solid var(--ring);
+                border-radius: 10px;
+                padding: 8px 10px;
+                font-size: 13px;
+                line-height: 1.45;
+                box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+                opacity: 0;
+                transition: opacity 0.1s;
+                white-space: nowrap;
+                z-index: 2;
+            }
+            .tip b {
+                font-size: 14px;
+            }
+            .tip .row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                justify-content: space-between;
+            }
+            .tip .row span:first-child {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--ink-2);
+            }
+            .tip .row span:last-child {
+                font-variant-numeric: tabular-nums;
+                font-weight: 600;
+                padding-left: 12px;
+            }
+            .tip i {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+            details {
+                margin: 6px 0 8px;
+                font-size: 14px;
+            }
+            summary {
+                cursor: pointer;
+                color: var(--ink-2);
+            }
+            table {
+                border-collapse: collapse;
+                margin-top: 8px;
+                font-variant-numeric: tabular-nums;
+                width: 100%;
+            }
+            th,
+            td {
+                padding: 4px 8px;
+                text-align: right;
+                border-bottom: 1px solid var(--grid);
+            }
+            th:first-child,
+            td:first-child {
+                text-align: left;
+            }
+            th {
+                font-weight: 600;
+                color: var(--ink-2);
+            }
+            .tablewrap {
+                max-height: 260px;
+                overflow: auto;
+            }
+            .notes {
+                padding: 20px 22px;
+            }
+            .notes ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+            .notes li {
+                margin: 0 0 8px;
+                font-size: 15.5px;
+            }
+            footer {
+                color: var(--ink-2);
+                font-size: 14px;
+                margin-top: 28px;
+            }
+            footer h3 {
+                font-size: 14px;
+                color: var(--ink);
+                margin: 0 0 6px;
+            }
+            footer ul {
+                margin: 0 0 14px;
+                padding-left: 18px;
+            }
+            footer li {
+                margin: 0 0 4px;
+            }
+            @media (max-width: 560px) {
+                main {
+                    padding: 28px 14px 40px;
+                }
+                .hero {
+                    grid-template-columns: 1fr;
+                }
+                section {
+                    padding: 18px 16px 10px;
+                }
+            }
+            @media print {
+                .controls,
+                details summary {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>AI is lifting US growth. Workers are getting a smaller slice.</h1>
+            <p class="dek">Three charts from official US government data, updated through September 2026.</p>
+
+            <div class="hero">
+                <div class="tile">
+                    <div class="kicker">In 2026 alone</div>
+                    <div class="num">≈ $1 trillion</div>
+                    <p class="lbl">
+                        Pay that employees of US corporations did not receive this year, compared with what they'd have earned at
+                        their pre-AI share of corporate income (<b id="hero-exact"></b>, in 2026 dollars).
+                    </p>
+                </div>
+                <div class="tile small">
+                    <div class="kicker">Since 2022</div>
+                    <div class="num" id="hero-cum"></div>
+                    <p class="lbl">The same gap added up over five years, adjusted for inflation.</p>
+                </div>
+            </div>
+
+            <section aria-labelledby="h1c">
+                <div class="step">1 · Where growth comes from</div>
+                <h2 id="h1c">Corporate spending is pulling ahead of households</h2>
+                <p class="lead">
+                    Since 2021, inflation-adjusted business investment, led by data centers, chips and software (<a
+                        href="https://pbs.org/newshour/economy/u-s-economy-grows-at-brisk-3-4-pace-in-third-quarter-on-strong-consumer-spending-and-ai-investment"
+                        >AP</a
+                    >), grew 32%. Household spending grew 12%. Business investment is only about 16% of the economy, yet in 2026
+                    it supplied roughly 43% of GDP growth.
+                </p>
+                <div class="legend" aria-hidden="true">
+                    <span><i style="background: var(--s1)"></i>Business investment</span>
+                    <span><i style="background: var(--s2)"></i>Household spending</span>
+                    <span><i style="background: var(--neutral)"></i>Total GDP</span>
+                </div>
+                <div
+                    class="chart"
+                    id="c1"
+                    role="img"
+                    aria-label="Line chart, 2021 to 2026, indexed to 2021 equals 100. Business investment rises to 132, household spending to 111.7, total GDP to 113.4."></div>
+                <details>
+                    <summary>Show the numbers</summary>
+                    <div class="tablewrap" id="t1"></div>
+                </details>
+            </section>
+
+            <section aria-labelledby="h2c">
+                <div class="step">2 · Who gets the income</div>
+                <h2 id="h2c">Workers' share of corporate income is the lowest on record</h2>
+                <p class="lead">
+                    Out of every $100 of value US corporations produced, employees got <b id="base-w"></b> on average before the
+                    AI boom (2015–2021). In 2026 they got <b id="now-w"></b>, the lowest since records began in 1947. Profits took
+                    <b id="now-p"></b>, the highest since 1951.
+                </p>
+                <div class="controls">
+                    <div class="seg" role="group" aria-label="Time range">
+                        <button type="button" data-range="recent" aria-pressed="true">2015–2026</button>
+                        <button type="button" data-range="all" aria-pressed="false">Since 1947</button>
+                    </div>
+                </div>
+                <div class="legend" aria-hidden="true">
+                    <span><i class="dash"></i>Pre-AI average (2015–2021)</span>
+                    <span><i style="background: var(--shade); height: 10px; width: 14px"></i>AI boom (2022 on)</span>
+                </div>
+                <div
+                    class="pair"
+                    role="img"
+                    aria-label="Two line charts of each 100 dollars of US corporate value added. Employees' share falls from a pre-AI average of 57.3 dollars to 52.3 in 2026. Profits rise from a pre-AI average of 16.6 dollars to 20.9.">
+                    <div>
+                        <div class="ptitle"><i style="background: var(--s2)"></i>Employees' pay &amp; benefits</div>
+                        <div class="chart" id="c2a"></div>
+                    </div>
+                    <div>
+                        <div class="ptitle"><i style="background: var(--s1)"></i>Corporate profits</div>
+                        <div class="chart" id="c2b"></div>
+                    </div>
+                </div>
+                <details>
+                    <summary>Show the numbers</summary>
+                    <div class="tablewrap" id="t2"></div>
+                </details>
+            </section>
+
+            <section aria-labelledby="h3c">
+                <div class="step">3 · The gap, year by year</div>
+                <h2 id="h3c">The gap is growing about <span id="fit-rate"></span> a year</h2>
+                <div class="formula" id="fit-formula" aria-live="polite"></div>
+                <p class="lead">
+                    This is how much less employees received than they would have at the pre-AI share, and it has grown every year
+                    since ChatGPT launched in late 2022. With only five years of data, treat it as a trend, not a forecast.
+                </p>
+                <div class="controls">
+                    <div class="seg" role="group" aria-label="Dollar basis">
+                        <button type="button" data-basis="real" aria-pressed="true">In 2026 dollars</button>
+                        <button type="button" data-basis="nominal" aria-pressed="false">In each year's dollars</button>
+                    </div>
+                </div>
+                <div class="legend" aria-hidden="true">
+                    <span><i style="background: var(--s2); height: 10px; width: 12px; border-radius: 2px"></i>Yearly gap</span>
+                    <span><i class="dash" style="border-top-color: var(--ink)"></i>Exponential trend</span>
+                </div>
+                <div
+                    class="chart"
+                    id="c3"
+                    role="img"
+                    aria-label="Bar chart of the yearly pay gap in billions: 2022 315, 2023 485, 2024 517, 2025 681, 2026 975, in 2026 dollars."></div>
+                <details>
+                    <summary>Show the numbers</summary>
+                    <div class="tablewrap" id="t3"></div>
+                </details>
+            </section>
+
+            <section class="notes" aria-labelledby="hn">
+                <h2 id="hn">What this does and doesn't show</h2>
+                <ul>
+                    <li>
+                        <b>Timing, not proof of cause.</b> Profits' share first jumped in 2021, before ChatGPT. The decline in
+                        workers' share sped up in 2025–26, alongside the AI spending surge.
+                    </li>
+                    <li>
+                        <b>Pay still rose.</b> Employees weren't paid less in dollars; they got a smaller share of a growing pie.
+                    </li>
+                    <li>
+                        <b>"Employees" includes executives.</b> Their pay is counted too, so the share going to ordinary workers
+                        is, if anything, smaller.
+                    </li>
+                    <li>
+                        <b>Measurement questions.</b>
+                        <a href="https://fortune.com/2026/09/16/goldman-middle-class-labor-share-income-record-low/"
+                            >Goldman Sachs</a
+                        >
+                        argues part of the decades-long decline is a statistical artifact. Its main explanations (rising
+                        depreciation, pay shifting into business income) don't explain this recent drop. Depreciation's share has
+                        held at about 15% throughout. The
+                        <a
+                            href="https://www.bls.gov/opub/ted/2026/labor-share-at-its-lowest-level-52-8-percent-in-second-quarter-2026.htm"
+                            >BLS's separate measure</a
+                        >
+                        also shows a record low.
+                    </li>
+                </ul>
+            </section>
+
+            <footer>
+                <h3>Method</h3>
+                <ul>
+                    <li>
+                        The pre-AI baseline is the average of 2015–2021, excluding 2020, when COVID briefly distorted the shares.
+                        Using 2019 alone or 2015–2021 including 2020 gives $1.03–1.04 trillion for 2026.
+                    </li>
+                    <li>
+                        The gap is (pre-AI workers' share − actual share) × corporate value added. Figures are converted to 2026
+                        dollars with the PCE price index. 2026 covers January–September at an annual rate.
+                    </li>
+                    <li>
+                        Chart 1 uses inflation-adjusted GDP components. Business investment = non-residential investment +
+                        inventory change. Household spending = consumer spending + home building.
+                    </li>
+                </ul>
+                <h3>Sources (US Bureau of Economic Analysis via FRED, data as of Dec. 6, 2026)</h3>
+                <ul>
+                    <li>
+                        Corporate income: <a href="https://fred.stlouisfed.org/series/A451RC1Q027SBEA">value added</a>,
+                        <a href="https://fred.stlouisfed.org/series/A442RC1Q027SBEA">employee compensation</a>,
+                        <a href="https://fred.stlouisfed.org/series/A445RC1Q027SBEA">profits</a>;
+                        <a href="https://fred.stlouisfed.org/series/PCEPI">PCE price index</a>
+                    </li>
+                    <li>
+                        GDP components: <a href="https://fred.stlouisfed.org/series/GDPC1">real GDP</a>,
+                        <a href="https://fred.stlouisfed.org/series/PNFIC1">business investment</a>,
+                        <a href="https://fred.stlouisfed.org/series/CBIC1">inventories</a>,
+                        <a href="https://fred.stlouisfed.org/series/PCECC96">consumer spending</a>,
+                        <a href="https://fred.stlouisfed.org/series/PRFIC1">home building</a>
+                    </li>
+                </ul>
+            </footer>
+        </main>
+
+        <script>
+            const D = {
+                baseWorkers: 57.3,
+                baseProfits: 16.6,
+                share: [
+                    { y: 1947, workers: 64.4, profits: 18.2 },
+                    { y: 1948, workers: 62.4, profits: 20.6 },
+                    { y: 1949, workers: 62.1, profits: 19.5 },
+                    { y: 1950, workers: 60.9, profits: 21.5 },
+                    { y: 1951, workers: 61.7, profits: 21.2 },
+                    { y: 1952, workers: 63.1, profits: 19.4 },
+                    { y: 1953, workers: 64.1, profits: 18.4 },
+                    { y: 1954, workers: 63.9, profits: 18.1 },
+                    { y: 1955, workers: 62.1, profits: 20.5 },
+                    { y: 1956, workers: 63.3, profits: 18.7 },
+                    { y: 1957, workers: 63.6, profits: 17.6 },
+                    { y: 1958, workers: 63.8, profits: 16.1 },
+                    { y: 1959, workers: 62.7, profits: 18.4 },
+                    { y: 1960, workers: 63.6, profits: 17.2 },
+                    { y: 1961, workers: 63.3, profits: 17.0 },
+                    { y: 1962, workers: 62.8, profits: 17.9 },
+                    { y: 1963, workers: 62.3, profits: 18.6 },
+                    { y: 1964, workers: 62.0, profits: 19.0 },
+                    { y: 1965, workers: 61.3, profits: 20.0 },
+                    { y: 1966, workers: 62.0, profits: 19.7 },
+                    { y: 1967, workers: 62.8, profits: 18.1 },
+                    { y: 1968, workers: 62.8, profits: 17.7 },
+                    { y: 1969, workers: 63.9, profits: 15.5 },
+                    { y: 1970, workers: 65.0, profits: 12.9 },
+                    { y: 1971, workers: 63.8, profits: 14.0 },
+                    { y: 1972, workers: 63.9, profits: 14.7 },
+                    { y: 1973, workers: 64.1, profits: 14.4 },
+                    { y: 1974, workers: 64.9, profits: 12.2 },
+                    { y: 1975, workers: 63.0, profits: 12.9 },
+                    { y: 1976, workers: 62.8, profits: 14.5 },
+                    { y: 1977, workers: 62.6, profits: 15.1 },
+                    { y: 1978, workers: 62.9, profits: 15.3 },
+                    { y: 1979, workers: 64.2, profits: 13.7 },
+                    { y: 1980, workers: 64.7, profits: 11.0 },
+                    { y: 1981, workers: 63.1, profits: 11.2 },
+                    { y: 1982, workers: 63.2, profits: 9.7 },
+                    { y: 1983, workers: 62.3, profits: 11.2 },
+                    { y: 1984, workers: 61.7, profits: 12.4 },
+                    { y: 1985, workers: 62.1, profits: 12.1 },
+                    { y: 1986, workers: 63.7, profits: 10.5 },
+                    { y: 1987, workers: 63.8, profits: 11.1 },
+                    { y: 1988, workers: 63.7, profits: 11.4 },
+                    { y: 1989, workers: 63.8, profits: 10.6 },
+                    { y: 1990, workers: 64.5, profits: 9.9 },
+                    { y: 1991, workers: 64.1, profits: 10.5 },
+                    { y: 1992, workers: 64.7, profits: 10.9 },
+                    { y: 1993, workers: 64.2, profits: 11.6 },
+                    { y: 1994, workers: 62.9, profits: 13.2 },
+                    { y: 1995, workers: 62.3, profits: 13.9 },
+                    { y: 1996, workers: 61.9, profits: 14.7 },
+                    { y: 1997, workers: 61.8, profits: 15.2 },
+                    { y: 1998, workers: 63.0, profits: 13.4 },
+                    { y: 1999, workers: 63.5, profits: 12.8 },
+                    { y: 2000, workers: 64.5, profits: 11.0 },
+                    { y: 2001, workers: 64.7, profits: 10.0 },
+                    { y: 2002, workers: 63.1, profits: 12.3 },
+                    { y: 2003, workers: 61.9, profits: 14.1 },
+                    { y: 2004, workers: 60.9, profits: 16.2 },
+                    { y: 2005, workers: 59.4, profits: 17.4 },
+                    { y: 2006, workers: 58.3, profits: 18.1 },
+                    { y: 2007, workers: 59.7, profits: 15.3 },
+                    { y: 2008, workers: 60.9, profits: 11.8 },
+                    { y: 2009, workers: 58.9, profits: 13.8 },
+                    { y: 2010, workers: 57.1, profits: 16.9 },
+                    { y: 2011, workers: 57.1, profits: 16.8 },
+                    { y: 2012, workers: 56.5, profits: 18.0 },
+                    { y: 2013, workers: 56.6, profits: 17.8 },
+                    { y: 2014, workers: 56.2, profits: 18.0 },
+                    { y: 2015, workers: 56.7, profits: 16.9 },
+                    { y: 2016, workers: 57.2, profits: 16.1 },
+                    { y: 2017, workers: 57.8, profits: 15.5 },
+                    { y: 2018, workers: 57.5, profits: 15.6 },
+                    { y: 2019, workers: 57.6, profits: 15.7 },
+                    { y: 2020, workers: 59.3, profits: 16.3 },
+                    { y: 2021, workers: 57.0, profits: 19.5 },
+                    { y: 2022, workers: 55.5, profits: 19.0 },
+                    { y: 2023, workers: 54.6, profits: 19.0 },
+                    { y: 2024, workers: 54.5, profits: 19.0 },
+                    { y: 2025, workers: 53.7, profits: 19.1 },
+                    { y: 2026, workers: 52.3, profits: 20.9 }
+                ],
+                gap: [
+                    { y: 2022, real: 315, nominal: 280 },
+                    { y: 2023, real: 485, nominal: 447 },
+                    { y: 2024, real: 517, nominal: 489 },
+                    { y: 2025, real: 681, nominal: 661 },
+                    { y: 2026, real: 975, nominal: 975 }
+                ],
+                growth: [
+                    { y: 2021, business: 100.0, households: 100.0, gdp: 100.0 },
+                    { y: 2022, business: 110.4, households: 102.3, gdp: 102.4 },
+                    { y: 2023, business: 115.0, households: 104.1, gdp: 105.4 },
+                    { y: 2024, business: 119.1, households: 107.1, gdp: 108.5 },
+                    { y: 2025, business: 124.8, households: 109.6, gdp: 111.1 },
+                    { y: 2026, business: 132.0, households: 111.7, gdp: 113.4 }
+                ],
+                cumReal: 2973,
+                cumNominal: 2852
+            };
+
+            const $ = s => document.querySelector(s);
+            const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+            const fmtB = b => (b >= 1000 ? "$" + (b / 1000).toFixed(2) + " trillion" : "$" + Math.round(b) + " billion");
+            const usd = x => "$" + x.toFixed(2);
+
+            // Hero + inline numbers
+            const g26 = D.gap.find(d => d.y === 2026);
+            $("#hero-exact").textContent = "$" + g26.real + " billion";
+            $("#hero-cum").textContent = "≈ $" + (D.cumReal / 1000).toFixed(1) + " trillion";
+            const s26 = D.share.find(d => d.y === 2026);
+            $("#base-w").textContent = usd(D.baseWorkers);
+            $("#now-w").textContent = usd(s26.workers);
+            $("#now-p").textContent = usd(s26.profits);
+
+            // ---------- helpers ----------
+            function niceTicks(min, max, n) {
+                const span = max - min,
+                    step0 = span / n,
+                    mag = Math.pow(10, Math.floor(Math.log10(step0)));
+                const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+                const lo = Math.floor(min / step) * step,
+                    hi = Math.ceil(max / step) * step,
+                    t = [];
+                for (let x = lo; x <= hi + 1e-9; x += step) t.push(+x.toFixed(6));
+                return t;
+            }
+            function el(tag, attrs, text) {
+                const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+                for (const k in attrs) e.setAttribute(k, attrs[k]);
+                if (text != null) e.textContent = text;
+                return e;
+            }
+            function tipHTML(title, rows) {
+                return (
+                    `<b>${title}</b>` +
+                    rows
+                        .map(
+                            r =>
+                                `<div class="row"><span>${r.color ? `<i style="background:${r.color}"></i>` : ""}${r.label}</span><span>${r.value}</span></div>`
+                        )
+                        .join("")
+                );
+            }
+            function placeTip(tip, host, x, y) {
+                const w = tip.offsetWidth,
+                    hw = host.clientWidth;
+                let left = x + 14;
+                if (left + w > hw) left = x - w - 14;
+                if (left < 0) left = 0;
+                tip.style.left = left + "px";
+                tip.style.top = Math.max(0, y - 10) + "px";
+            }
+
+            // ---------- line chart ----------
+            function lineChart(host, o) {
+                host.innerHTML = "";
+                const W = Math.max(260, host.clientWidth),
+                    H = o.compact ? (W > 480 ? 280 : 230) : W < 560 ? 250 : W > 900 ? 370 : 310;
+                const M = { t: 18, r: o.compact ? 56 : W < 560 ? 74 : 96, b: 30, l: 40 };
+                const data = o.data,
+                    xs = data.map(d => d.y);
+                const x0 = xs[0],
+                    x1 = xs[xs.length - 1];
+                let lo = Infinity,
+                    hi = -Infinity;
+                data.forEach(d =>
+                    o.series.forEach(s => {
+                        lo = Math.min(lo, d[s.key]);
+                        hi = Math.max(hi, d[s.key]);
+                    })
+                );
+                (o.refs || []).forEach(r => {
+                    lo = Math.min(lo, r.value);
+                    hi = Math.max(hi, r.value);
+                });
+                if (o.yMin != null) lo = Math.min(lo, o.yMin);
+                const ticks = niceTicks(lo - (hi - lo) * 0.04, hi + (hi - lo) * 0.04, 5);
+                const y0 = ticks[0],
+                    y1 = ticks[ticks.length - 1];
+                const X = x => M.l + ((x - x0) / (x1 - x0)) * (W - M.l - M.r);
+                const Y = y => M.t + (1 - (y - y0) / (y1 - y0)) * (H - M.t - M.b);
+                const svg = el("svg", { "viewBox": `0 0 ${W} ${H}`, "aria-hidden": "true" });
+
+                if (o.shadeFrom != null && o.shadeFrom <= x1) {
+                    const sx = X(Math.max(o.shadeFrom, x0));
+                    svg.append(el("rect", { x: sx, y: M.t, width: X(x1) - sx, height: H - M.t - M.b, fill: v("--shade") }));
+                    svg.append(el("text", { "x": sx + 6, "y": M.t + 13, "font-size": 12, "fill": v("--ink-2") }, o.shadeLabel));
+                }
+                ticks.forEach(t => {
+                    svg.append(
+                        el("line", {
+                            "x1": M.l,
+                            "x2": W - M.r,
+                            "y1": Y(t),
+                            "y2": Y(t),
+                            "stroke": t === y0 ? v("--axis") : v("--grid"),
+                            "stroke-width": 1
+                        })
+                    );
+                    svg.append(
+                        el(
+                            "text",
+                            {
+                                "x": M.l - 8,
+                                "y": Y(t) + 4,
+                                "text-anchor": "end",
+                                "font-size": 12,
+                                "fill": v("--ink-2"),
+                                "style": "font-variant-numeric:tabular-nums"
+                            },
+                            o.yTick(t)
+                        )
+                    );
+                });
+                const span = x1 - x0,
+                    every = span > 40 ? (W < 420 ? 20 : 10) : W < 560 && span > 8 ? 2 : 1;
+                xs.forEach(x => {
+                    if ((x - (span > 40 ? 1950 : x0)) % every !== 0 && x !== x1) return;
+                    if (x !== x1 && x1 - x < every && span <= 40) return;
+                    if (span > 40 && x === x1 && x1 % 10 < 4) return;
+                    svg.append(
+                        el(
+                            "text",
+                            { "x": X(x), "y": H - M.b + 18, "text-anchor": "middle", "font-size": 12, "fill": v("--ink-2") },
+                            x
+                        )
+                    );
+                });
+                (o.refs || []).forEach(r => {
+                    svg.append(
+                        el("line", {
+                            "x1": M.l,
+                            "x2": W - M.r,
+                            "y1": Y(r.value),
+                            "y2": Y(r.value),
+                            "stroke": v("--neutral"),
+                            "stroke-width": 1.5,
+                            "stroke-dasharray": "5 4"
+                        })
+                    );
+                });
+                o.series.forEach(s => {
+                    const d = data.map((p, i) => (i ? "L" : "M") + X(p.y).toFixed(1) + " " + Y(p[s.key]).toFixed(1)).join("");
+                    svg.append(
+                        el("path", {
+                            d,
+                            "fill": "none",
+                            "stroke": v(s.color),
+                            "stroke-width": 2.25,
+                            "stroke-linejoin": "round",
+                            "stroke-linecap": "round"
+                        })
+                    );
+                });
+                // direct end labels, nudged apart
+                const ends = o.series
+                    .map(s => ({ s, y: Y(data[data.length - 1][s.key]), val: data[data.length - 1][s.key] }))
+                    .sort((a, b) => a.y - b.y);
+                for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 30) ends[i].y = ends[i - 1].y + 30;
+                ends.forEach(e => {
+                    svg.append(
+                        el("circle", {
+                            "cx": X(x1),
+                            "cy": Y(data[data.length - 1][e.s.key]),
+                            "r": 4.5,
+                            "fill": v(e.s.color),
+                            "stroke": v("--surface"),
+                            "stroke-width": 2
+                        })
+                    );
+                    const tx = X(x1) + 10;
+                    svg.append(
+                        el(
+                            "text",
+                            { "x": tx, "y": e.y - 2, "font-size": 13, "font-weight": 700, "fill": v("--ink") },
+                            o.endFmt(e.val)
+                        )
+                    );
+                    svg.append(el("text", { "x": tx, "y": e.y + 13, "font-size": 11.5, "fill": v("--ink-2") }, e.s.short));
+                });
+
+                // hover layer
+                const cross = el("line", { "y1": M.t, "y2": H - M.b, "stroke": v("--axis"), "stroke-width": 1, "opacity": 0 });
+                svg.append(cross);
+                const dots = o.series.map(s => {
+                    const c = el("circle", {
+                        "r": 4.5,
+                        "fill": v(s.color),
+                        "stroke": v("--surface"),
+                        "stroke-width": 2,
+                        "opacity": 0
+                    });
+                    svg.append(c);
+                    return c;
+                });
+                const hit = el("rect", { x: M.l, y: 0, width: W - M.l - M.r + 10, height: H, fill: "transparent" });
+                svg.append(hit);
+                host.append(svg);
+                const tip = document.createElement("div");
+                tip.className = "tip";
+                host.append(tip);
+                const show = ev => {
+                    const r = svg.getBoundingClientRect(),
+                        scale = W / r.width;
+                    const mx = (ev.clientX - r.left) * scale;
+                    let best = data[0];
+                    data.forEach(d => {
+                        if (Math.abs(X(d.y) - mx) < Math.abs(X(best.y) - mx)) best = d;
+                    });
+                    cross.setAttribute("x1", X(best.y));
+                    cross.setAttribute("x2", X(best.y));
+                    cross.setAttribute("opacity", 1);
+                    o.series.forEach((s, i) => {
+                        dots[i].setAttribute("cx", X(best.y));
+                        dots[i].setAttribute("cy", Y(best[s.key]));
+                        dots[i].setAttribute("opacity", 1);
+                    });
+                    const rows = o.series.map(s => ({ color: v(s.color), label: s.label, value: o.tipFmt(best[s.key]) }));
+                    (o.refs || []).forEach(rf => rows.push({ label: rf.label, value: o.tipFmt(rf.value) }));
+                    tip.innerHTML = tipHTML(o.tipTitle ? o.tipTitle(best.y) : best.y, rows);
+                    tip.style.opacity = 1;
+                    placeTip(tip, host, X(best.y) / scale, Y(Math.max(...o.series.map(s => best[s.key]))) / scale);
+                };
+                const hide = () => {
+                    tip.style.opacity = 0;
+                    cross.setAttribute("opacity", 0);
+                    dots.forEach(d => d.setAttribute("opacity", 0));
+                };
+                hit.addEventListener("pointermove", show);
+                hit.addEventListener("pointerdown", show);
+                hit.addEventListener("pointerleave", hide);
+            }
+
+            // ---------- bar chart ----------
+            function barChart(host, o) {
+                host.innerHTML = "";
+                const W = Math.max(300, host.clientWidth),
+                    H = W < 560 ? 240 : W > 900 ? 340 : 290;
+                const M = { t: 26, r: 12, b: 30, l: 52 };
+                const data = o.data,
+                    n = data.length;
+                const hi = Math.max(...data.map(d => d[o.key]));
+                const ticks = niceTicks(0, Math.max(hi * 1.05, o.yMax || 0), 5),
+                    y1 = ticks[ticks.length - 1];
+                const band = (W - M.l - M.r) / n,
+                    bw = Math.min(96, band * 0.56);
+                const X = i => M.l + band * i + band / 2;
+                const Y = y => M.t + (1 - y / y1) * (H - M.t - M.b);
+                const svg = el("svg", { "viewBox": `0 0 ${W} ${H}`, "aria-hidden": "true" });
+                ticks.forEach(t => {
+                    svg.append(
+                        el("line", { x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t), stroke: t === 0 ? v("--axis") : v("--grid") })
+                    );
+                    svg.append(
+                        el(
+                            "text",
+                            {
+                                "x": M.l - 8,
+                                "y": Y(t) + 4,
+                                "text-anchor": "end",
+                                "font-size": 12,
+                                "fill": v("--ink-2"),
+                                "style": "font-variant-numeric:tabular-nums"
+                            },
+                            o.yTick(t)
+                        )
+                    );
+                });
+                const bars = data.map((d, i) => {
+                    const x = X(i) - bw / 2,
+                        top = Y(d[o.key]),
+                        base = Y(0),
+                        r = Math.min(4, (base - top) / 2);
+                    const p = `M${x} ${base}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + bw - r}Q${x + bw} ${top} ${x + bw} ${top + r}V${base}Z`;
+                    const b = el("path", { d: p, fill: v(o.color) });
+                    svg.append(b);
+                    svg.append(
+                        el(
+                            "text",
+                            { "x": X(i), "y": H - M.b + 18, "text-anchor": "middle", "font-size": 12, "fill": v("--ink-2") },
+                            d.y
+                        )
+                    );
+                    return b;
+                });
+                const last = data[n - 1];
+                if (o.trend) {
+                    const pts = [];
+                    for (let t = 0; t <= (n - 1) * 20; t++) {
+                        const i = t / 20;
+                        pts.push((t ? "L" : "M") + X(i).toFixed(1) + " " + Y(o.trend(i)).toFixed(1));
+                    }
+                    svg.append(
+                        el("path", {
+                            "d": pts.join(""),
+                            "fill": "none",
+                            "stroke": v("--surface"),
+                            "stroke-width": 5,
+                            "stroke-linecap": "round"
+                        })
+                    );
+                    svg.append(
+                        el("path", {
+                            "d": pts.join(""),
+                            "fill": "none",
+                            "stroke": v("--ink"),
+                            "stroke-width": 2,
+                            "stroke-dasharray": "6 5",
+                            "stroke-linecap": "round"
+                        })
+                    );
+                    data.forEach((d, i) =>
+                        svg.append(
+                            el("circle", {
+                                "cx": X(i),
+                                "cy": Y(o.trend(i)),
+                                "r": 4,
+                                "fill": v("--ink"),
+                                "stroke": v("--surface"),
+                                "stroke-width": 2
+                            })
+                        )
+                    );
+                    const ly = Y(o.trend(0)) - 12;
+                    svg.append(
+                        el(
+                            "text",
+                            {
+                                "x": X(0),
+                                "y": ly,
+                                "text-anchor": "middle",
+                                "font-size": 12,
+                                "font-weight": 600,
+                                "fill": v("--ink")
+                            },
+                            "Trend"
+                        )
+                    );
+                }
+                svg.append(
+                    el(
+                        "text",
+                        {
+                            "x": X(n - 1),
+                            "y": Math.min(Y(last[o.key]), o.trend ? Y(o.trend(n - 1)) : 1e9) - 10,
+                            "text-anchor": "middle",
+                            "font-size": 13,
+                            "font-weight": 700,
+                            "fill": v("--ink")
+                        },
+                        o.labelFmt(last[o.key])
+                    )
+                );
+                host.append(svg);
+                const tip = document.createElement("div");
+                tip.className = "tip";
+                host.append(tip);
+                data.forEach((d, i) => {
+                    const hit = el("rect", {
+                        x: X(i) - band / 2,
+                        y: M.t,
+                        width: band,
+                        height: H - M.t - M.b,
+                        fill: "transparent"
+                    });
+                    svg.append(hit);
+                    const show = () => {
+                        bars.forEach((b, j) => b.setAttribute("opacity", j === i ? 1 : 0.45));
+                        const rows = [{ color: v(o.color), label: o.tipLabel, value: o.labelFmt(d[o.key]) }];
+                        if (o.trend)
+                            rows.push({ color: v("--ink"), label: "Trend line", value: o.labelFmt(Math.round(o.trend(i))) });
+                        tip.innerHTML = tipHTML(d.y, rows);
+                        tip.style.opacity = 1;
+                        const s = W / svg.getBoundingClientRect().width;
+                        placeTip(tip, host, X(i) / s, Y(d[o.key]) / s);
+                    };
+                    hit.addEventListener("pointerenter", show);
+                    hit.addEventListener("pointerdown", show);
+                    hit.addEventListener("pointerleave", () => {
+                        tip.style.opacity = 0;
+                        bars.forEach(b => b.setAttribute("opacity", 1));
+                    });
+                });
+            }
+
+            // ---------- tables ----------
+            function table(host, cols, rows) {
+                host.innerHTML = `<p style="margin:6px 0 0;color:var(--ink-2)">* 2026 = January–September, at an annual rate.</p><table><thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${rows
+                    .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`)
+                    .join("")}</tbody></table>`;
+            }
+            table(
+                $("#t1"),
+                ["Year", "Business investment", "Household spending", "Total GDP"],
+                D.growth.map(d => [
+                    d.y + (d.y === 2026 ? "*" : ""),
+                    d.business.toFixed(1),
+                    d.households.toFixed(1),
+                    d.gdp.toFixed(1)
+                ])
+            );
+            table(
+                $("#t2"),
+                ["Year", "Employees (per $100)", "Profits (per $100)"],
+                D.share
+                    .slice()
+                    .reverse()
+                    .map(d => [d.y + (d.y === 2026 ? "*" : ""), usd(d.workers), usd(d.profits)])
+            );
+            table(
+                $("#t3"),
+                ["Year", "Gap, 2026 dollars", "Gap, that year's dollars"],
+                D.gap
+                    .map(d => [d.y + (d.y === 2026 ? "*" : ""), "$" + d.real + "B", "$" + d.nominal + "B"])
+                    .concat([["Total", "$" + D.cumReal + "B", "$" + D.cumNominal + "B"]])
+            );
+
+            // ---------- state + render ----------
+            const state = { range: "recent", basis: "real" };
+            function render() {
+                lineChart($("#c1"), {
+                    data: D.growth,
+                    series: [
+                        { key: "business", label: "Business investment", short: "Business", color: "--s1" },
+                        { key: "gdp", label: "Total GDP", short: "GDP", color: "--neutral" },
+                        { key: "households", label: "Household spending", short: "Households", color: "--s2" }
+                    ],
+                    yTick: t => t,
+                    endFmt: x => x.toFixed(0),
+                    tipFmt: x => x.toFixed(1),
+                    tipTitle: y => (y === 2026 ? "2026 (Jan–Sep) · 2021 = 100" : y + " · 2021 = 100"),
+                    yMin: 98
+                });
+                const share = state.range === "recent" ? D.share.filter(d => d.y >= 2015) : D.share;
+                const panel = (sel, key, label, color, base) =>
+                    lineChart($(sel), {
+                        data: share,
+                        compact: true,
+                        series: [{ key, label, short: "2026", color }],
+                        refs: [{ value: base, label: "Pre-AI average" }],
+                        shadeFrom: 2022,
+                        shadeLabel: "AI boom",
+                        yTick: t => "$" + t,
+                        endFmt: x => "$" + x.toFixed(1),
+                        tipFmt: x => "$" + x.toFixed(2),
+                        tipTitle: y => (y === 2026 ? "2026 (Jan–Sep)" : y) + " · per $100"
+                    });
+                panel("#c2a", "workers", "Employees", "--s2", D.baseWorkers);
+                panel("#c2b", "profits", "Profits", "--s1", D.baseProfits);
+                // exponential fit: ln(gap) = ln(a) + b * (year - 2022), least squares
+                const ys = D.gap.map(d => d[state.basis]),
+                    xs = ys.map((_, i) => i),
+                    n = ys.length;
+                const lys = ys.map(Math.log),
+                    mx = xs.reduce((a, b) => a + b) / n,
+                    my = lys.reduce((a, b) => a + b) / n;
+                const b = xs.reduce((s, x, i) => s + (x - mx) * (lys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+                const a = Math.exp(my - b * mx),
+                    g = Math.exp(b);
+                const trend = i => a * Math.pow(g, i);
+                const r2 = ys2 => {
+                    const m = ys2.reduce((p, q) => p + q) / n;
+                    return 1 - ys2.reduce((s, y, i) => s + (y - trend(i)) ** 2, 0) / ys2.reduce((s, y) => s + (y - m) ** 2, 0);
+                };
+                const lin = (() => {
+                    const m = ys.reduce((p, q) => p + q) / n,
+                        sl = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - m), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+                    return (
+                        1 -
+                        ys.reduce((s, y, i) => s + (y - (m + sl * (i - mx))) ** 2, 0) / ys.reduce((s, y) => s + (y - m) ** 2, 0)
+                    );
+                })();
+                $("#fit-rate").textContent = Math.round((g - 1) * 100) + "%";
+                $("#fit-formula").innerHTML =
+                    `Trend: gap ≈ <b>$${Math.round(a)}B × ${g.toFixed(2)}<sup>(year − 2022)</sup></b><span class="plain">Start at $${Math.round(a)} billion in 2022, then multiply by ${g.toFixed(2)} (+${Math.round((g - 1) * 100)}%) each year.</span>`;
+                barChart($("#c3"), {
+                    data: D.gap,
+                    key: state.basis,
+                    color: "--s2",
+                    yMax: 1000,
+                    trend,
+                    yTick: t => (t >= 1000 ? "$" + t / 1000 + "T" : "$" + t + "B"),
+                    labelFmt: x => "$" + x + "B",
+                    tipLabel: state.basis === "real" ? "Gap (2026 $)" : "Gap (that year's $)"
+                });
+            }
+            document.querySelectorAll("[data-range]").forEach(b =>
+                b.addEventListener("click", () => {
+                    state.range = b.dataset.range;
+                    document.querySelectorAll("[data-range]").forEach(x => x.setAttribute("aria-pressed", x === b));
+                    render();
+                })
+            );
+            document.querySelectorAll("[data-basis]").forEach(b =>
+                b.addEventListener("click", () => {
+                    state.basis = b.dataset.basis;
+                    document.querySelectorAll("[data-basis]").forEach(x => x.setAttribute("aria-pressed", x === b));
+                    render();
+                })
+            );
+            let rt;
+            addEventListener("resize", () => {
+                clearTimeout(rt);
+                rt = setTimeout(render, 120);
+            });
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+            render();
+        </script>
+    </body>
+</html>
