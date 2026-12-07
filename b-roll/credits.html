@@ -301,6 +301,25 @@
                 justify-content: space-between;
                 align-items: center;
             }
+            #footerfade {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 2;
+                pointer-events: none;
+                background: linear-gradient(to top, #000 0%, #000 42%, rgba(0, 0, 0, 0) 100%);
+            }
+            #footer {
+                position: fixed;
+                z-index: 3;
+                pointer-events: none;
+                white-space: nowrap;
+                color: rgba(255, 255, 255, 0.62);
+                font-weight: 500;
+                opacity: 0;
+                letter-spacing: 0.01em;
+            }
             #hint {
                 position: fixed;
                 left: 50%;
@@ -576,11 +595,105 @@
                 display: flex;
                 justify-content: flex-end;
             }
-            footer {
-                padding: 12px 16px 24px;
+            .tips {
                 color: #7a7a86;
                 font-size: 11.5px;
                 line-height: 1.6;
+                padding-bottom: 12px;
+            }
+            #panel h3 .info {
+                margin-left: 6px;
+            }
+            .info {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                border: 1.2px solid #6f6f7c;
+                color: #8d8d99;
+                font:
+                    600 9.5px/1 Georgia,
+                    serif;
+                font-style: italic;
+                text-transform: none;
+                letter-spacing: 0;
+                cursor: help;
+                vertical-align: 1px;
+                flex: none;
+            }
+            .info::before {
+                content: "i";
+            }
+            .info:hover,
+            .info:focus-visible {
+                border-color: #8fd3ff;
+                color: #8fd3ff;
+                outline: none;
+            }
+            #tip {
+                position: fixed;
+                z-index: 50;
+                max-width: 270px;
+                background: #22222c;
+                color: #dcdce4;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                border-radius: 8px;
+                padding: 8px 10px;
+                font:
+                    12px/1.45 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+                pointer-events: none;
+                display: none;
+            }
+            .keybox {
+                position: relative;
+                margin: 4px 0 6px;
+            }
+            .keybox input {
+                width: 100%;
+                box-sizing: border-box;
+                padding-right: 60px;
+            }
+            .keybox .inl {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 22px;
+                height: 22px;
+                padding: 0;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #2a2a35;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                color: #c4c4cc;
+                font:
+                    600 12px/1 system-ui,
+                    sans-serif;
+            }
+            .keybox .inl:hover {
+                background: #363644;
+                color: #fff;
+            }
+            #avbtn {
+                right: 32px;
+            }
+            #keyhelpbtn {
+                right: 5px;
+            }
+            #avbtn.spin svg {
+                animation: spin 0.8s linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
             }
             kbd {
                 background: #24242e;
@@ -604,6 +717,9 @@
     </head>
     <body>
         <canvas id="c"></canvas>
+        <div id="tip"></div>
+        <div id="footerfade"></div>
+        <div id="footer"></div>
         <div id="hint" style="opacity: 0">Press S for settings</div>
         <div id="guide"><span>Credits area (outline shows only while settings are open)</span></div>
         <dialog id="keyhelp" class="dlg">
@@ -698,7 +814,13 @@
             </header>
 
             <section>
-                <h3>Playback</h3>
+                <h3>
+                    Playback<span
+                        class="info"
+                        tabindex="0"
+                        aria-label="About this section"
+                        data-tip="Pause, scrub and check the pace. “Set readable pace” picks a roll duration so names move about 100 px per second on a 1080p frame. Scrolling over the picture also slides the list."></span>
+                </h3>
                 <div id="tl">
                     <button class="small" id="playbtn">Pause</button
                     ><input type="range" id="scrub" min="0" max="1" step="0.01" value="0" /><span id="tltime">0.0 / 0.0 s</span>
@@ -715,7 +837,13 @@
             </section>
 
             <section>
-                <h3>Members</h3>
+                <h3>
+                    Members<span
+                        class="info"
+                        tabindex="0"
+                        aria-label="About this section"
+                        data-tip="In YouTube Studio go to Earn → Memberships, then Download (top right) for a CSV of your current members. Drop the file anywhere on this window: it always replaces the whole YouTube list, and people added by hand stay."></span>
+                </h3>
                 <div class="status" id="status"></div>
                 <div class="btns">
                     <button id="uploadbtn">Upload export…</button>
@@ -724,48 +852,68 @@
                     </button>
                 </div>
                 <div class="cols" id="cols"></div>
-                <p class="hint">
-                    In YouTube Studio go to Earn → Memberships, then Download (top right) for a CSV of your current members. Drop
-                    the file anywhere on this window: it always replaces the whole YouTube list, and people added by hand stay.
-                </p>
-                <h3 style="margin-top: 12px">Added by hand</h3>
-                <p class="hint">
-                    People who aren't in the YouTube export. Loading a new export never replaces them, and a picture lookup never
-                    touches their pictures. bobby mom is built in: switch her on or off instead of removing her.
-                </p>
+                <h3 style="margin-top: 14px">
+                    Added by hand<span
+                        class="info"
+                        tabindex="0"
+                        aria-label="About this section"
+                        data-tip="People who aren’t in the YouTube export. Loading a new export never replaces them, and a picture lookup never touches their pictures. bobby mom is built in: switch her on or off instead of removing her."></span>
+                </h3>
                 <div class="mlist" id="manuallist"></div>
                 <div class="btns"><button id="addmember">Add member…</button></div>
-                <h3 style="margin-top: 12px">Profile pictures</h3>
-                <p class="hint">
-                    The Studio CSV links each member's channel but has no pictures. With a regular YouTube Data API key the
-                    pictures are looked up from those links (1 quota unit per 50 members). Without one, members get initials.
-                </p>
-                <div class="row wide">
+                <h3 style="margin-top: 14px">
+                    Profile pictures<span
+                        class="info"
+                        tabindex="0"
+                        aria-label="About this section"
+                        data-tip="The Studio CSV links each member’s channel but has no pictures. With a regular YouTube Data API key, pictures and @handles are looked up from those links (1 quota unit per 50 members) and saved in this browser. Dropping a CSV looks up only what’s missing. Without a key, members get initials."></span>
+                </h3>
+                <div class="keybox">
                     <input type="password" id="apikey" placeholder="YouTube Data API key (optional)" autocomplete="off" />
-                </div>
-                <div class="btns">
-                    <button id="avbtn">Fetch pictures</button><button id="keyhelpbtn">How do I get a key?</button
-                    ><button
-                        id="avforget"
-                        title="Delete the pictures saved in this browser so the next fetch downloads them all again (use when members changed their pictures)">
-                        Forget saved pictures
+                    <button
+                        id="avbtn"
+                        class="inl"
+                        title="Fetch missing pictures and handles"
+                        aria-label="Fetch missing pictures and handles">
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+                            <path d="M20 4v7h-7" />
+                        </svg>
                     </button>
+                    <button id="keyhelpbtn" class="inl" title="How do I get a key?" aria-label="How do I get a key?">?</button>
                 </div>
                 <div class="hint" id="avstatus"></div>
             </section>
 
             <section>
-                <h3>Levels</h3>
-                <p class="hint">
-                    The first visible level rolls first and gets the largest names. Rename how a level reads on screen, recolor or
-                    hide it. Double-click a level's name to reset it.
-                </p>
+                <h3>
+                    Levels<span
+                        class="info"
+                        tabindex="0"
+                        aria-label="About this section"
+                        data-tip="The first visible level rolls first and gets the largest names. Rename how a level reads on screen, recolor or hide it, and use ↑/↓ to reorder. Double-click a level’s name to reset it."></span>
+                </h3>
                 <div id="levels"></div>
             </section>
 
             <section>
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-                    <h3 style="margin: 0">Settings</h3>
+                    <h3 style="margin: 0">
+                        Settings<span
+                            class="info"
+                            tabindex="0"
+                            aria-label="About this section"
+                            data-tip="Double-click a setting’s label to reset it, or a section title to reset that whole section. Drag a label sideways to adjust it, or type in the box next to a slider. Scrolling the sidebar never changes a setting."></span>
+                    </h3>
                     <button
                         class="small"
                         id="resetall"
@@ -776,20 +924,24 @@
             </section>
             <div id="settings"></div>
 
-            <footer>
-                <b style="color: #aaa">Reviewing:</b> scroll over the picture to slide the list up or down; it pauses so you can
-                read. <kbd>Space</kbd> plays on from there, <kbd>R</kbd> restarts.<br />
-                <b style="color: #aaa">Editing:</b> double-click a name on screen to edit it (YouTube members too; your changes
-                stay with them across new exports).<br />
-                <b style="color: #aaa">Reordering:</b> drag a name on screen to a new spot (hold near the top or bottom edge to
-                scroll). People you added by hand can also be dragged into another level. <kbd>Esc</kbd> cancels a drag.<br />
-                <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
-                position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or <kbd>Ctrl</kbd>+scroll resizes it; <kbd>+</kbd> /
-                <kbd>−</kbd> resize, <kbd>0</kbd> resets.<br />
-                <b style="color: #aaa">Settings:</b> type a number in the box next to a slider and press Enter, or drag a label
-                sideways or scroll over it. Double-click a label to reset it, or a section title to reset the whole section.<br />
-                The picture always fills the window; the credits sit inside the area you set under Layout.
-            </footer>
+            <section class="fold collapsed" id="tips">
+                <h3 title="Click to collapse or expand"><span class="chev">▾</span>Tips and shortcuts</h3>
+                <div class="fold-body tips">
+                    <b style="color: #aaa">Reviewing:</b> scroll over the picture to slide the list up or down; it pauses so you
+                    can read. <kbd>Space</kbd> plays on from there, <kbd>R</kbd> restarts.<br />
+                    <b style="color: #aaa">Editing:</b> double-click a name on screen to edit it (YouTube members too; your
+                    changes stay with them across new exports).<br />
+                    <b style="color: #aaa">Reordering:</b> drag a name on screen to a new spot (hold near the top or bottom edge
+                    to scroll). People you added by hand can also be dragged into another level. <kbd>Esc</kbd> cancels a drag.<br />
+                    <b style="color: #aaa">Scene:</b> swiping and dragging never move it. Move it with the sliders under Scene
+                    position, the arrow keys, or <kbd>Shift</kbd>+scroll. Pinch or <kbd>Ctrl</kbd>+scroll resizes it;
+                    <kbd>+</kbd> / <kbd>−</kbd> resize, <kbd>0</kbd> resets.<br />
+                    <b style="color: #aaa">Settings:</b> type a number in the box next to a slider and press Enter, or drag a
+                    label sideways. Scrolling the sidebar never changes a setting. Double-click a label to reset it, or a section
+                    title to reset the whole section.<br />
+                    The picture always fills the window; the credits sit inside the area you set under Layout.
+                </div>
+            </section>
         </aside>
 
         <script type="module">
@@ -934,7 +1086,10 @@
                 }));
             }
             const SCHEMA = [
-                { group: "Motion" },
+                {
+                    group: "Motion",
+                    info: "How the credits move: roll duration (watch the pace under Playback), how it ends, easing, perspective tilt, and the fade at the top and bottom edges."
+                },
                 { key: "duration", label: "Roll duration (s)", type: "range", min: 5, max: 900, step: 0.1, def: 40 },
                 {
                     key: "endMode",
@@ -949,10 +1104,19 @@
                 { key: "ease", label: "Ease start and stop", type: "check", def: true },
                 { key: "tilt", label: "Perspective tilt (°)", type: "range", min: 0, max: 60, step: 1, def: 0 },
                 { key: "edgeFade", label: "Edge fade", type: "range", min: 0, max: 0.4, step: 0.01, def: 0.14 },
-                { group: "Text" },
+                {
+                    group: "Text",
+                    info: "The words on screen: title, subtitle, closing line, the footer in the bottom-left corner, and the font. Long lines wrap instead of shrinking."
+                },
                 { key: "title", label: "Title", type: "text", def: "Thank you to my channel members" },
                 { key: "subtitle", label: "Subtitle", type: "text", def: "Your support keeps me from developing AI psychosis" },
                 { key: "closing", label: "Closing line", type: "text", def: "Thank you for watching!" },
+                {
+                    key: "footer",
+                    label: "Footer",
+                    type: "text",
+                    def: "Members list may be delayed by a few days due to the recording schedule"
+                },
                 {
                     key: "font",
                     label: "Font",
@@ -961,17 +1125,24 @@
                     def: "Inter"
                 },
                 { key: "showCounts", label: "Count in heading", type: "check", def: false },
-                { group: "Text sizes" },
+                {
+                    group: "Text sizes",
+                    info: "Sizes are in pixels on a 1080p frame. Pictures, handles and months are a percentage of the name size."
+                },
                 { key: "titleSize", label: "Title", type: "range", min: 20, max: 180, step: 1, def: 64 },
                 { key: "subtitleSize", label: "Subtitle", type: "range", min: 10, max: 90, step: 1, def: 30 },
                 { key: "headingSize", label: "Level headings", type: "range", min: 10, max: 80, step: 1, def: 26 },
                 { key: "topSize", label: "Top level names", type: "range", min: 14, max: 140, step: 1, def: 54 },
                 { key: "nameSize", label: "Other names", type: "range", min: 12, max: 110, step: 1, def: 36 },
                 { key: "closingSize", label: "Closing line", type: "range", min: 10, max: 120, step: 1, def: 38 },
+                { key: "footerSize", label: "Footer", type: "range", min: 8, max: 60, step: 1, def: 20 },
                 { key: "avatarSize", label: "Pictures (% of name)", type: "range", min: 60, max: 250, step: 5, def: 130 },
                 { key: "handleSize", label: "Handles (% of name)", type: "range", min: 30, max: 100, step: 5, def: 55 },
                 { key: "monthsSize", label: "Months (% of name)", type: "range", min: 30, max: 100, step: 5, def: 50 },
-                { group: "Layout" },
+                {
+                    group: "Layout",
+                    info: "Credits area width leaves room for you on the right. Columns reduce automatically so names never overlap. Order in level switches to Custom when you drag names on screen."
+                },
                 { key: "areaWidth", label: "Credits area width (%)", type: "range", min: 20, max: 100, step: 1, def: 65 },
                 {
                     key: "areaAlign",
@@ -1003,12 +1174,15 @@
                 },
                 { key: "avatars", label: "Show pictures", type: "check", def: true },
                 { key: "months", label: "Show months as member", type: "check", def: false },
-                { group: "Look" },
+                { group: "Look", info: "Name color, glow and dust. The glow spreads around pictures but never over them." },
                 { key: "nameColor", label: "Name color", type: "color", def: "#ffffff" },
                 { key: "bloom", label: "Glow", type: "range", min: 0, max: 2, step: 0.05, def: 0.1 },
                 { key: "dust", label: "Dust particles", type: "range", min: 0, max: 3000, step: 50, def: 600 },
                 { key: "dustSpeed", label: "Dust drift", type: "range", min: 0, max: 3, step: 0.05, def: 1 },
-                { group: "Scene position" },
+                {
+                    group: "Scene position",
+                    info: "Size and position of the whole scene. You can also use the arrow keys, Shift+scroll, pinch or Ctrl+scroll, and 0 to reset."
+                },
                 { key: "viewScale", label: "Scene size", type: "range", min: 0.2, max: 4, step: 0.01, def: 1 },
                 { key: "viewX", label: "Move left / right (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 },
                 { key: "viewY", label: "Move up / down (%)", type: "range", min: -100, max: 100, step: 0.1, def: 0 }
@@ -1458,22 +1632,6 @@
                 const keep = new Set(members.map(m => m.channelId || m.avatar).filter(Boolean));
                 for (const k of [...avStore.keys()]) if (!keep.has(k)) delAvatar(k);
             }
-            async function clearAvatarStore() {
-                for (const u of blobURLs.values()) URL.revokeObjectURL(u);
-                blobURLs.clear();
-                avStore.clear();
-                idbQ.put.clear();
-                idbQ.del.clear();
-                const db = await openIDB();
-                if (db) {
-                    try {
-                        db.transaction("avatars", "readwrite").objectStore("avatars").clear();
-                    } catch (e) {}
-                }
-                try {
-                    localStorage.removeItem(AV_LS);
-                } catch (e) {}
-            }
             const avKey = m => m.channelId || m.avatar || "";
             // the picture to draw: the saved copy if there is one, otherwise the web address
             function avatarSrc(m) {
@@ -1589,10 +1747,10 @@
                     box.textContent = msg;
                     return;
                 }
-                if (isDemo) {
+                if (isDemo || !members.length) {
                     box.textContent = "";
                     return;
-                }
+                } // nothing to report without a YouTube list
                 const withPic = members.filter(m => avatarSrc(m) && imgCache.get(avatarSrc(m))?.state !== "fail").length;
                 const saved = members.filter(m => blobURLs.has(avKey(m))).length;
                 const failed = members.filter(m => imgCache.get(avatarSrc(m))?.state === "fail").length;
@@ -1631,6 +1789,7 @@
                     return;
                 }
                 fetching = true;
+                $("#avbtn").classList.add("spin");
                 let got = 0;
                 try {
                     for (let i = 0; i < ids.length; i += 50) {
@@ -1681,6 +1840,7 @@
                     );
                 } finally {
                     fetching = false;
+                    $("#avbtn").classList.remove("spin");
                     if (refetch) {
                         refetch = false;
                         fetchAvatars({ auto: true });
@@ -1725,7 +1885,22 @@
                 layoutCX = 0,
                 areaW = STAGE_W,
                 areaCX = 0;
+            const footerEl = document.getElementById("footer");
+            function updateFooter() {
+                const f = $("#footer"),
+                    k = innerHeight / STAGE_H;
+                f.textContent = S.footer.trim();
+                f.style.display = f.textContent ? "" : "none";
+                f.style.font = `500 ${S.footerSize * k}px ${fontStack()}`;
+                f.style.left = 40 * k + "px";
+                f.style.bottom = 32 * k + "px";
+                // a soft fade to black behind the footer, so rolling names dissolve before they reach it
+                const fade = $("#footerfade");
+                fade.style.display = f.textContent ? "" : "none";
+                fade.style.height = (32 + S.footerSize * 3.2) * k + "px";
+            }
             function resize() {
+                updateFooter();
                 const w = innerWidth,
                     h = innerHeight;
                 renderer.setSize(w, h, false);
@@ -2448,6 +2623,8 @@ void main(){
                 const g = black ? 0 : Math.min(1, fadeT / 0.6);
                 updateRows(g);
                 root.visible = !black;
+                const fo = (black ? 0 : Math.min(1, fadeT / 0.6)).toFixed(2); // black on R, then fades in with the credits
+                if (footerEl.style.opacity !== fo) footerEl.style.opacity = fo;
                 if (dust) {
                     const u = dust.material.uniforms;
                     u.uTime.value = animT + 20;
@@ -2488,6 +2665,7 @@ void main(){
                 syncCtrl(k);
                 if (LAYOUT_KEYS.has(k)) rebuild();
                 if (k === "viewScale" || k === "viewX" || k === "viewY") applyView();
+                if (k === "footer" || k === "footerSize" || k === "font") updateFooter();
                 if (k === "bloom" || k === "tilt") {
                     applyLook();
                     checkTexRes();
@@ -2502,10 +2680,10 @@ void main(){
                 v = Math.min(d.max, Math.max(d.min, v));
                 return +v.toFixed(4);
             }
-            // drag a label sideways (mouse or touch) or scroll over it to change its slider
+            // drag a label sideways (mouse or touch) to change its slider
             function attachScrub(h, d) {
                 h.classList.add("scrub");
-                h.title = "Drag sideways or scroll to change. Double-click to reset.";
+                h.title = "Drag sideways to change. Double-click to reset.";
                 h.addEventListener("pointerdown", e => {
                     const x0 = e.clientX,
                         v0 = S[d.key];
@@ -2526,19 +2704,6 @@ void main(){
                     h.addEventListener("pointerup", up);
                     h.addEventListener("pointercancel", up);
                 });
-                let acc = 0;
-                h.addEventListener(
-                    "wheel",
-                    e => {
-                        e.preventDefault();
-                        acc += (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) + (e.deltaMode === 1 ? -e.deltaX * 33 : -e.deltaX);
-                        const n = Math.trunc(acc / 40);
-                        if (!n) return;
-                        acc -= n * 40;
-                        setVal(d.key, stepVal(d, S[d.key] - n * d.step * (e.shiftKey ? 10 : 1)));
-                    },
-                    { passive: false }
-                );
             }
             // typed value next to each slider: Enter or leaving the box applies it, Esc cancels
             function numberBox(d) {
@@ -2571,16 +2736,20 @@ void main(){
                     }
                 });
                 n.addEventListener("focus", () => n.select());
-                n.addEventListener(
-                    "wheel",
-                    e => {
-                        if (document.activeElement !== n) return;
-                        e.preventDefault();
-                    },
-                    { passive: false }
-                );
                 return n;
             }
+            const panelEl = document.getElementById("panel");
+            panelEl.addEventListener(
+                "wheel",
+                e => {
+                    if (!e.target.closest("input, select, textarea")) return; // elsewhere the sidebar scrolls normally
+                    if (e.target.tagName === "TEXTAREA" && e.target.scrollHeight > e.target.clientHeight) return;
+                    e.preventDefault(); // the browser would otherwise change the value
+                    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panelEl.clientHeight : 1;
+                    panelEl.scrollTop += e.deltaY * unit;
+                },
+                { passive: false, capture: true }
+            );
             function buildPanel() {
                 const host = $("#settings");
                 let sec;
@@ -2589,20 +2758,25 @@ void main(){
                         const box = el("section", "fold");
                         const h = el("h3");
                         h.append(el("span", "chev", "▾"), document.createTextNode(d.group));
+                        if (d.info) {
+                            const i = el("span", "info");
+                            i.tabIndex = 0;
+                            i.dataset.tip = d.info;
+                            i.setAttribute("aria-label", "About this section");
+                            h.append(i);
+                        }
                         h.title = "Click to collapse or expand. Double-click to reset this section.";
                         const grp = d.group;
-                        box.classList.toggle("collapsed", !!(prefs.collapsed || {})[grp]);
+                        box.classList.add("collapsed"); // every section starts collapsed
                         // a single click folds the section; wait briefly so a double-click (reset) doesn't also fold it
                         let clickTimer = null;
-                        h.onclick = () => {
+                        h.onclick = e => {
+                            if (e.target.closest(".info")) return; // the (i) only shows its tooltip
                             clearTimeout(clickTimer);
-                            clickTimer = setTimeout(() => {
-                                const c = box.classList.toggle("collapsed");
-                                prefs.collapsed = { ...(prefs.collapsed || {}), [grp]: c };
-                                save();
-                            }, 230);
+                            clickTimer = setTimeout(() => box.classList.toggle("collapsed"), 230);
                         };
-                        h.ondblclick = () => {
+                        h.ondblclick = e => {
+                            if (e.target.closest(".info")) return;
                             clearTimeout(clickTimer);
                             SCHEMA.filter(x => x.g === grp).forEach(x => setVal(x.key, x.def));
                         };
@@ -3416,27 +3590,38 @@ void main(){
                 e.currentTarget.blur();
                 fetchAvatars();
             };
-            $("#avforget").onclick = async e => {
-                const btn = e.currentTarget;
-                btn.blur();
-                if (btn.dataset.armed !== "1") {
-                    btn.dataset.armed = "1";
-                    btn.textContent = "Click again to forget";
-                    setTimeout(() => {
-                        btn.dataset.armed = "";
-                        btn.textContent = "Forget saved pictures";
-                    }, 3000);
-                    return;
-                }
-                btn.dataset.armed = "";
-                btn.textContent = "Forget saved pictures";
-                await clearAvatarStore();
-                for (const m of members) if (m.channelId) m.avatar = ""; // channel pictures will be looked up again
-                imgCache.clear();
-                save();
-                rebuild();
-                updateAvatarStatus("Saved pictures forgotten. Fetch pictures to look them up again.");
+            // "Tips and shortcuts" folds like the settings sections (starts collapsed)
+            $("#tips h3").onclick = () => $("#tips").classList.toggle("collapsed");
+            // (i) tooltips: shown on hover or keyboard focus, kept inside the window
+            const tipEl = $("#tip");
+            function showTip(icon) {
+                tipEl.textContent = icon.dataset.tip;
+                tipEl.style.display = "block";
+                const r = icon.getBoundingClientRect(),
+                    w = tipEl.offsetWidth,
+                    h = tipEl.offsetHeight;
+                const x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+                const y = r.bottom + 8 + h > innerHeight - 8 ? r.top - h - 8 : r.bottom + 8;
+                tipEl.style.left = x + "px";
+                tipEl.style.top = y + "px";
+            }
+            const hideTip = () => {
+                tipEl.style.display = "none";
             };
+            document.addEventListener("mouseover", e => {
+                const i = e.target.closest?.(".info");
+                if (i) showTip(i);
+            });
+            document.addEventListener("mouseout", e => {
+                if (e.target.closest?.(".info")) hideTip();
+            });
+            document.addEventListener("focusin", e => {
+                if (e.target.classList?.contains("info")) showTip(e.target);
+            });
+            document.addEventListener("focusout", e => {
+                if (e.target.classList?.contains("info")) hideTip();
+            });
+            $("#panel").addEventListener("scroll", hideTip);
             // two-click confirm so a stray click can't wipe a carefully tuned setup
             let resetArmed = null;
             $("#resetall").onclick = e => {
