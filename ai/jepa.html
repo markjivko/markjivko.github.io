@@ -1,0 +1,2242 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>JEPA training, step by step</title>
+        <style>
+            :root {
+                --bg: #fafaf7;
+                --card: #ffffff;
+                --cell: #f3f2ed;
+                --text: #1f1f1c;
+                --muted: #6b6a64;
+                --border: #dedcd3;
+                --hidden: #d9d7cf;
+                --summary: #7f77dd;
+                --guess: #d85a30;
+                --answer: #1d9e75;
+                --unused: #b3b1a9;
+                --error: #d4433f;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #1c1c1a;
+                    --card: #262624;
+                    --cell: #2f2f2c;
+                    --text: #ecebe6;
+                    --muted: #a3a29b;
+                    --border: #43423e;
+                    --hidden: #4a4a46;
+                    --summary: #afa9ec;
+                    --guess: #f0997b;
+                    --answer: #5dcaa5;
+                    --unused: #6a6964;
+                    --error: #f09595;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    sans-serif;
+            }
+            main {
+                max-width: 860px;
+                margin: 0 auto;
+                padding: 28px 20px 48px;
+            }
+            h1 {
+                font-size: 22px;
+                font-weight: 600;
+                margin: 0 0 16px;
+            }
+            .card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 20px;
+                margin-bottom: 16px;
+            }
+            .nav {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-bottom: 14px;
+            }
+            .dots {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                flex: 1;
+            }
+            .dot {
+                font-size: 13px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                border: 1px solid var(--border);
+                background: var(--card);
+                color: var(--muted);
+                cursor: pointer;
+            }
+            .dot.on {
+                background: var(--text);
+                color: var(--card);
+                border-color: var(--text);
+            }
+            button.nb {
+                font: inherit;
+                font-size: 14px;
+                padding: 8px 16px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: var(--card);
+                color: var(--text);
+                cursor: pointer;
+            }
+            button.nb:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+            button.nb.primary {
+                background: var(--text);
+                color: var(--card);
+                border-color: var(--text);
+            }
+            button.link {
+                font: inherit;
+                font-size: 13px;
+                background: none;
+                border: none;
+                color: var(--muted);
+                text-decoration: underline;
+                cursor: pointer;
+                padding: 0;
+            }
+            h2 {
+                font-size: 18px;
+                font-weight: 600;
+                margin: 0;
+            }
+            .titlerow {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin: 0 0 6px;
+            }
+            button.nb.replay {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 14px;
+                flex-shrink: 0;
+            }
+            button.nb.replay span {
+                font-size: 16px;
+                line-height: 1;
+            }
+            .text {
+                margin: 0;
+                min-height: 3.2em;
+            }
+            svg.stage {
+                display: block;
+                width: 100%;
+                height: auto;
+                margin-top: 14px;
+            }
+            .hit {
+                cursor: pointer;
+            }
+            .stagewrap {
+                position: relative;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+            .stagewrap svg,
+            .stagewrap svg * {
+                -webkit-user-select: none;
+                user-select: none;
+            }
+            .tipzone {
+                cursor: help;
+            }
+            .tip {
+                position: absolute;
+                width: 320px;
+                max-width: calc(100% - 16px);
+                background: var(--text);
+                color: var(--card);
+                font-size: 13px;
+                line-height: 1.55;
+                padding: 10px 12px;
+                border-radius: 8px;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 0.15s;
+                z-index: 5;
+            }
+            .tip.on {
+                opacity: 1;
+            }
+            .tip b {
+                font-weight: 600;
+            }
+            .tip ol {
+                margin: 4px 0 0;
+                padding-left: 18px;
+            }
+            .ring {
+                fill: none;
+                stroke: var(--text);
+                stroke-width: 2.5;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.12s;
+            }
+            .ring.on {
+                opacity: 1;
+            }
+            .pop {
+                opacity: 0;
+                animation: pop 0.35s ease forwards;
+            }
+            @keyframes pop {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+            .popbox {
+                opacity: 0;
+                transform-box: fill-box;
+                transform-origin: center;
+                animation: popbox 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+            }
+            @keyframes popbox {
+                from {
+                    opacity: 0;
+                    transform: scale(0.85);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+            .poparr {
+                opacity: 0;
+                animation: poparr 0.35s ease-out forwards;
+            }
+            @keyframes poparr {
+                from {
+                    opacity: 0;
+                    transform: translateX(-12px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            .cut {
+                stroke-dasharray: 160;
+                stroke-dashoffset: 160;
+                animation: cut 0.35s ease-out forwards;
+            }
+            @keyframes cut {
+                to {
+                    stroke-dashoffset: 0;
+                }
+            }
+            .fadeout {
+                pointer-events: none;
+                animation: fadeout 0.5s ease forwards;
+            }
+            @keyframes fadeout {
+                from {
+                    opacity: 1;
+                }
+                to {
+                    opacity: 0;
+                }
+            }
+            .sbar {
+                transform-box: fill-box;
+                transition: transform 1s ease;
+            }
+            .sadj .sbar.mv,
+            .sadjA .sbar.mvA,
+            .sadjP .sbar.mvP,
+            .sadjB .sbar.mvB {
+                transform: scaleY(var(--k));
+            }
+            .ering {
+                fill: none;
+                stroke: var(--error);
+                stroke-width: 2.5;
+                opacity: 0;
+                transition: opacity 0.15s;
+                pointer-events: none;
+            }
+            .ering.on {
+                opacity: 1;
+            }
+            .edot {
+                pointer-events: none;
+                transition: r 0.15s;
+            }
+            .edot.on {
+                r: 7px;
+            }
+            .ehit {
+                cursor: pointer;
+            }
+            .delta {
+                pointer-events: none;
+                transform-box: fill-box;
+                transform-origin: center;
+                transition: transform 0.15s;
+            }
+            .delta.on {
+                transform: scale(1.3);
+            }
+            .flash {
+                opacity: 0;
+                animation: flash 1s ease forwards;
+            }
+            @keyframes flash {
+                0% {
+                    opacity: 0;
+                }
+                25% {
+                    opacity: 1;
+                }
+                100% {
+                    opacity: 0;
+                }
+            }
+            .pulse {
+                opacity: 0;
+                animation: pulse 1.1s ease-in-out 0.3s forwards;
+            }
+            @keyframes pulse {
+                0% {
+                    opacity: 0;
+                    transform: translateY(0);
+                }
+                20% {
+                    opacity: 1;
+                }
+                80% {
+                    opacity: 1;
+                    transform: translateY(136px);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(136px);
+                }
+            }
+            .clone {
+                opacity: 0;
+                animation: clone 1.3s ease-in-out 0.2s forwards;
+            }
+            @keyframes clone {
+                0% {
+                    opacity: 0;
+                    transform: translateY(0);
+                }
+                15% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                75% {
+                    opacity: 1;
+                    transform: translateY(220px);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(220px);
+                }
+            }
+            .flow {
+                stroke-dasharray: 6 5;
+                animation: flow 1s linear infinite;
+            }
+            @keyframes flow {
+                to {
+                    stroke-dashoffset: -22;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .flow {
+                    animation: none;
+                }
+                .pop,
+                .popbox,
+                .poparr {
+                    animation: none;
+                    opacity: 1;
+                }
+                .clone,
+                .fadeout {
+                    display: none;
+                }
+            }
+            .readout {
+                -webkit-user-select: none;
+                user-select: none;
+                margin-top: 10px;
+                padding: 12px 14px;
+                border-radius: 8px;
+                background: var(--cell);
+                min-height: 104px;
+                font-size: 14px;
+            }
+            .readout .head {
+                font-weight: 600;
+                margin-bottom: 2px;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .readout .line {
+                font-family: ui-monospace, Menlo, Consolas, monospace;
+                font-size: 13.5px;
+            }
+            .readout .hint {
+                color: var(--muted);
+            }
+            .legend {
+                display: flex;
+                gap: 16px;
+                flex-wrap: wrap;
+                font-size: 13px;
+                color: var(--muted);
+                margin-top: 10px;
+                min-height: 1.4em;
+            }
+            .sw {
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                border-radius: 2px;
+                margin-right: 6px;
+                vertical-align: -1px;
+            }
+            .panel-title {
+                font-size: 15px;
+                font-weight: 600;
+                margin: 0 0 4px;
+            }
+            .panel-sub {
+                font-size: 14px;
+                color: var(--muted);
+                margin: 0 0 12px;
+            }
+            .calc {
+                font:
+                    13.5px/1.7 ui-monospace,
+                    Menlo,
+                    Consolas,
+                    monospace;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .calc .tot {
+                font-weight: 600;
+                font-size: 15px;
+                margin-top: 6px;
+            }
+            .srow {
+                display: grid;
+                grid-template-columns: 150px 1fr;
+                align-items: center;
+                gap: 12px;
+                padding: 6px 8px;
+                border-radius: 8px;
+                transition: background 0.3s;
+            }
+            .srow.hl {
+                background: var(--cell);
+            }
+            .srow .name {
+                font-size: 14px;
+            }
+            .srow .tag {
+                display: block;
+                font-size: 12px;
+                color: var(--muted);
+                min-height: 1.2em;
+            }
+            .bars {
+                display: flex;
+                gap: 6px;
+            }
+            .bar {
+                position: relative;
+                width: 16px;
+                height: 72px;
+            }
+            .bar::before {
+                content: "";
+                position: absolute;
+                left: -2px;
+                right: -2px;
+                top: 50%;
+                border-top: 1px solid var(--border);
+            }
+            .fill {
+                position: absolute;
+                left: 0;
+                right: 0;
+                border-radius: 2px;
+                transition: height 0.7s ease;
+            }
+            .ghost {
+                position: absolute;
+                left: -3px;
+                right: -3px;
+                height: 0;
+                border-top: 2px dashed var(--text);
+                opacity: 0.55;
+                transition: top 0.7s ease;
+            }
+            .notrans .fill,
+            .notrans .ghost {
+                transition: none !important;
+            }
+            .note {
+                font-size: 13px;
+                color: var(--muted);
+                margin: 10px 0 0;
+            }
+            .hide {
+                display: none;
+            }
+            .donepanel {
+                display: none;
+                margin-top: 18px;
+                padding-top: 16px;
+                border-top: 1px solid var(--border);
+                font-size: 15px;
+            }
+            .donepanel.on {
+                display: block;
+                animation: pop 0.5s ease;
+            }
+            .donepanel h3 {
+                font-size: 16px;
+                font-weight: 600;
+                margin: 16px 0 6px;
+            }
+            .donepanel h3:first-child {
+                margin-top: 0;
+            }
+            .donepanel p {
+                margin: 0 0 8px;
+            }
+            .donepanel ul {
+                margin: 0;
+                padding-left: 20px;
+            }
+            .donepanel li {
+                margin: 0 0 6px;
+            }
+            .donepanel a {
+                color: var(--summary);
+            }
+            .donepanel table {
+                border-collapse: collapse;
+                width: 100%;
+                font-size: 14px;
+                margin: 4px 0 10px;
+            }
+            .donepanel th,
+            .donepanel td {
+                text-align: left;
+                padding: 6px 10px;
+                border-bottom: 1px solid var(--border);
+                vertical-align: top;
+            }
+            .donepanel th {
+                font-weight: 600;
+            }
+            .donepanel td:first-child {
+                color: var(--muted);
+            }
+            .wfcwrap {
+                display: flex;
+                gap: 16px;
+                flex-wrap: wrap;
+                margin: 10px 0 8px;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+            .wfccol {
+                flex: 1 1 300px;
+                background: var(--cell);
+                border-radius: 10px;
+                padding: 12px;
+            }
+            .wfchead {
+                font-weight: 600;
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+            .wfccol svg {
+                display: block;
+                width: 100%;
+                height: auto;
+                margin-bottom: 6px;
+            }
+            .wfccol .cap {
+                font-size: 13px;
+                color: var(--muted);
+                margin: 4px 0 0;
+            }
+            #wfcAgain {
+                margin: 4px 0 10px;
+            }
+            .donepanel ol.src {
+                font-size: 13px;
+                color: var(--muted);
+                padding-left: 20px;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>JEPA training, step by step</h1>
+
+            <section class="card">
+                <div class="nav">
+                    <button class="nb" id="back">Back</button>
+                    <div class="dots" id="dots"></div>
+                    <button class="nb primary" id="next">Next</button>
+                </div>
+                <div class="titlerow">
+                    <h2 id="title"></h2>
+                    <button class="nb replay" id="replay" title="Play this step's animation again">
+                        <span aria-hidden="true">↻</span> Replay
+                    </button>
+                </div>
+                <p class="text" id="text"></p>
+                <div class="stagewrap" id="stagewrap">
+                    <svg class="stage" id="stage" viewBox="0 0 810 440" role="img" aria-label="Diagram of the current step"></svg>
+                    <div class="tip" id="tip" role="tooltip"></div>
+                </div>
+                <div class="readout" id="readout"></div>
+                <div class="legend" id="legend"></div>
+                <p class="note" id="barsNote">
+                    Each summary is drawn as 3 bars, one per number. A bar above the line is a positive number, a bar below is a
+                    negative one. Real summaries have hundreds of numbers or more.
+                </p>
+                <div class="donepanel" id="donePanel">
+                    <h3>A useful picture: Wave Function Collapse with learned rules</h3>
+                    <p>
+                        Wave Function Collapse (WFC) is a simple algorithm that fills a grid with tiles, using rules about which
+                        tiles may sit next to each other. A pre-trained JEPA predictor fills in hidden pieces on the same
+                        principle. The difference is that its rules were learned from data instead of written down.
+                    </p>
+                    <div class="wfcwrap">
+                        <div class="wfccol">
+                            <div class="wfchead">Wave Function Collapse</div>
+                            <svg id="wfcRules" viewBox="0 0 300 52" aria-hidden="true"></svg>
+                            <svg
+                                id="wfcGrid"
+                                viewBox="0 0 300 196"
+                                role="img"
+                                aria-label="A 6 by 6 grid being filled with tiles by Wave Function Collapse"></svg>
+                            <p class="cap">
+                                <b>Rule:</b> a tile may only touch itself or its neighbor in the chain above. Every cell starts
+                                with all 4 tiles still possible (the small squares). Then, over and over: take the cell with the
+                                fewest options left, pick one of them at random (the "collapse"), and remove from its neighbors
+                                every tile the rule now forbids.
+                            </p>
+                        </div>
+                        <div class="wfccol">
+                            <div class="wfchead">Pre-trained JEPA predictor</div>
+                            <svg
+                                id="jepaDemo"
+                                viewBox="0 0 300 254"
+                                role="img"
+                                aria-label="A hidden piece's summary guessed from its neighbors' summaries"></svg>
+                            <p class="cap">
+                                There is no written rule. What tends to sit next to what was learned from millions of pictures and
+                                is spread across the predictor's settings. For a hidden piece it doesn't pick one option. It
+                                outputs one guess that lies between the possibilities.
+                            </p>
+                        </div>
+                    </div>
+                    <button class="nb replay" id="wfcAgain"><span aria-hidden="true">↻</span> Run again</button>
+                    <table>
+                        <tr>
+                            <th></th>
+                            <th>Wave Function Collapse</th>
+                            <th>Pre-trained JEPA</th>
+                        </tr>
+                        <tr>
+                            <td>Rules: what may go next to what</td>
+                            <td>Written by hand, or read from one sample image</td>
+                            <td>Learned from millions of pictures or hours of video</td>
+                        </tr>
+                        <tr>
+                            <td>Where the rules are kept</td>
+                            <td>A small table you can read</td>
+                            <td>Spread over millions of settings; you can't read them</td>
+                        </tr>
+                        <tr>
+                            <td>The rules say</td>
+                            <td>Allowed or forbidden</td>
+                            <td>More likely or less likely</td>
+                        </tr>
+                        <tr>
+                            <td>Fills a cell with</td>
+                            <td>One tile, picked at random among the allowed ones</td>
+                            <td>One in-between guess of the summary; nothing is picked</td>
+                        </tr>
+                        <tr>
+                            <td>Works well on</td>
+                            <td>Grids like its sample</td>
+                            <td>Data like its training data</td>
+                        </tr>
+                    </table>
+                    <p>
+                        So using a pre-trained JEPA encoder means using rules someone else learned. Those rules are the
+                        regularities of their training data, meaning what tends to appear next to what in everyday photos and
+                        videos, not "the rules of reality". Like WFC rules read from one sample image, they work on data that
+                        resembles the training data. Whether they fit yours is easy to check: hold back some labeled examples and
+                        measure how well your classifier does on them.
+                    </p>
+
+                    <h3>What you get: vectors, not text</h3>
+                    <p>
+                        Encoder A's output is a list of vectors: one list of numbers per piece of the picture. It does not
+                        generate text, pictures or answers the way an LLM does. It doesn't name anything on its own either. To
+                        identify what's in a picture, you put a small classifier on top: a few weights, trained on some labeled
+                        examples. In practice, <b>Encoder A plus that small add-on is a classifier</b>, and the vectors on their
+                        own are used for search.
+                    </p>
+
+                    <h3>Examples</h3>
+                    <ul>
+                        <li>
+                            <b>Classification with few labels (images).</b> I-JEPA trained a 632-million-setting encoder on 16
+                            GPUs in under 72 hours; with a classifier on top it reached state-of-the-art results on ImageNet using
+                            only 12 labeled examples per category.
+                            <a href="https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/" target="_blank" rel="noopener"
+                                >Meta AI blog</a
+                            >
+                        </li>
+                        <li>
+                            <b>Classification (video).</b> V-JEPA, with the encoder left unchanged and a classifier on top: 81.9%
+                            on Kinetics-400 (actions in video clips), 72.2% on Something-Something-v2 (hand movements such as
+                            "pushing something left"), 77.9% on ImageNet (photos).
+                            <a href="https://doi.org/10.48550/arXiv.2404.08471" target="_blank" rel="noopener"
+                                >Bardes et al., 2024</a
+                            >
+                        </li>
+                        <li>
+                            <b>Search.</b> Pictures with similar content get vectors that are close to each other, so comparing
+                            vectors finds similar pictures or duplicates, with no labels at all.
+                        </li>
+                        <li>
+                            <b>Measuring things in a picture.</b> The I-JEPA paper also tests counting objects and estimating
+                            depth from the same vectors.
+                            <a href="https://doi.org/10.48550/arXiv.2301.08243" target="_blank" rel="noopener"
+                                >Assran et al., 2023</a
+                            >
+                        </li>
+                        <li>
+                            <b>Beyond classification, still research.</b> V-JEPA 2 adds a predictor that guesses how the video's
+                            vectors will change after a robot action, and uses it to plan toward a goal picture, after 62 hours of
+                            robot video.
+                            <a href="https://doi.org/10.48550/arXiv.2506.09985" target="_blank" rel="noopener"
+                                >Assran et al., 2025</a
+                            >
+                        </li>
+                    </ul>
+
+                    <h3>JEPA vs. an LLM</h3>
+                    <table>
+                        <tr>
+                            <th></th>
+                            <th>JEPA encoder</th>
+                            <th>LLM</th>
+                        </tr>
+                        <tr>
+                            <td>Output</td>
+                            <td>A list of vectors</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>Generates content</td>
+                            <td>No</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <td>Used for</td>
+                            <td>Classification, search (research: planning)</td>
+                            <td>Answering, writing, conversation</td>
+                        </tr>
+                        <tr>
+                            <td>Per task, you add</td>
+                            <td>A small classifier and some labeled examples</td>
+                            <td>Usually just a prompt</td>
+                        </tr>
+                    </table>
+                    <p>
+                        The "better than LLMs" claim comes from JEPA's inventor, Yann LeCun: he argues that predicting summaries,
+                        not words, is the better path to AI that understands and plans in the physical world. That is a research
+                        bet. No JEPA-based system today is anywhere near as broadly capable as an LLM.
+                        <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">LeCun, 2022</a>
+                    </p>
+
+                    <h3>Sources</h3>
+                    <ol class="src">
+                        <li>
+                            Assran, M. et al. (2023). Self-Supervised Learning from Images with a Joint-Embedding Predictive
+                            Architecture (I-JEPA). CVPR 2023.
+                            <a href="https://doi.org/10.48550/arXiv.2301.08243" target="_blank" rel="noopener"
+                                >doi:10.48550/arXiv.2301.08243</a
+                            >
+                        </li>
+                        <li>
+                            Bardes, A. et al. (2024). Revisiting Feature Prediction for Learning Visual Representations from Video
+                            (V-JEPA).
+                            <a href="https://doi.org/10.48550/arXiv.2404.08471" target="_blank" rel="noopener"
+                                >doi:10.48550/arXiv.2404.08471</a
+                            >
+                        </li>
+                        <li>
+                            Assran, M. et al. (2025). V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and
+                            Planning.
+                            <a href="https://doi.org/10.48550/arXiv.2506.09985" target="_blank" rel="noopener"
+                                >doi:10.48550/arXiv.2506.09985</a
+                            >
+                        </li>
+                        <li>
+                            LeCun, Y. (2022). A Path Towards Autonomous Machine Intelligence (position paper).
+                            <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener"
+                                >openreview.net/forum?id=BZ5a1r-kVsf</a
+                            >
+                        </li>
+                        <li>
+                            Meta AI (2023). I-JEPA announcement.
+                            <a href="https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/" target="_blank" rel="noopener"
+                                >ai.meta.com/blog/yann-lecun-ai-model-i-jepa</a
+                            >
+                        </li>
+                        <li>
+                            Released code and trained models:
+                            <a href="https://github.com/facebookresearch/ijepa" target="_blank" rel="noopener"
+                                >github.com/facebookresearch/ijepa</a
+                            >,
+                            <a href="https://github.com/facebookresearch/vjepa2" target="_blank" rel="noopener"
+                                >github.com/facebookresearch/vjepa2</a
+                            >
+                        </li>
+                    </ol>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            const STEPS = [
+                {
+                    dot: "Setup",
+                    title: "Setup",
+                    text: "The data is cut into pieces. Here the data is a picture, cut into 16 squares. An encoder makes one summary, a list of numbers, for each piece."
+                },
+                {
+                    dot: "1",
+                    title: "Step 1: cut into pieces, hide some at random",
+                    text: "The data is cut into pieces. Here the data is a picture, cut into 16 squares. Hide some of the pieces at random: here, 2 of the 16."
+                },
+                {
+                    dot: "2",
+                    title: "Step 2: Encoder A summarizes the visible pieces",
+                    text: "Encoder A looks only at the pieces that are still visible and makes a summary, a list of numbers, for each one. It never sees the hidden pieces."
+                },
+                {
+                    dot: "3",
+                    title: "Step 3: the predictor guesses",
+                    text: "The predictor takes Encoder A's summaries plus the positions of the hidden pieces. It guesses what the summaries of the hidden pieces would be."
+                },
+                {
+                    dot: "4",
+                    title: "Step 4: Encoder B provides the correct answers",
+                    text: "Encoder B, a copy of Encoder A, looks at all the pieces, none hidden. Its summaries of the hidden pieces count as the correct answers. Its other summaries are not used."
+                },
+                {
+                    dot: "5",
+                    title: "Step 5: measure the error, then adjust",
+                    text: "Measure how far the guesses are from the correct answers: that number is the error. Then adjust the settings of Encoder A and the predictor a tiny amount, in the direction that lowers the error."
+                },
+                {
+                    dot: "6",
+                    title: "Step 6: Encoder B catches up a little",
+                    text: "Move Encoder B's settings slightly toward Encoder A's, so B stays a slightly older copy of A. Then steps 1 to 6 repeat with other data and other hidden pieces, many times."
+                },
+                {
+                    dot: "Repeat",
+                    title: "Repeat: new picture, same networks",
+                    text: "Steps 1 to 6 make up one round. Every new round uses a new picture, with new random pieces hidden, but the same Encoder A, predictor and Encoder B, starting from the settings they had at the end of the previous round."
+                },
+                {
+                    dot: "Done",
+                    title: "Training done",
+                    text: "Only Encoder A is kept. A picture goes in; a list of vectors comes out, one per piece. Those vectors are used for classification and search."
+                }
+            ];
+            const REP = 7,
+                DONE = 8;
+
+            const HIDDEN = [5, 6];
+            const r2 = v => Math.round(v * 100) / 100;
+            const A_SUM = Array.from({ length: 16 }, (_, i) => [0, 1, 2].map(k => r2(Math.sin((i + 1) * (k + 2) * 1.7) * 0.8)));
+            const GUESS = { 5: [0.2, 0.9, -0.4], 6: [-0.1, 0.4, 0.2] };
+            const ANSWER = { 5: [0.5, 0.7, -0.4], 6: [-0.3, 0.6, 0.2] };
+            const B_SUM = A_SUM.map((v, i) => (ANSWER[i] ? ANSWER[i] : v.map((x, k) => r2(x + 0.08 * Math.cos(i + k)))));
+
+            const SET_A0 = [0.6, -0.3, 0.75, 0.15, -0.5, 0.4, -0.2, 0.7];
+            const SET_A1 = [0.8, -0.55, 0.45, 0.45, -0.25, 0.15, -0.5, 0.85];
+            const SET_P0 = [-0.4, 0.5, 0.2, -0.7, 0.3, 0.6];
+            const SET_P1 = [-0.15, 0.25, 0.5, -0.45, 0.6, 0.35];
+            const SET_B0 = SET_A0.slice();
+            const SET_B1 = SET_B0.map((b, i) => b + 0.5 * (SET_A1[i] - b));
+
+            function mulberry(seed) {
+                return () => {
+                    seed |= 0;
+                    seed = (seed + 0x6d2b79f5) | 0;
+                    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+            const clampv = v => Math.max(-0.95, Math.min(0.95, v));
+            function nudge(v, d) {
+                let n = v + d;
+                if (Math.sign(n) !== Math.sign(v) || Math.abs(n) < 0.12) n = Math.sign(v) * Math.max(0.12, Math.abs(v) * 0.7);
+                return r2(clampv(n));
+            }
+            const REPS = [];
+            (() => {
+                let A = SET_A1,
+                    P = SET_P1,
+                    B = SET_B1;
+                [
+                    [2, 13],
+                    [7, 8],
+                    [0, 10],
+                    [11, 14]
+                ].forEach((hidden, r) => {
+                    const rnd = mulberry(1000 + r * 77),
+                        v = () => r2((rnd() * 2 - 1) * 0.8);
+                    const noise = [0.32, 0.28, 0.3, 0.22][r];
+                    const aSum = Array.from({ length: 16 }, () => [v(), v(), v()]);
+                    const bSum = aSum.map((x, i) =>
+                        hidden.includes(i) ? [v(), v(), v()] : x.map(y => r2(clampv(y + (rnd() * 0.16 - 0.08))))
+                    );
+                    const guess = {};
+                    hidden.forEach(i => (guess[i] = bSum[i].map(y => r2(clampv(y + (rnd() * 2 - 1) * noise)))));
+                    const err = hidden.map(i => sqErr(guess[i], bSum[i]));
+                    const A1 = A.map(x => nudge(x, (rnd() * 2 - 1) * 0.22));
+                    const P1 = P.map(x => nudge(x, (rnd() * 2 - 1) * 0.22));
+                    const B1 = B.map((b, i) => r2(b + 0.5 * (A1[i] - b)));
+                    REPS.push({ scene: "scene" + (r + 1), hidden, aSum, bSum, guess, err, A0: A, A1, P0: P, P1, B0: B, B1 });
+                    A = A1;
+                    P = P1;
+                    B = B1;
+                });
+            })();
+            const LAST = REPS[REPS.length - 1];
+            let repRound = 0;
+
+            const CELL = 34,
+                PITCH = 38,
+                GAP_MS = 150;
+            const TOP = 50,
+                BOT = 270;
+            const COL1 = 20,
+                COL3 = 330,
+                COL5 = 640;
+
+            const FIRST = 1;
+            let step = FIRST;
+            let timers = [];
+            let selected = null;
+
+            function fmt(x, d) {
+                let v = Number(x.toFixed(d));
+                if (Object.is(v, -0)) v = 0;
+                return (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(d);
+            }
+            const list = v => "[" + v.map(x => fmt(x, 2)).join(", ") + "]";
+
+            function pos(gx, gy, idx) {
+                return [gx + (idx % 4) * PITCH, gy + Math.floor(idx / 4) * PITCH];
+            }
+
+            function overlay(x, y, i) {
+                return (
+                    `<rect class="hit" data-i="${i}" x="${x}" y="${y}" width="${CELL}" height="${CELL}" style="fill:transparent"/>` +
+                    `<rect class="ring" data-ring="${i}" x="${x - 2}" y="${y - 2}" width="${CELL + 4}" height="${CELL + 4}" rx="5"/>`
+                );
+            }
+
+            function picture(gx, gy, hide, animateHide, sid = "scene", hidden = HIDDEN, delays = [2950, 3700]) {
+                let s = "";
+                for (let i = 0; i < 16; i++) {
+                    const [x, y] = pos(gx, gy, i),
+                        c = i % 4,
+                        r = Math.floor(i / 4);
+                    s += `<svg x="${x}" y="${y}" width="${CELL}" height="${CELL}" viewBox="${c * CELL} ${r * CELL} ${CELL} ${CELL}"><use href="#${sid}"/></svg>`;
+                    if (hide && hidden.includes(i)) {
+                        const k = hidden.indexOf(i);
+                        s +=
+                            `<g ${animateHide ? `class="pop" style="animation-delay:${delays[k]}ms"` : ""}>` +
+                            `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="3" style="fill:var(--hidden);stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>` +
+                            `<text x="${x + CELL / 2}" y="${y + CELL / 2 + 5}" text-anchor="middle" style="fill:var(--muted);font-size:15px;font-weight:600">?</text></g>`;
+                    }
+                    s += overlay(x, y, i);
+                }
+                return s;
+            }
+
+            function summaries(gx, gy, pick, order, lead = 0, gap = GAP_MS) {
+                let s = "";
+                for (let i = 0; i < 16; i++) {
+                    const [x, y] = pos(gx, gy, i);
+                    const p = pick(i);
+                    s += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="3" style="fill:var(--cell);stroke:var(--border);stroke-width:1"/>`;
+                    if (p) {
+                        const k = order ? order.indexOf(i) : -1;
+                        s += `<g ${k >= 0 ? `class="pop" style="animation-delay:${lead + k * gap}ms"` : ""}>`;
+                        if (p.outline)
+                            s += `<rect ${p.od !== undefined ? 'class="pop" ' : ""}x="${x - 1}" y="${y - 1}" width="${CELL + 2}" height="${CELL + 2}" rx="4" style="fill:none;stroke:${p.color};stroke-width:2${p.od !== undefined ? `;animation-delay:${p.od}ms` : ""}"/>`;
+                        const base = y + CELL / 2;
+                        s += `<line x1="${x + 3}" y1="${base}" x2="${x + CELL - 3}" y2="${base}" style="stroke:var(--border);stroke-width:1"/>`;
+                        p.vals.forEach((v, j) => {
+                            const h = Math.max(Math.abs(v) * 13, 1),
+                                bx = x + 5 + j * 9;
+                            s += `<rect x="${bx}" y="${v >= 0 ? base - h : base}" width="6" height="${h}" rx="1" style="fill:${p.color}"/>`;
+                        });
+                        s += `</g>`;
+                    }
+                    s += overlay(x, y, i);
+                }
+                return s;
+            }
+
+            function box(x, y, label, active, set) {
+                const by = set ? y - 10 : y,
+                    bh = set ? 76 : 56;
+                let s =
+                    `<rect x="${x}" y="${by}" width="100" height="${bh}" rx="8" style="fill:var(--card);stroke:${active ? "var(--text)" : "var(--border)"};stroke-width:${active ? 2 : 1}"/>` +
+                    `<text x="${x + 50}" y="${set ? by + 19 : y + 33}" text-anchor="middle" style="fill:var(--text);font-size:13px;font-weight:600">${label}</text>`;
+                if (set) {
+                    const base = y + 42,
+                        sc = 22,
+                        n = set.vals.length,
+                        w = 7,
+                        gp = 3.5;
+                    const x0 = x + 50 - (n * w + (n - 1) * gp) / 2;
+                    s += `<line x1="${x0 - 3}" y1="${base}" x2="${x0 + n * w + (n - 1) * gp + 3}" y2="${base}" style="stroke:var(--border);stroke-width:1"/>`;
+                    set.vals.forEach((v, k) => {
+                        const h = Math.abs(v) * sc,
+                            bx = x0 + k * (w + gp);
+                        const kk = set.to ? set.to[k] / v : 1;
+                        s +=
+                            `<rect class="sbar${set.to ? " " + (set.cls || "mv") : ""}" x="${bx}" y="${v >= 0 ? base - h : base}" width="${w}" height="${h}" rx="1" ` +
+                            `style="fill:${set.color};transform-origin:center ${v >= 0 ? "bottom" : "top"};--k:${kk}"/>`;
+                        if (set.ghost) {
+                            const gy = base - set.ghost[k] * sc;
+                            s += `<line x1="${bx - 1.5}" y1="${gy}" x2="${bx + w + 1.5}" y2="${gy}" style="stroke:var(--text);stroke-width:1.5;opacity:.7"/>`;
+                        }
+                    });
+                }
+                return s;
+            }
+            function settingsFor(name, s) {
+                if (s >= 2 && s <= 4)
+                    return {
+                        A: { vals: SET_A0, color: "var(--summary)" },
+                        P: { vals: SET_P0, color: "var(--guess)" },
+                        B: { vals: SET_B0, color: "var(--answer)" }
+                    }[name];
+                if (s === DONE) return name === "A" ? { vals: SET_A1, color: "var(--summary)" } : null;
+                if (s === 5)
+                    return {
+                        A: { vals: SET_A0, to: SET_A1, color: "var(--summary)" },
+                        P: { vals: SET_P0, to: SET_P1, color: "var(--guess)" },
+                        B: { vals: SET_B0, color: "var(--answer)" }
+                    }[name];
+                if (s === 6)
+                    return {
+                        A: { vals: SET_A1, color: "var(--summary)" },
+                        P: { vals: SET_P1, color: "var(--guess)" },
+                        B: { vals: SET_B0, to: SET_B1, ghost: SET_A1, color: "var(--answer)" }
+                    }[name];
+                return null;
+            }
+            function arrow(x1, y1, x2, y2) {
+                return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#ah)"/>`;
+            }
+            function label(x, y, t) {
+                return `<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--muted);font-size:12px;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;paint-order:stroke">${t}</text>`;
+            }
+
+            const ALL = [...Array(16).keys()];
+            const VISIBLE = ALL.filter(i => !HIDDEN.includes(i));
+
+            function newPieces(s) {
+                if (s === 0 || s === DONE) return ALL;
+                if (s === 1) return HIDDEN;
+                if (s === 2) return VISIBLE;
+                if (s === 3) return HIDDEN;
+                if (s === 4) return ALL;
+                return [];
+            }
+
+            function sqErr(gs, as) {
+                const sq = as.map((a, k) => {
+                    const d = Number((a - gs[k]).toFixed(3));
+                    return Number((d * d).toFixed(4));
+                });
+                return Number(sq.reduce((x, y) => x + y, 0).toFixed(4));
+            }
+
+            function errGeom(hidden) {
+                return hidden.map(i => {
+                    const [x, y] = pos(COL5, TOP, i),
+                        [, by] = pos(COL5, BOT, i);
+                    return { i, cx: x + CELL / 2, gy: y + CELL, ay: by, cellT: [x, y], cellB: [x, by] };
+                });
+            }
+            function errLinks(hidden, hover) {
+                const st = "fill:none;stroke:var(--error);stroke-width:1.8";
+                const G = errGeom(hidden),
+                    maxX = Math.max(...G.map(e => e.cx));
+                let g = "";
+                G.forEach(e => {
+                    g += `<path class="flow" d="M${e.cx} ${e.gy} V214" style="${st}"/><path class="flow" d="M${e.cx} ${e.ay} V214" style="${st}"/>`;
+                });
+                g += `<path class="flow" d="M${maxX} 214 H280 V170" style="${st}" marker-end="url(#ahe)"/>`;
+                g += `<path class="flow" d="M560 214 V170" style="${st}" marker-end="url(#ahe)"/>`;
+                G.forEach((e, k) => {
+                    g +=
+                        `<g class="delta" data-err="${k}"><circle cx="${e.cx}" cy="214" r="8.5" style="fill:var(--error);stroke:var(--card);stroke-width:2"/>` +
+                        `<text x="${e.cx}" y="218" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">\u0394</text></g>`;
+                    if (hover) {
+                        [e.cellT, e.cellB].forEach(([x, y]) => {
+                            g += `<rect class="ering" data-err="${k}" x="${x - 3}" y="${y - 3}" width="${CELL + 6}" height="${CELL + 6}" rx="6"/>`;
+                        });
+                    }
+                    [e.gy, e.ay].forEach(y => {
+                        g += `<circle class="edot" data-err="${k}" cx="${e.cx}" cy="${y}" r="4.5" style="fill:var(--error)"/>`;
+                        if (hover)
+                            g += `<circle class="ehit" data-err="${k}" cx="${e.cx}" cy="${y}" r="11" style="fill:transparent"/>`;
+                    });
+                });
+                return g;
+            }
+
+            function feedback() {
+                const st = "fill:none;stroke:var(--error);stroke-width:1.8";
+                let g = `<g class="pop" style="animation-delay:3600ms">`;
+                g += errLinks(HIDDEN, true);
+                g += `<text x="430" y="231" text-anchor="middle" style="fill:var(--error);font-size:12px;font-weight:600">error feedback</text>`;
+                return g + `</g>`;
+            }
+
+            function flyDot(from, to, dur) {
+                if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const stage = document.getElementById("stage");
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("r", "4.5");
+                c.setAttribute("pointer-events", "none");
+                c.style.fill = "var(--error)";
+                stage.appendChild(c);
+                const t0 = performance.now();
+                const f = now => {
+                    if (!c.isConnected) return;
+                    const k = Math.min((now - t0) / dur, 1),
+                        e = k * k * (3 - 2 * k);
+                    c.setAttribute("cx", from[0] + (to[0] - from[0]) * e);
+                    c.setAttribute("cy", from[1] + (to[1] - from[1]) * e);
+                    if (k < 1) requestAnimationFrame(f);
+                    else c.remove();
+                };
+                requestAnimationFrame(f);
+            }
+            function errorToBoxes(cx, gy, ay, txt, at, legDur) {
+                timers.push(
+                    setTimeout(() => {
+                        flyDot([cx, gy], [cx, 214], 300);
+                        flyDot([cx, ay], [cx, 214], 300);
+                    }, at)
+                );
+                timers.push(
+                    setTimeout(
+                        () =>
+                            flyChip(
+                                txt,
+                                [
+                                    [cx, 214],
+                                    [560, 214],
+                                    [560, 170]
+                                ],
+                                legDur[0]
+                            ),
+                        at + 300
+                    )
+                );
+                timers.push(
+                    setTimeout(
+                        () =>
+                            flyChip(
+                                txt,
+                                [
+                                    [560, 170],
+                                    [560, 214],
+                                    [280, 214],
+                                    [280, 170]
+                                ],
+                                legDur[1]
+                            ),
+                        at + 300 + legDur[0] + 150
+                    )
+                );
+            }
+            function flyChip(txt, pts, dur) {
+                if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const stage = document.getElementById("stage");
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                c.setAttribute("pointer-events", "none");
+                c.innerHTML =
+                    `<rect x="-20" y="-11" width="40" height="22" rx="11" style="fill:var(--error)"/>` +
+                    `<text x="0" y="4.5" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">${txt}</text>`;
+                stage.appendChild(c);
+                const lens = [];
+                let total = 0;
+                for (let i = 1; i < pts.length; i++) {
+                    const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+                    lens.push(l);
+                    total += l;
+                }
+                const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+                const t0 = performance.now();
+                const frame = now => {
+                    if (!c.isConnected) return;
+                    const f = Math.min((now - t0) / dur, 1);
+                    let d = ease(f) * total,
+                        i = 0;
+                    while (i < lens.length - 1 && d > lens[i]) {
+                        d -= lens[i];
+                        i++;
+                    }
+                    const r = lens[i] ? Math.min(d / lens[i], 1) : 1;
+                    const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r,
+                        y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r;
+                    c.setAttribute("transform", `translate(${x},${y})`);
+                    c.style.opacity = f > 0.92 ? String((1 - f) / 0.08) : "1";
+                    if (f < 1) requestAnimationFrame(frame);
+                    else c.remove();
+                };
+                requestAnimationFrame(frame);
+            }
+
+            function afterScene(topMid, botMid, W, mid) {
+                const fo = d => `class="fadeout" style="animation-delay:${d}ms"`;
+                const L = LAST,
+                    hid = i => L.hidden.includes(i);
+                const st = "fill:none;stroke:var(--error);stroke-width:1.8";
+                let g = "";
+                g += arrow(COL1 + W + 4, topMid, 196, topMid);
+                g += box(200, topMid - 28, "Encoder A", false, { vals: L.A1, color: "var(--summary)" });
+                g += arrow(304, topMid, COL3 - 4, topMid);
+                g +=
+                    `<g class="fadeout" style="animation-delay:1600ms">` +
+                    label(COL3 + mid, TOP - 14, "Encoder A's summaries") +
+                    `</g>`;
+                g +=
+                    `<g class="pop" style="animation-delay:1800ms">` +
+                    label(COL3 + mid, TOP - 14, "Output: a list of vectors") +
+                    `</g>`;
+                g += summaries(COL3, TOP, i => ({ vals: L.bSum[i], color: "var(--summary)" }), ALL, 2300);
+                g +=
+                    `<g ${fo(1900)}>` +
+                    summaries(COL3, TOP, i => (hid(i) ? null : { vals: L.aSum[i], color: "var(--summary)" }), null) +
+                    `</g>`;
+                g +=
+                    `<g ${fo(400)}>` +
+                    errLinks(L.hidden, false) +
+                    arrow(COL3 + W + 4, topMid, 506, topMid) +
+                    box(510, topMid - 28, "Predictor", false, { vals: L.P1, color: "var(--guess)" }) +
+                    arrow(614, topMid, COL5 - 4, topMid) +
+                    label(COL5 + mid, TOP - 14, "Predictor's guesses") +
+                    summaries(COL5, TOP, i => (hid(i) ? { vals: L.guess[i], color: "var(--guess)" } : null), null) +
+                    `</g>`;
+                g +=
+                    `<g ${fo(900)}>` +
+                    `<line x1="250" y1="${topMid + 40}" x2="250" y2="${botMid - 42}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4" marker-end="url(#ah)"/>` +
+                    `<text x="260" y="${(topMid + botMid) / 2 + 4}" style="fill:var(--muted);font-size:12px">propagate</text>` +
+                    label(COL1 + mid, BOT - 14, "Same picture, none hidden") +
+                    picture(COL1, BOT, false, false, L.scene) +
+                    arrow(COL1 + W + 4, botMid, 196, botMid) +
+                    box(200, botMid - 28, "Encoder B", false, { vals: L.B1, color: "var(--answer)" }) +
+                    arrow(304, botMid, COL5 - 4, botMid) +
+                    label(COL5 + mid, BOT - 14, "Encoder B's summaries") +
+                    summaries(COL5, BOT, i => ({ vals: L.bSum[i], color: hid(i) ? "var(--answer)" : "var(--unused)" }), null) +
+                    `</g>`;
+                return g;
+            }
+
+            function repeatScene(topMid, botMid, W, mid) {
+                const R = REPS[repRound],
+                    hid = i => R.hidden.includes(i);
+                const an = (c, d) => `class="${c}" style="animation-delay:${d}ms"`;
+                const st = "fill:none;stroke:var(--error);stroke-width:1.8";
+                let g = "";
+                g +=
+                    `<g ${an("pop", 0)}>` +
+                    label(COL1 + mid, TOP - 14, "New picture, 2 pieces hidden") +
+                    picture(COL1, TOP, true, true, R.scene, R.hidden, [250, 330]) +
+                    `</g>`;
+                g +=
+                    arrow(COL1 + W + 4, topMid, 196, topMid) +
+                    box(200, topMid - 28, "Encoder A", false, { vals: R.A0, to: R.A1, cls: "mvA", color: "var(--summary)" }) +
+                    arrow(304, topMid, COL3 - 4, topMid) +
+                    label(COL3 + mid, TOP - 14, "Encoder A's summaries");
+                g += summaries(
+                    COL3,
+                    TOP,
+                    i => (hid(i) ? null : { vals: R.aSum[i], color: "var(--summary)" }),
+                    ALL.filter(i => !hid(i)),
+                    500,
+                    25
+                );
+                g +=
+                    arrow(COL3 + W + 4, topMid, 506, topMid) +
+                    box(510, topMid - 28, "Predictor", false, { vals: R.P0, to: R.P1, cls: "mvP", color: "var(--guess)" }) +
+                    arrow(614, topMid, COL5 - 4, topMid) +
+                    label(COL5 + mid, TOP - 14, "Predictor's guesses");
+                g += summaries(COL5, TOP, i => (hid(i) ? { vals: R.guess[i], color: "var(--guess)" } : null), R.hidden, 900, 80);
+                g +=
+                    `<line x1="250" y1="${topMid + 40}" x2="250" y2="${botMid - 42}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4" marker-end="url(#ah)"/>` +
+                    `<text x="260" y="${(topMid + botMid) / 2 + 4}" style="fill:var(--muted);font-size:12px">propagate</text>`;
+                g +=
+                    `<g ${an("pop", 0)}>` +
+                    label(COL1 + mid, BOT - 14, "Same picture, none hidden") +
+                    picture(COL1, BOT, false, false, R.scene) +
+                    `</g>`;
+                g +=
+                    arrow(COL1 + W + 4, botMid, 196, botMid) +
+                    box(200, botMid - 28, "Encoder B", false, { vals: R.B0, to: R.B1, cls: "mvB", color: "var(--answer)" }) +
+                    arrow(304, botMid, COL5 - 4, botMid) +
+                    label(COL5 + mid, BOT - 14, "Encoder B's summaries");
+                g += summaries(
+                    COL5,
+                    BOT,
+                    i => ({ vals: R.bSum[i], color: hid(i) ? "var(--answer)" : "var(--unused)" }),
+                    ALL,
+                    1150,
+                    25
+                );
+                g += errLinks(R.hidden, false);
+                g += `<rect class="flash" x="507" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--guess);stroke-width:2.5;animation-delay:2150ms"/>`;
+                g += `<rect class="flash" x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--summary);stroke-width:2.5;animation-delay:2650ms"/>`;
+                g += `<rect class="flash" x="197" y="${botMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--answer);stroke-width:2.5;animation-delay:3350ms"/>`;
+                g += `<circle class="pulse" style="animation-delay:2650ms;fill:var(--summary)" cx="250" cy="${topMid + 42}" r="5"/>`;
+                return g;
+            }
+
+            function tweenViewBox(from, to, dur) {
+                const stage = document.getElementById("stage"),
+                    t0 = performance.now();
+                const f = now => {
+                    if (step !== DONE) return;
+                    const k = Math.min((now - t0) / dur, 1),
+                        e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                    stage.setAttribute("viewBox", `0 0 810 ${from + (to - from) * e}`);
+                    if (k < 1) requestAnimationFrame(f);
+                };
+                requestAnimationFrame(f);
+            }
+
+            function adjustMarks(topMid, delay) {
+                return (
+                    `<g ${delay === null ? "" : `class="pop" style="animation-delay:${delay}ms"`}>` +
+                    `<rect x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--summary);stroke-width:2.5"/>` +
+                    `<rect x="507" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--guess);stroke-width:2.5"/>` +
+                    [244, 554]
+                        .map(
+                            cx =>
+                                `<text x="${cx}" y="${topMid - 50}" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600;text-decoration:underline dotted">settings adjusted</text>` +
+                                `<circle cx="${cx + 62}" cy="${topMid - 54}" r="6.5" style="fill:none;stroke:var(--text);stroke-width:1.2"/>` +
+                                `<text x="${cx + 62}" y="${topMid - 50.5}" text-anchor="middle" style="fill:var(--text);font-size:9.5px;font-weight:600">?</text>` +
+                                `<rect class="tipzone" data-tip="adjust" x="${cx - 54}" y="${topMid - 66}" width="${130}" height="${108}" style="fill:transparent"/>`
+                        )
+                        .join("") +
+                    `</g>`
+                );
+            }
+
+            function comparison(topMid) {
+                const Y = 480,
+                    base = 556,
+                    sc = 50;
+                const popd = ms => `class="pop" style="animation-delay:${ms}ms"`;
+                const gap = (sx, g, a) => {
+                    if (Math.abs(g - a) < 0.005) return "";
+                    const yG = base - g * sc,
+                        yA = base - a * sc,
+                        x = sx + 50;
+                    return (
+                        `<g>` +
+                        `<line x1="${sx + 18}" y1="${yG}" x2="${x}" y2="${yG}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2"/>` +
+                        `<line x1="${sx + 42}" y1="${yA}" x2="${x}" y2="${yA}" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2"/>` +
+                        `<line x1="${x}" y1="${yG}" x2="${x}" y2="${yA}" style="stroke:var(--text);stroke-width:2"/>` +
+                        `<line x1="${x - 4}" y1="${yG}" x2="${x + 4}" y2="${yG}" style="stroke:var(--text);stroke-width:2"/>` +
+                        `<line x1="${x - 4}" y1="${yA}" x2="${x + 4}" y2="${yA}" style="stroke:var(--text);stroke-width:2"/></g>`
+                    );
+                };
+                let g = `<text class="pop" style="animation-delay:150ms;fill:var(--text);font-size:13px;font-weight:600" x="20" y="${Y - 16}">Compare each guess with its correct answer</text>`;
+                const e0 = [];
+                HIDDEN.forEach((idx, n) => {
+                    const bx = 40 + n * 390,
+                        d0 = 300 + n * 1700;
+                    g += `<rect class="ering" data-err="${n}" x="${bx - 14}" y="${Y - 10}" width="360" height="136" rx="10"/>`;
+                    g += `<rect class="ehit" data-err="${n}" x="${bx - 14}" y="${Y - 10}" width="360" height="136" style="fill:transparent"/>`;
+                    const gs = GUESS[idx],
+                        as = ANSWER[idx];
+                    e0.push(sqErr(gs, as));
+                    let bars =
+                        `<text x="${bx}" y="${Y + 8}" style="fill:var(--text);font-size:13px">Hidden piece ${n + 1}</text>` +
+                        `<line x1="${bx}" y1="${base}" x2="${bx + 220}" y2="${base}" style="stroke:var(--border);stroke-width:1"/>`;
+                    let gaps = "";
+                    for (let k = 0; k < 3; k++) {
+                        const sx = bx + 10 + k * 72;
+                        const gh = Math.abs(gs[k]) * sc,
+                            ah = Math.abs(as[k]) * sc;
+                        bars += `<rect x="${sx}" y="${gs[k] >= 0 ? base - gh : base}" width="18" height="${gh}" rx="2" style="fill:var(--guess)"/>`;
+                        bars += `<rect x="${sx + 24}" y="${as[k] >= 0 ? base - ah : base}" width="18" height="${ah}" rx="2" style="fill:var(--answer)"/>`;
+                        bars += `<text x="${sx + 21}" y="${base + 38}" text-anchor="middle" style="fill:var(--muted);font-size:11px">number ${k + 1}</text>`;
+                        gaps += gap(sx, gs[k], as[k]);
+                    }
+                    g += `<g ${popd(d0)}>${bars}</g>`;
+                    g += `<g ${popd(d0 + 600)}>${gaps}</g>`;
+                    g +=
+                        `<g ${popd(d0 + 1000)}>` +
+                        `<text x="${bx + 250}" y="${base - 26}" style="fill:var(--muted);font-size:12px">error</text>` +
+                        `<text x="${bx + 250}" y="${base - 6}" style="fill:var(--text);font-size:15px;font-weight:600">${fmt(e0[n], 2)}</text></g>`;
+                });
+                g += adjustMarks(topMid, 7000);
+                return g;
+            }
+
+            function drawStage() {
+                const s = step;
+                const order = newPieces(s);
+                const W = 4 * CELL + 3 * 4,
+                    mid = W / 2;
+                const topMid = TOP + W / 2,
+                    botMid = BOT + W / 2;
+                let g = `<defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" style="fill:none;stroke:var(--muted);stroke-width:1.6"/></marker>
+      <marker id="ahe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" style="fill:none;stroke:var(--error);stroke-width:1.8"/></marker>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbfea"/><stop offset="1" stop-color="#d6edf9"/></linearGradient>
+      <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc05a"/><stop offset="1" stop-color="#4f9a3c"/></linearGradient>
+      <g id="scene">
+        <rect x="0" y="0" width="136" height="136" fill="url(#sky)"/>
+        <circle cx="112" cy="22" r="15" fill="#ffe9a8" opacity=".55"/>
+        <circle cx="112" cy="22" r="9.5" fill="#ffcf4d"/>
+        <g fill="#ffffff" opacity=".95">
+          <ellipse cx="20" cy="22" rx="10" ry="4.5"/><ellipse cx="28" cy="18.5" rx="8" ry="6"/><ellipse cx="35" cy="22.5" rx="8" ry="4"/>
+          <ellipse cx="74" cy="13" rx="7" ry="3"/><ellipse cx="80" cy="11" rx="5.5" ry="4"/><ellipse cx="85" cy="13.5" rx="6" ry="2.8"/>
+        </g>
+        <path d="M0 86 Q22 72 46 82 Q72 92 98 78 Q118 68 136 78 V104 H0Z" fill="#a9d495"/>
+        <path d="M0 99 Q68 91 136 99 V136 H0Z" fill="url(#grass)"/>
+        <path d="M58 100 H69 L82 136 H46Z" fill="#dcc79f"/>
+        <rect x="113" y="80" width="5" height="21" rx="1" fill="#7a5232"/>
+        <circle cx="115.5" cy="71" r="11" fill="#3f8a46"/>
+        <circle cx="109" cy="77" r="7.5" fill="#4a9a50"/>
+        <circle cx="122" cy="78" r="7.5" fill="#3f8a46"/>
+        <circle cx="113" cy="67" r="5" fill="#5bb062" opacity=".8"/>
+        <rect x="38" y="63" width="50" height="37" fill="#efd5ae"/>
+        <rect x="38" y="63" width="50" height="4" fill="#d9b98c"/>
+        <rect x="76" y="43" width="7" height="16" fill="#8e3322"/>
+        <rect x="75" y="41" width="9" height="3" fill="#6f281a"/>
+        <polygon points="31,66 63,39 95,66" fill="#c24a32"/>
+        <polygon points="63,39 95,66 88,66 63,45" fill="#9c3a26"/>
+        <line x1="31" y1="66" x2="95" y2="66" stroke="#7d2e1f" stroke-width="1.5"/>
+        <rect x="42" y="72" width="11" height="10" rx="1" fill="#bfe3f5" stroke="#ffffff" stroke-width="1.5"/>
+        <line x1="47.5" y1="72" x2="47.5" y2="82" stroke="#ffffff" stroke-width="1"/>
+        <rect x="73" y="72" width="11" height="10" rx="1" fill="#bfe3f5" stroke="#ffffff" stroke-width="1.5"/>
+        <line x1="78.5" y1="72" x2="78.5" y2="82" stroke="#ffffff" stroke-width="1"/>
+        <rect x="57" y="79" width="12" height="21" rx="1.5" fill="#7a4a2a"/>
+        <circle cx="66" cy="90" r="1" fill="#f3d27a"/>
+        <g fill="#f4f1ea"><rect x="4" y="92" width="2.5" height="10"/><rect x="11" y="92" width="2.5" height="10"/><rect x="18" y="92" width="2.5" height="10"/><rect x="25" y="92" width="2.5" height="10"/><rect x="2" y="95" width="28" height="2"/></g>
+        <g><circle cx="96" cy="104" r="1.6" fill="#f28fb0"/><circle cx="101" cy="108" r="1.6" fill="#ffd45e"/><circle cx="30" cy="110" r="1.6" fill="#ffffff"/><circle cx="36" cy="106" r="1.6" fill="#f28fb0"/></g>
+      </g>
+      <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28c5b"/><stop offset="1" stop-color="#fde1b0"/></linearGradient>
+      <g id="scene1">
+        <rect x="0" y="0" width="136" height="136" fill="url(#sky1)"/>
+        <circle cx="30" cy="84" r="17" fill="#ffb35c" opacity=".5"/><circle cx="30" cy="84" r="11" fill="#ff9a3c"/>
+        <path d="M40 28 q4 -3 8 0 q4 -3 8 0 M60 18 q3 -2 6 0 q3 -2 6 0" fill="none" stroke="#6b3b2a" stroke-width="1.2"/>
+        <path d="M0 84 Q30 74 60 82 Q95 92 136 76 V104 H0Z" fill="#9fb97a"/>
+        <path d="M0 98 Q68 92 136 98 V136 H0Z" fill="#6f9e45"/>
+        <polygon points="88,100 99,100 110,136 78,136" fill="#d8c08f"/>
+        <rect x="16" y="78" width="4" height="22" fill="#6b4a2b"/>
+        <circle cx="18" cy="70" r="10" fill="#4f8a3c"/><circle cx="11" cy="77" r="7" fill="#5a9644"/><circle cx="25" cy="77" r="7" fill="#4f8a3c"/>
+        <rect x="104" y="44" width="6" height="14" fill="#24476b"/>
+        <rect x="70" y="62" width="48" height="38" fill="#a9c8e6"/>
+        <polygon points="64,64 94,40 124,64" fill="#2f5d8c"/>
+        <rect x="74" y="72" width="9" height="9" fill="#ffe6a3"/><rect x="106" y="72" width="9" height="9" fill="#ffe6a3"/>
+        <rect x="88" y="80" width="11" height="20" fill="#4a3626"/>
+      </g>
+      <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#e6f6fd"/></linearGradient>
+      <g id="scene2">
+        <rect x="0" y="0" width="136" height="136" fill="url(#sky2)"/>
+        <circle cx="112" cy="20" r="8" fill="#ffe066"/>
+        <polygon points="0,80 30,36 52,64 72,30 100,70 118,48 136,72 136,92 0,92" fill="#8794ad"/>
+        <polygon points="30,36 23,47 30,45 35,49 38,46" fill="#ffffff"/>
+        <polygon points="72,30 64,43 72,40 78,45 81,42" fill="#ffffff"/>
+        <polygon points="118,48 113,56 119,54 124,58" fill="#ffffff"/>
+        <rect x="0" y="86" width="136" height="26" fill="#4ea0cf"/>
+        <path d="M10 92 H30 M96 98 H120 M40 104 H56" fill="none" stroke="#a6d8f0" stroke-width="1.2"/>
+        <polygon points="58,96 88,96 82,103 63,103" fill="#8a5a33"/>
+        <line x1="73" y1="96" x2="73" y2="72" stroke="#5a3a20" stroke-width="1.5"/>
+        <polygon points="74,74 74,94 88,94" fill="#ffffff"/>
+        <polygon points="73,72 80,74 73,76" fill="#e0533a"/>
+        <path d="M0 108 Q68 102 136 108 V136 H0Z" fill="#6fb04e"/>
+        <polygon points="10,112 18,86 26,112" fill="#2f7a3f"/><polygon points="22,116 30,94 38,116" fill="#3a8a48"/>
+        <polygon points="108,116 117,90 126,116" fill="#2f7a3f"/>
+      </g>
+      <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#142046"/><stop offset="1" stop-color="#3a4f8a"/></linearGradient>
+      <g id="scene3">
+        <rect x="0" y="0" width="136" height="136" fill="url(#sky3)"/>
+        <g fill="#ffffff"><circle cx="12" cy="14" r="1"/><circle cx="34" cy="28" r=".9"/><circle cx="56" cy="10" r="1.1"/><circle cx="74" cy="34" r=".8"/><circle cx="20" cy="44" r=".9"/><circle cx="86" cy="14" r=".9"/><circle cx="128" cy="40" r="1"/><circle cx="46" cy="50" r=".8"/></g>
+        <circle cx="104" cy="24" r="11" fill="#f4f0cf"/><circle cx="109" cy="20" r="10" fill="#1a274f"/>
+        <path d="M0 88 Q34 72 70 86 Q104 98 136 82 V104 H0Z" fill="#2c4a49"/>
+        <path d="M0 100 Q68 94 136 100 V136 H0Z" fill="#24402f"/>
+        <polygon points="51,100 62,100 72,136 40,136" fill="#4a5a4a"/>
+        <rect x="112" y="80" width="4" height="20" fill="#3a2a1d"/>
+        <circle cx="114" cy="72" r="10" fill="#1f3d2a"/><circle cx="107" cy="79" r="7" fill="#24452f"/><circle cx="121" cy="79" r="7" fill="#1f3d2a"/>
+        <rect x="30" y="64" width="52" height="36" fill="#c4a77c"/>
+        <polygon points="24,66 56,42 88,66" fill="#5e2a26"/>
+        <circle cx="41" cy="77" r="9" fill="#ffd55a" opacity=".25"/><circle cx="71" cy="77" r="9" fill="#ffd55a" opacity=".25"/>
+        <rect x="36" y="72" width="10" height="10" fill="#ffd55a"/><rect x="66" y="72" width="10" height="10" fill="#ffd55a"/>
+        <rect x="51" y="80" width="11" height="20" fill="#3b2617"/>
+      </g>
+      <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7d8f0"/><stop offset="1" stop-color="#eaf6fb"/></linearGradient>
+      <g id="scene4">
+        <rect x="0" y="0" width="136" height="136" fill="url(#sky4)"/>
+        <g fill="#ffffff"><ellipse cx="28" cy="20" rx="10" ry="4"/><ellipse cx="35" cy="17" rx="7" ry="5"/><ellipse cx="98" cy="26" rx="9" ry="3.5"/><ellipse cx="104" cy="23" rx="6" ry="4"/></g>
+        <path d="M0 86 Q40 76 80 84 Q110 90 136 82 V92 H0Z" fill="#9cc27a"/>
+        <path d="M0 88 Q68 82 136 88 V136 H0Z" fill="#e3c24a"/>
+        <path d="M0 102 Q68 96 136 102 M0 116 Q68 110 136 116 M0 130 Q68 124 136 130" fill="none" stroke="#cfa93a" stroke-width="2"/>
+        <rect x="74" y="42" width="16" height="48" fill="#b9bcc2"/><ellipse cx="82" cy="42" rx="8" ry="6" fill="#9ea2aa"/>
+        <rect x="20" y="54" width="46" height="36" fill="#b8372b"/>
+        <polygon points="16,56 43,36 70,56" fill="#7f2219"/>
+        <rect x="39" y="44" width="8" height="7" fill="#f2ece0"/>
+        <rect x="34" y="68" width="18" height="22" fill="#f2ece0"/>
+        <path d="M34 68 L52 90 M52 68 L34 90" fill="none" stroke="#b8372b" stroke-width="1.6"/>
+        <rect x="112" y="70" width="5" height="20" fill="#6b4a2b"/>
+        <circle cx="114" cy="62" r="11" fill="#e07b2c"/><circle cx="107" cy="69" r="7" fill="#f0a03c"/><circle cx="121" cy="69" r="7" fill="#e07b2c"/>
+      </g></defs>`;
+
+                const an = (cls, d) => `class="${cls}" style="animation-delay:${d}ms"`;
+                const wrap = (content, cls, d, on) => (on ? `<g ${an(cls, d)}>${content}</g>` : content);
+                if (s === REP) g += repeatScene(topMid, botMid, W, mid);
+                else {
+                    const hideTop = s >= 1 && s <= 6;
+                    const picLabel =
+                        s === 0 ? "Picture, 16 pieces" : s === DONE ? "Input: a picture" : "Picture, 2 pieces hidden";
+                    if (s === 1) {
+                        g += `<text id="picLabel" class="pop" x="${COL1 + mid}" y="${TOP - 14}" text-anchor="middle" style="fill:var(--muted);font-size:12px">Picture</text>`;
+                        g += wrap(picture(COL1, TOP, true, true), "pop", 1400, true);
+                        let cuts = "";
+                        [36, 74, 112].forEach((o, k) => {
+                            cuts += `<line x1="${COL1 + o}" y1="${TOP - 2}" x2="${COL1 + o}" y2="${TOP + W + 2}" class="cut" style="stroke:var(--card);stroke-width:4;animation-delay:${500 + k * 130}ms"/>`;
+                            cuts += `<line x1="${COL1 - 2}" y1="${TOP + o}" x2="${COL1 + W + 2}" y2="${TOP + o}" class="cut" style="stroke:var(--card);stroke-width:4;animation-delay:${890 + k * 130}ms"/>`;
+                        });
+                        g += `<g class="fadeout" style="animation-delay:1400ms"><svg x="${COL1}" y="${TOP}" width="${W}" height="${W}" viewBox="0 0 136 136"><use href="#scene"/></svg>${cuts}</g>`;
+                    } else if (s === DONE) {
+                        g += `<text id="picLabel" x="${COL1 + mid}" y="${TOP - 14}" text-anchor="middle" style="fill:var(--muted);font-size:12px">New picture, 2 pieces hidden</text>`;
+                        g += picture(COL1, TOP, false, false, LAST.scene);
+                    } else {
+                        g += label(COL1 + mid, TOP - 14, picLabel);
+                        g += picture(COL1, TOP, hideTop, false);
+                    }
+                    if (s === DONE) {
+                        g += afterScene(topMid, botMid, W, mid);
+                        LAST.hidden.forEach(i => {
+                            const [x, y] = pos(COL1, TOP, i);
+                            g +=
+                                `<g class="fadeout" style="animation-delay:1600ms"><rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="3" style="fill:var(--hidden);stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3"/>` +
+                                `<text x="${x + CELL / 2}" y="${y + CELL / 2 + 5}" text-anchor="middle" style="fill:var(--muted);font-size:15px;font-weight:600">?</text></g>`;
+                        });
+                    }
+
+                    if (s === 0 || (s >= 2 && s <= 6)) {
+                        const encName = s === 0 ? "Encoder" : "Encoder A";
+                        const sumName = s === 0 ? "Summaries, one per piece" : "Encoder A's summaries";
+                        const n2 = s === 2;
+                        g += wrap(arrow(COL1 + W + 4, topMid, 196, topMid), "poparr", 0, n2);
+                        g += wrap(
+                            box(200, topMid - 28, encName, s === 0 || s === 2 || s === DONE, settingsFor("A", s)),
+                            "popbox",
+                            n2 ? 250 : 300,
+                            n2 || s === DONE
+                        );
+                        g += wrap(arrow(304, topMid, COL3 - 4, topMid), "poparr", 500, n2);
+                        g += wrap(label(COL3 + mid, TOP - 14, sumName), "pop", n2 ? 650 : 300, n2 || s === DONE);
+                        const animate = s === 0 || s === 2 || s === DONE;
+                        g += wrap(
+                            summaries(
+                                COL3,
+                                TOP,
+                                i => {
+                                    if (s === 0 || s === DONE) return { vals: B_SUM[i], color: "var(--summary)" };
+                                    return HIDDEN.includes(i) ? null : { vals: A_SUM[i], color: "var(--summary)" };
+                                },
+                                animate ? order : null,
+                                n2 ? 850 : s === DONE ? 600 : 0
+                            ),
+                            "pop",
+                            650,
+                            n2
+                        );
+                    }
+
+                    if (s >= 3 && s <= 6) {
+                        const n3 = s === 3;
+                        g += wrap(arrow(COL3 + W + 4, topMid, 506, topMid), "poparr", 0, n3);
+                        g += wrap(box(510, topMid - 28, "Predictor", s === 3, settingsFor("P", s)), "popbox", 250, n3);
+                        g += wrap(arrow(614, topMid, COL5 - 4, topMid), "poparr", 500, n3);
+                        g += wrap(label(COL5 + mid, TOP - 14, "Predictor's guesses"), "pop", 650, n3);
+                        g += wrap(
+                            summaries(
+                                COL5,
+                                TOP,
+                                i =>
+                                    HIDDEN.includes(i)
+                                        ? { vals: GUESS[i], color: "var(--guess)", outline: s === 5, od: 300 }
+                                        : null,
+                                n3 ? order : null,
+                                n3 ? 850 : 0
+                            ),
+                            "pop",
+                            650,
+                            n3
+                        );
+                    }
+
+                    if (s >= 4 && s <= 6) {
+                        const anim = s === 4;
+                        const pd = ms => (anim ? `class="pop" style="animation-delay:${ms}ms"` : "");
+                        const ext = 10;
+                        g +=
+                            `<g ${pd(1300)}><line x1="250" y1="${topMid + 30 + ext}" x2="250" y2="${botMid - 32 - ext}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4" marker-end="url(#ah)"/>` +
+                            `<text ${s === 6 ? 'class="pop" ' : ""}x="260" y="${(topMid + botMid) / 2 + 4}" style="fill:var(--muted);font-size:12px">${s === 6 ? "propagate" : "copy"}</text></g>`;
+                        g +=
+                            `<g ${pd(1400)}>` +
+                            label(COL1 + mid, BOT - 14, "Same picture, none hidden") +
+                            picture(COL1, BOT, false, false) +
+                            `</g>`;
+                        g += wrap(arrow(COL1 + W + 4, botMid, 196, botMid), "poparr", 1500, anim);
+                        g += wrap(box(200, botMid - 28, "Encoder B", s === 4, settingsFor("B", s)), "popbox", 1150, anim);
+                        if (s === 6) {
+                            g += adjustMarks(topMid, null);
+                            g += `<circle class="pulse" cx="250" cy="${topMid + 42}" r="5" style="fill:var(--summary)"/>`;
+                            const cx = 244,
+                                ly = botMid + 58;
+                            g +=
+                                `<g class="pop" style="animation-delay:1500ms">` +
+                                `<rect x="197" y="${botMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--answer);stroke-width:2.5"/>` +
+                                `<text x="${cx}" y="${ly}" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600;text-decoration:underline dotted">settings adjusted</text>` +
+                                `<circle cx="${cx + 62}" cy="${ly - 4}" r="6.5" style="fill:none;stroke:var(--text);stroke-width:1.2"/>` +
+                                `<text x="${cx + 62}" y="${ly - 0.5}" text-anchor="middle" style="fill:var(--text);font-size:9.5px;font-weight:600">?</text>` +
+                                `<rect class="tipzone" data-tip="follow" x="190" y="${botMid - 42}" width="130" height="${ly - botMid + 50}" style="fill:transparent"/></g>`;
+                        }
+                        if (anim) {
+                            g +=
+                                `<g class="clone">` +
+                                box(200, topMid - 28, "Encoder A", false, settingsFor("A", s)) +
+                                `<rect x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:5 4"/></g>`;
+                        }
+                        g += wrap(arrow(304, botMid, COL5 - 4, botMid), "poparr", 1550, anim);
+                        g += `<g ${pd(1650)}>` + label(COL5 + mid, BOT - 14, "Encoder B's summaries") + `</g>`;
+                        g +=
+                            `<g ${pd(1650)}>` +
+                            summaries(
+                                COL5,
+                                BOT,
+                                i =>
+                                    HIDDEN.includes(i)
+                                        ? { vals: B_SUM[i], color: "var(--answer)", outline: s === 5, od: 300 }
+                                        : { vals: B_SUM[i], color: "var(--unused)" },
+                                anim ? order : null,
+                                anim ? 1800 : 0
+                            ) +
+                            `</g>`;
+                    }
+
+                    if (s === 5) g += comparison(topMid);
+                    if (s === 5) g += feedback();
+                }
+
+                const stage = document.getElementById("stage");
+                stage.setAttribute(
+                    "viewBox",
+                    s === 5 ? "0 0 810 612" : (s >= 4 && s <= 6) || s === REP || s === DONE ? "0 0 810 440" : "0 0 810 222"
+                );
+                stage.classList.remove("sadj", "sadjA", "sadjP", "sadjB");
+                stage.innerHTML = g;
+                stage.querySelectorAll(".hit").forEach(h => {
+                    const i = Number(h.dataset.i);
+                    h.addEventListener("mouseenter", () => {
+                        if (step === REP) return;
+                        if (![1, 5, DONE].includes(step)) stopAnim();
+                        select(i);
+                    });
+                    h.addEventListener("click", () => {
+                        if (step === REP) return;
+                        if (![1, 5, DONE].includes(step)) stopAnim();
+                        select(i);
+                    });
+                });
+                stage.addEventListener("mouseleave", () => {
+                    if (!timers.length) select(null);
+                });
+                stage.querySelectorAll(".ehit").forEach(h => {
+                    const k = Number(h.dataset.err);
+                    h.addEventListener("mouseenter", () => errHl(k));
+                    h.addEventListener("mouseleave", () => errHl(null));
+                    h.addEventListener("click", () => errHl(k));
+                });
+                stage.querySelectorAll(".tipzone").forEach(z => {
+                    z.addEventListener("mouseenter", () => showTip(z));
+                    z.addEventListener("mouseleave", hideTip);
+                    z.addEventListener("click", () =>
+                        document.getElementById("tip").classList.contains("on") ? hideTip() : showTip(z)
+                    );
+                });
+                hideTip();
+            }
+
+            function readoutLines(i) {
+                const s = step,
+                    hidden = HIDDEN.includes(i);
+                const L = [];
+                if (s === 0) L.push(["summary", `Encoder's summary: ${list(B_SUM[i])}`]);
+                if (s === 1)
+                    L.push([
+                        null,
+                        hidden ? "Hidden. No summaries have been made yet." : "Visible. No summaries have been made yet."
+                    ]);
+                if (s >= 2 && s <= 6) {
+                    L.push(
+                        hidden
+                            ? [null, "Encoder A's summary: none (Encoder A can't see this piece)"]
+                            : ["summary", `Encoder A's summary: ${list(A_SUM[i])}`]
+                    );
+                    if (s >= 3 && hidden) L.push(["guess", `Predictor's guess:  ${list(GUESS[i])}`]);
+                    if (s >= 4)
+                        L.push([
+                            hidden ? "answer" : "unused",
+                            `Encoder B's summary: ${list(B_SUM[i])}  ${hidden ? "(correct answer)" : "(not used)"}`
+                        ]);
+                }
+                if (s === DONE) L.push(["summary", `Encoder A's summary: ${list(LAST.bSum[i])}`]);
+                return L;
+            }
+
+            function drawReadout(msg) {
+                const el = document.getElementById("readout");
+                if (selected === null || msg) {
+                    el.innerHTML = `<div class="head"><span class="hint" style="font-weight:400">${msg ? msg : step === 1 ? "Hover over (or tap) any piece to see whether it is hidden." : "Hover over (or tap) any piece or summary to see its numbers."}</span></div>`;
+                } else {
+                    const i = selected,
+                        r = Math.floor(i / 4) + 1,
+                        c = (i % 4) + 1;
+                    const lines = readoutLines(i)
+                        .map(
+                            ([col, t]) =>
+                                `<div class="line">${col ? `<span class="sw" style="background:var(--${col})"></span>` : `<span class="sw"></span>`}${t.replace(/  /g, " &nbsp;")}</div>`
+                        )
+                        .join("");
+                    el.innerHTML = `<div class="head"><span>Piece in row ${r}, column ${c}${HIDDEN.includes(i) && step >= 1 && step <= 6 ? " (hidden)" : ""}</span></div>${lines}`;
+                }
+            }
+
+            function select(i) {
+                selected = i;
+                document
+                    .querySelectorAll("#stage .ring")
+                    .forEach(r => r.classList.toggle("on", i !== null && Number(r.dataset.ring) === i));
+                drawReadout();
+            }
+
+            function stopAnim() {
+                timers.forEach(clearTimeout);
+                timers = [];
+            }
+
+            const TIP_ADJUST =
+                "<b>How the settings are adjusted</b><ol>" +
+                "<li>One extra calculation runs backward from the error, through the predictor and then Encoder A.</li>" +
+                "<li>For each setting, it works out whether nudging it up or down would make the error smaller, and by roughly how much.</li>" +
+                "<li>Each setting moves a tiny step in its own direction. Settings that affect the error more move more.</li></ol>";
+
+            const TIP_FOLLOW =
+                "<b>How Encoder B's settings are adjusted</b><ol>" +
+                "<li>For each setting, take the gap between Encoder A's value (the dark mark) and Encoder B's value.</li>" +
+                "<li>Move Encoder B's setting a fixed small fraction of that gap toward Encoder A's value. In real training that fraction is well under 1% per round; here it is half, so you can see it.</li>" +
+                "<li>The error plays no part in this: Encoder B only follows Encoder A, so it stays a slightly older copy of A.</li></ol>";
+            const TIPS = { adjust: TIP_ADJUST, follow: TIP_FOLLOW };
+
+            function showTip(z) {
+                for (let el = z; el && el.id !== "stage"; el = el.parentNode) {
+                    if (parseFloat(getComputedStyle(el).opacity) < 0.5) return;
+                }
+                const tip = document.getElementById("tip"),
+                    wrap = document.getElementById("stagewrap");
+                tip.innerHTML = TIPS[z.dataset.tip];
+                const zr = z.getBoundingClientRect(),
+                    wr = wrap.getBoundingClientRect();
+                const tw = tip.offsetWidth;
+                let left = zr.left - wr.left + zr.width / 2 - tw / 2;
+                left = Math.max(8, Math.min(left, wr.width - tw - 8));
+                tip.style.left = left + "px";
+                tip.style.top = zr.bottom - wr.top + 6 + "px";
+                tip.classList.add("on");
+            }
+            function errHl(k) {
+                document
+                    .querySelectorAll("#stage .ering, #stage .edot, #stage .delta")
+                    .forEach(el => el.classList.toggle("on", k !== null && Number(el.dataset.err) === k));
+            }
+            function hideTip() {
+                document.getElementById("tip").classList.remove("on");
+            }
+
+            function note(t) {
+                selected = null;
+                document.querySelectorAll("#stage .ring").forEach(r => r.classList.remove("on"));
+                drawReadout(t);
+            }
+
+            function startAnim() {
+                stopAnim();
+                if (step === REP) {
+                    const stage = () => document.getElementById("stage");
+                    const run = () => {
+                        drawStage();
+                        const R = REPS[repRound],
+                            n = repRound + 2;
+                        note(
+                            `Round ${n}: a new picture, with 2 new random pieces hidden. Same Encoder A, predictor and Encoder B, starting from the settings they ended round ${n - 1} with.`
+                        );
+                        errGeom(R.hidden).forEach((e, k) =>
+                            errorToBoxes(e.cx, e.gy, e.ay, fmt(R.err[k], 2), 1300 + k * 120, [500, 400])
+                        );
+                        timers.push(setTimeout(() => stage().classList.add("sadjP"), 2150));
+                        timers.push(setTimeout(() => stage().classList.add("sadjA"), 2650));
+                        timers.push(setTimeout(() => stage().classList.add("sadjB"), 3350));
+                        timers.push(
+                            setTimeout(() => {
+                                if (repRound < REPS.length - 1) {
+                                    repRound++;
+                                    run();
+                                } else {
+                                    timers = [];
+                                    note(
+                                        "And so on, round after round: a new picture every time, the same networks throughout, their settings adjusted a little in every round."
+                                    );
+                                }
+                            }, 4100)
+                        );
+                    };
+                    repRound = 0;
+                    run();
+                    return;
+                }
+                if (step === DONE) {
+                    const lab = t => {
+                        const el = document.getElementById("picLabel");
+                        if (el) el.textContent = t;
+                    };
+                    note("Training is done.");
+                    timers.push(setTimeout(() => note("The predictor is no longer needed: remove it."), 400));
+                    timers.push(setTimeout(() => note("Encoder B is no longer needed either: remove it."), 900));
+                    timers.push(setTimeout(() => tweenViewBox(440, 222, 500), 1400));
+                    timers.push(
+                        setTimeout(() => {
+                            lab("Input: a picture");
+                            note("Only Encoder A is kept. Picture in, list of vectors out.");
+                        }, 1600)
+                    );
+                    ALL.forEach((i, k) => timers.push(setTimeout(() => select(i), 2300 + k * GAP_MS)));
+                    timers.push(
+                        setTimeout(
+                            () => {
+                                timers = [];
+                                note("Below: what these vectors are used for in practice.");
+                                document.getElementById("donePanel").classList.add("on");
+                                runWfcDemos();
+                            },
+                            2300 + 16 * GAP_MS + 900
+                        )
+                    );
+                    return;
+                }
+                if (step === 1) {
+                    const lab = t => {
+                        const el = document.getElementById("picLabel");
+                        if (el) el.textContent = t;
+                    };
+                    const ring = i =>
+                        document
+                            .querySelectorAll("#stage .ring")
+                            .forEach(r => r.classList.toggle("on", i !== null && Number(r.dataset.ring) === i));
+                    note("The data: one picture.");
+                    timers.push(setTimeout(() => note("Cut it into 16 pieces."), 500));
+                    timers.push(setTimeout(() => lab("Picture, 16 pieces"), 1500));
+                    timers.push(setTimeout(() => note("Pick 2 pieces at random and hide them."), 1900));
+                    [11, 2, 14, 7, 0, 9, 5].forEach((i, k) => timers.push(setTimeout(() => ring(i), 2000 + k * 130)));
+                    [13, 3, 10, 6].forEach((i, k) => timers.push(setTimeout(() => ring(i), 3150 + k * 130)));
+                    timers.push(setTimeout(() => ring(null), 3100));
+                    timers.push(
+                        setTimeout(() => {
+                            ring(null);
+                            lab("Picture, 2 pieces hidden");
+                        }, 3850)
+                    );
+                    timers.push(
+                        setTimeout(() => {
+                            timers = [];
+                            note(null);
+                        }, 4300)
+                    );
+                    return;
+                }
+                if (step === 6) {
+                    note(
+                        "Encoder B's settings (the small bars in its box) start where they were. The dark marks show Encoder A's settings."
+                    );
+                    timers.push(
+                        setTimeout(() => {
+                            document.getElementById("stage").classList.add("sadj");
+                            note(
+                                "Encoder B's settings moved part of the way toward Encoder A's. Hover over \"settings adjusted\" to see how. The change is exaggerated here so you can see it."
+                            );
+                            timers = [];
+                        }, 1500)
+                    );
+                    return;
+                }
+                if (step === 5) {
+                    note("Part 1: measure how far each guess is from its correct answer.");
+                    timers.push(setTimeout(() => select(5), 300));
+                    timers.push(setTimeout(() => select(6), 2000));
+                    timers.push(
+                        setTimeout(
+                            () =>
+                                note(
+                                    "Feedback: each error comes from a guess and its correct answer (the red dots). The errors travel back, first through the predictor, then through Encoder A. Hover over a red dot or a hidden piece's chart to see which belong together."
+                                ),
+                            3600
+                        )
+                    );
+                    errGeom(HIDDEN).forEach((e, k) =>
+                        errorToBoxes(e.cx, e.gy, e.ay, fmt(sqErr(GUESS[e.i], ANSWER[e.i]), 2), 3900 + k * 300, [1000, 1000])
+                    );
+                    timers.push(
+                        setTimeout(() => {
+                            document.getElementById("stage").classList.add("sadj");
+                            note(
+                                'Part 2: the settings of Encoder A and the predictor (the small bars inside their boxes) are adjusted to lower the error. Hover over "settings adjusted" to see how. The change is exaggerated here so you can see it.'
+                            );
+                        }, 7000)
+                    );
+                    timers.push(
+                        setTimeout(() => {
+                            timers = [];
+                        }, 8000)
+                    );
+                    return;
+                }
+                const order = newPieces(step);
+                if (!order.length) {
+                    select(null);
+                    return;
+                }
+                const gap = step === 1 ? GAP_MS * 2 : GAP_MS;
+                const lead = step === 1 ? 600 : step === 4 ? 1800 : step === 2 || step === 3 ? 850 : step === DONE ? 600 : 0;
+                if (step === 4) drawReadout("Encoder B starts out as an exact copy of Encoder A.");
+                order.forEach((i, k) => timers.push(setTimeout(() => select(i), lead + k * gap)));
+                timers.push(
+                    setTimeout(
+                        () => {
+                            timers = [];
+                            select(null);
+                        },
+                        lead + order.length * gap + 900
+                    )
+                );
+            }
+
+            function drawLegend() {
+                const s = step,
+                    items = [];
+                if (s === 0 || s >= 2) items.push(["summary", s === 0 ? "Encoder's summaries" : "Encoder A's summaries"]);
+                if ((s >= 3 && s <= 6) || s === REP) items.push(["guess", "Predictor's guesses"]);
+                if ((s >= 4 && s <= 6) || s === REP) {
+                    items.push(["answer", "Correct answers (from Encoder B)"]);
+                    items.push(["unused", "Not used"]);
+                }
+                document.getElementById("legend").innerHTML = items
+                    .map(([c, t]) => `<span><span class="sw" style="background:var(--${c})"></span>${t}</span>`)
+                    .join("");
+            }
+
+            const WFC_N = 6,
+                WFC_COL = ["#4ea0cf", "#e8d39a", "#7cbf5a", "#2f7a3f"],
+                WFC_NAME = ["water", "sand", "grass", "forest"];
+            let wfcTimer = null;
+
+            function drawWfcRules() {
+                let g = "";
+                WFC_COL.forEach((c, t) => {
+                    const x = 12 + t * 82;
+                    g +=
+                        `<rect x="${x}" y="8" width="24" height="24" rx="4" fill="${c}"/>` +
+                        `<text x="${x + 12}" y="46" text-anchor="middle" style="fill:var(--muted);font-size:11px">${WFC_NAME[t]}</text>`;
+                    if (t < 3)
+                        g +=
+                            `<line x1="${x + 30}" y1="20" x2="${x + 76}" y2="20" style="stroke:var(--muted);stroke-width:1.5"/>` +
+                            `<text x="${x + 53}" y="14" text-anchor="middle" style="fill:var(--muted);font-size:10px">may touch</text>`;
+                });
+                document.getElementById("wfcRules").innerHTML = g;
+            }
+
+            function runWfc() {
+                clearInterval(wfcTimer);
+                const N = WFC_N,
+                    el = document.getElementById("wfcGrid");
+                let opts,
+                    last = -1;
+                const init = () => {
+                    opts = Array.from({ length: N * N }, () => [0, 1, 2, 3]);
+                };
+                const nbs = i => {
+                    const r = Math.floor(i / N),
+                        c = i % N,
+                        o = [];
+                    if (r) o.push(i - N);
+                    if (r < N - 1) o.push(i + N);
+                    if (c) o.push(i - 1);
+                    if (c < N - 1) o.push(i + 1);
+                    return o;
+                };
+                const propagate = start => {
+                    const q = [start];
+                    while (q.length) {
+                        const c = q.pop();
+                        for (const n of nbs(c)) {
+                            const before = opts[n].length;
+                            opts[n] = opts[n].filter(o => opts[c].some(p => Math.abs(p - o) <= 1));
+                            if (!opts[n].length) return false;
+                            if (opts[n].length < before) q.push(n);
+                        }
+                    }
+                    return true;
+                };
+                const draw = () => {
+                    const cs = 28,
+                        gp = 3,
+                        x0 = (300 - (N * cs + (N - 1) * gp)) / 2;
+                    let g = "";
+                    opts.forEach((o, i) => {
+                        const x = x0 + (i % N) * (cs + gp),
+                            y = 4 + Math.floor(i / N) * (cs + gp);
+                        if (o.length === 1)
+                            g += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="3" fill="${WFC_COL[o[0]]}"/>`;
+                        else {
+                            g += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="3" style="fill:var(--cell);stroke:var(--border)"/>`;
+                            [0, 1, 2, 3].forEach(t => {
+                                const qx = x + 2 + (t % 2) * 12.5,
+                                    qy = y + 2 + Math.floor(t / 2) * 12.5;
+                                g += o.includes(t)
+                                    ? `<rect x="${qx}" y="${qy}" width="11.5" height="11.5" rx="2" fill="${WFC_COL[t]}"/>`
+                                    : `<rect x="${qx}" y="${qy}" width="11.5" height="11.5" rx="2" style="fill:none;stroke:var(--border);stroke-dasharray:2 2"/>`;
+                            });
+                        }
+                        if (i === last)
+                            g += `<rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="5" style="fill:none;stroke:var(--text);stroke-width:2"/>`;
+                    });
+                    el.innerHTML = g;
+                };
+                init();
+                draw();
+                wfcTimer = setInterval(() => {
+                    let best = [],
+                        min = 9;
+                    opts.forEach((o, i) => {
+                        if (o.length > 1) {
+                            if (o.length < min) {
+                                min = o.length;
+                                best = [i];
+                            } else if (o.length === min) best.push(i);
+                        }
+                    });
+                    if (!best.length) {
+                        clearInterval(wfcTimer);
+                        last = -1;
+                        draw();
+                        return;
+                    }
+                    const i = best[Math.floor(Math.random() * best.length)];
+                    opts[i] = [opts[i][Math.floor(Math.random() * opts[i].length)]];
+                    last = i;
+                    if (!propagate(i)) {
+                        init();
+                        last = -1;
+                    }
+                    draw();
+                }, 170);
+            }
+
+            function runJepaDemo() {
+                const el = document.getElementById("jepaDemo");
+                const cs = 40,
+                    gp = 5,
+                    x0 = 85,
+                    y0 = 6;
+                const bars = (x, y, vals, color, sc = 14) => {
+                    const b = y + cs / 2;
+                    let s = `<line x1="${x + 4}" y1="${b}" x2="${x + cs - 4}" y2="${b}" style="stroke:var(--border)"/>`;
+                    vals.forEach((v, k) => {
+                        const h = Math.max(Math.abs(v) * sc, 1);
+                        s += `<rect x="${x + 7 + k * 10}" y="${v >= 0 ? b - h : b}" width="7" height="${h}" rx="1" style="fill:${color}"/>`;
+                    });
+                    return s;
+                };
+                const nb = [
+                    [0.5, -0.2, 0.6],
+                    [0.3, 0.4, -0.3],
+                    [-0.4, 0.5, 0.2],
+                    [0.6, 0.1, -0.5],
+                    null,
+                    [0.2, -0.6, 0.4],
+                    [-0.3, 0.3, 0.6],
+                    [0.4, 0.5, 0.1],
+                    [0.1, -0.4, 0.5]
+                ];
+                const cand = [
+                    [0.7, -0.3, 0.5],
+                    [0.2, 0.6, -0.4],
+                    [0.5, 0.1, 0.2]
+                ];
+                const guess = [0, 1, 2].map(k => (cand[0][k] + cand[1][k] + cand[2][k]) / 3);
+                const pd = d => `class="pop" style="animation-delay:${d}ms"`;
+                let g = "";
+                nb.forEach((v, i) => {
+                    const x = x0 + (i % 3) * (cs + gp),
+                        y = y0 + Math.floor(i / 3) * (cs + gp);
+                    g += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="4" style="fill:var(--cell);stroke:var(--border)"/>`;
+                    if (v)
+                        g +=
+                            bars(x, y, v, "var(--summary)") +
+                            `<g ${pd(400)}><rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="6" style="fill:none;stroke:var(--summary);stroke-width:2"/></g>`;
+                    else {
+                        g +=
+                            `<g class="fadeout" style="animation-delay:2600ms"><rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="4" style="fill:var(--hidden);stroke:var(--muted);stroke-dasharray:3 3"/>` +
+                            `<text x="${x + cs / 2}" y="${y + cs / 2 + 5}" text-anchor="middle" style="fill:var(--muted);font-size:15px;font-weight:600">?</text></g>`;
+                        g += `<g ${pd(2700)}>${bars(x, y, guess, "var(--guess)")}<rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="6" style="fill:none;stroke:var(--guess);stroke-width:2"/></g>`;
+                    }
+                });
+                g += `<g ${pd(400)}><text x="150" y="160" text-anchor="middle" style="fill:var(--muted);font-size:11px">Its neighbors' summaries are known</text></g>`;
+                cand.forEach((v, k) => {
+                    const x = 22 + k * 50,
+                        y = 178;
+                    g += `<g ${pd(1100 + k * 300)}><rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="4" style="fill:none;stroke:var(--muted);stroke-dasharray:3 3"/>${bars(x, y, v, "var(--unused)")}</g>`;
+                });
+                g += `<g ${pd(1100)}><text x="87" y="236" text-anchor="middle" style="fill:var(--muted);font-size:11px">What could be there</text></g>`;
+                g +=
+                    `<g ${pd(2300)}><text x="186" y="203" text-anchor="middle" style="fill:var(--muted);font-size:16px">\u2192</text>` +
+                    `<rect x="206" y="178" width="${cs}" height="${cs}" rx="4" style="fill:var(--cell);stroke:var(--guess);stroke-width:2"/>${bars(206, 178, guess, "var(--guess)")}` +
+                    `<text x="226" y="236" text-anchor="middle" style="fill:var(--muted);font-size:11px">Guess: in between</text></g>`;
+                el.innerHTML = "";
+                requestAnimationFrame(() => {
+                    el.innerHTML = g;
+                });
+            }
+
+            function runWfcDemos() {
+                drawWfcRules();
+                runWfc();
+                runJepaDemo();
+            }
+
+            function render() {
+                const st = STEPS[step];
+                document.getElementById("title").textContent = st.title;
+                document.getElementById("text").textContent = st.text;
+                document.getElementById("back").disabled = step === FIRST;
+                document.getElementById("next").disabled = step === STEPS.length - 1;
+                document.querySelectorAll(".dot").forEach(d => d.classList.toggle("on", Number(d.dataset.i) === step));
+                stopAnim();
+                selected = null;
+                drawStage();
+                drawReadout();
+                drawLegend();
+                document.getElementById("barsNote").classList.toggle("hide", step === 1);
+                document.getElementById("donePanel").classList.remove("on");
+                clearInterval(wfcTimer);
+                startAnim();
+            }
+
+            function go(n) {
+                if (n >= FIRST && n < STEPS.length && n !== step) {
+                    step = n;
+                    render();
+                }
+            }
+            document.getElementById("dots").innerHTML = STEPS.map((st, i) =>
+                i < FIRST ? "" : `<button class="dot" data-i="${i}">${st.dot}</button>`
+            ).join("");
+            document.querySelectorAll(".dot").forEach(d => (d.onclick = () => go(Number(d.dataset.i))));
+            document.getElementById("replay").onclick = () => {
+                document.getElementById("donePanel").classList.remove("on");
+                clearInterval(wfcTimer);
+                drawStage();
+                startAnim();
+            };
+            document.getElementById("wfcAgain").onclick = () => runWfcDemos();
+            document.getElementById("back").onclick = () => go(step - 1);
+            document.getElementById("next").onclick = () => go(step + 1);
+            document.addEventListener("keydown", e => {
+                if (e.key === "ArrowRight") go(step + 1);
+                if (e.key === "ArrowLeft") go(step - 1);
+            });
+
+            render();
+        </script>
+    </body>
+</html>
