@@ -13,7 +13,7 @@
                 --muted: #6b6a64;
                 --border: #dedcd3;
                 --hidden: #d9d7cf;
-                --summary: #7f77dd;
+                --embedding: #7f77dd;
                 --guess: #d85a30;
                 --answer: #1d9e75;
                 --unused: #b3b1a9;
@@ -28,7 +28,7 @@
                     --muted: #a3a29b;
                     --border: #43423e;
                     --hidden: #4a4a46;
-                    --summary: #afa9ec;
+                    --embedding: #afa9ec;
                     --guess: #f0997b;
                     --answer: #5dcaa5;
                     --unused: #6a6964;
@@ -553,7 +553,7 @@
                 margin: 0 0 6px;
             }
             .donepanel a {
-                color: var(--summary);
+                color: var(--embedding);
             }
             .donepanel table {
                 border-collapse: collapse;
@@ -639,8 +639,8 @@
                 <div class="readout" id="readout"></div>
                 <div class="legend" id="legend"></div>
                 <p class="note" id="barsNote">
-                    Each summary is drawn as 3 bars, one per number. A bar above the line is a positive number, a bar below is a
-                    negative one. Real summaries have hundreds of numbers or more.
+                    Each embedding is drawn as 3 bars, one per number. A bar above the line is a positive number, a bar below is a
+                    negative one. Real embeddings have hundreds of numbers or more.
                 </p>
                 <div class="donepanel" id="donePanel">
                     <h3>A useful picture: Wave Function Collapse with learned rules</h3>
@@ -671,7 +671,7 @@
                                 id="jepaDemo"
                                 viewBox="0 0 300 254"
                                 role="img"
-                                aria-label="A hidden piece's summary guessed from its neighbors' summaries"></svg>
+                                aria-label="A hidden piece's embedding guessed from its neighbors' embeddings"></svg>
                             <p class="cap">
                                 There is no written rule. What tends to sit next to what was learned from millions of pictures and
                                 is spread across the predictor's settings. For a hidden piece it doesn't pick one option. It
@@ -704,7 +704,7 @@
                         <tr>
                             <td>Fills a cell with</td>
                             <td>One tile, picked at random among the allowed ones</td>
-                            <td>One in-between guess of the summary; nothing is picked</td>
+                            <td>One in-between guess of the embedding; nothing is picked</td>
                         </tr>
                         <tr>
                             <td>Works well on</td>
@@ -797,7 +797,7 @@
                         </tr>
                     </table>
                     <p>
-                        The "better than LLMs" claim comes from JEPA's inventor, Yann LeCun: he argues that predicting summaries,
+                        The "better than LLMs" claim comes from JEPA's inventor, Yann LeCun: he argues that predicting embeddings,
                         not words, is the better path to AI that understands and plans in the physical world. That is a research
                         bet. No JEPA-based system today is anywhere near as broadly capable as an LLM.
                         <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">LeCun, 2022</a>
@@ -857,7 +857,7 @@
                 {
                     dot: "Setup",
                     title: "Setup",
-                    text: "The data is cut into pieces. Here the data is a picture, cut into 16 squares. An encoder makes one summary, a list of numbers, for each piece."
+                    text: "The data is cut into pieces. Here the data is a picture, cut into 16 squares. An encoder makes one embedding, a list of numbers, for each piece."
                 },
                 {
                     dot: "1",
@@ -866,18 +866,18 @@
                 },
                 {
                     dot: "2",
-                    title: "Step 2: Encoder A summarizes the visible pieces",
-                    text: "Encoder A looks only at the pieces that are still visible and makes a summary, a list of numbers, for each one. It never sees the hidden pieces."
+                    title: "Step 2: Encoder A turns the visible pieces into embeddings",
+                    text: "Encoder A looks only at the pieces that are still visible and makes an embedding, a list of numbers, for each one. It never sees the hidden pieces."
                 },
                 {
                     dot: "3",
                     title: "Step 3: the predictor guesses",
-                    text: "The predictor takes Encoder A's summaries plus the positions of the hidden pieces. It guesses what the summaries of the hidden pieces would be."
+                    text: "The predictor takes Encoder A's embeddings plus the positions of the hidden pieces. It guesses what the embeddings of the hidden pieces would be."
                 },
                 {
                     dot: "4",
                     title: "Step 4: Encoder B provides the correct answers",
-                    text: "Encoder B, a copy of Encoder A, looks at all the pieces, none hidden. Its summaries of the hidden pieces count as the correct answers. Its other summaries are not used."
+                    text: "Encoder B, a copy of Encoder A, looks at all the pieces, none hidden. Its embeddings of the hidden pieces count as the correct answers. Its other embeddings are not used."
                 },
                 {
                     dot: "5",
@@ -1016,7 +1016,7 @@
                 return s;
             }
 
-            function summaries(gx, gy, pick, order, lead = 0, gap = GAP_MS) {
+            function embeddings(gx, gy, pick, order, lead = 0, gap = GAP_MS) {
                 let s = "";
                 for (let i = 0; i < 16; i++) {
                     const [x, y] = pos(gx, gy, i);
@@ -1073,20 +1073,20 @@
             function settingsFor(name, s) {
                 if (s >= 2 && s <= 4)
                     return {
-                        A: { vals: SET_A0, color: "var(--summary)" },
+                        A: { vals: SET_A0, color: "var(--embedding)" },
                         P: { vals: SET_P0, color: "var(--guess)" },
                         B: { vals: SET_B0, color: "var(--answer)" }
                     }[name];
-                if (s === DONE) return name === "A" ? { vals: SET_A1, color: "var(--summary)" } : null;
+                if (s === DONE) return name === "A" ? { vals: SET_A1, color: "var(--embedding)" } : null;
                 if (s === 5)
                     return {
-                        A: { vals: SET_A0, to: SET_A1, color: "var(--summary)" },
+                        A: { vals: SET_A0, to: SET_A1, color: "var(--embedding)" },
                         P: { vals: SET_P0, to: SET_P1, color: "var(--guess)" },
                         B: { vals: SET_B0, color: "var(--answer)" }
                     }[name];
                 if (s === 6)
                     return {
-                        A: { vals: SET_A1, color: "var(--summary)" },
+                        A: { vals: SET_A1, color: "var(--embedding)" },
                         P: { vals: SET_P1, color: "var(--guess)" },
                         B: { vals: SET_B0, to: SET_B1, ghost: SET_A1, color: "var(--answer)" }
                     }[name];
@@ -1266,20 +1266,20 @@
                 const st = "fill:none;stroke:var(--error);stroke-width:1.8";
                 let g = "";
                 g += arrow(COL1 + W + 4, topMid, 196, topMid);
-                g += box(200, topMid - 28, "Encoder A", false, { vals: L.A1, color: "var(--summary)" });
+                g += box(200, topMid - 28, "Encoder A", false, { vals: L.A1, color: "var(--embedding)" });
                 g += arrow(304, topMid, COL3 - 4, topMid);
                 g +=
                     `<g class="fadeout" style="animation-delay:1600ms">` +
-                    label(COL3 + mid, TOP - 14, "Encoder A's summaries") +
+                    label(COL3 + mid, TOP - 14, "Encoder A's embeddings") +
                     `</g>`;
                 g +=
                     `<g class="pop" style="animation-delay:1800ms">` +
                     label(COL3 + mid, TOP - 14, "Output: a list of vectors") +
                     `</g>`;
-                g += summaries(COL3, TOP, i => ({ vals: L.bSum[i], color: "var(--summary)" }), ALL, 2300);
+                g += embeddings(COL3, TOP, i => ({ vals: L.bSum[i], color: "var(--embedding)" }), ALL, 2300);
                 g +=
                     `<g ${fo(1900)}>` +
-                    summaries(COL3, TOP, i => (hid(i) ? null : { vals: L.aSum[i], color: "var(--summary)" }), null) +
+                    embeddings(COL3, TOP, i => (hid(i) ? null : { vals: L.aSum[i], color: "var(--embedding)" }), null) +
                     `</g>`;
                 g +=
                     `<g ${fo(400)}>` +
@@ -1288,7 +1288,7 @@
                     box(510, topMid - 28, "Predictor", false, { vals: L.P1, color: "var(--guess)" }) +
                     arrow(614, topMid, COL5 - 4, topMid) +
                     label(COL5 + mid, TOP - 14, "Predictor's guesses") +
-                    summaries(COL5, TOP, i => (hid(i) ? { vals: L.guess[i], color: "var(--guess)" } : null), null) +
+                    embeddings(COL5, TOP, i => (hid(i) ? { vals: L.guess[i], color: "var(--guess)" } : null), null) +
                     `</g>`;
                 g +=
                     `<g ${fo(900)}>` +
@@ -1299,8 +1299,8 @@
                     arrow(COL1 + W + 4, botMid, 196, botMid) +
                     box(200, botMid - 28, "Encoder B", false, { vals: L.B1, color: "var(--answer)" }) +
                     arrow(304, botMid, COL5 - 4, botMid) +
-                    label(COL5 + mid, BOT - 14, "Encoder B's summaries") +
-                    summaries(COL5, BOT, i => ({ vals: L.bSum[i], color: hid(i) ? "var(--answer)" : "var(--unused)" }), null) +
+                    label(COL5 + mid, BOT - 14, "Encoder B's embeddings") +
+                    embeddings(COL5, BOT, i => ({ vals: L.bSum[i], color: hid(i) ? "var(--answer)" : "var(--unused)" }), null) +
                     `</g>`;
                 return g;
             }
@@ -1318,13 +1318,13 @@
                     `</g>`;
                 g +=
                     arrow(COL1 + W + 4, topMid, 196, topMid) +
-                    box(200, topMid - 28, "Encoder A", false, { vals: R.A0, to: R.A1, cls: "mvA", color: "var(--summary)" }) +
+                    box(200, topMid - 28, "Encoder A", false, { vals: R.A0, to: R.A1, cls: "mvA", color: "var(--embedding)" }) +
                     arrow(304, topMid, COL3 - 4, topMid) +
-                    label(COL3 + mid, TOP - 14, "Encoder A's summaries");
-                g += summaries(
+                    label(COL3 + mid, TOP - 14, "Encoder A's embeddings");
+                g += embeddings(
                     COL3,
                     TOP,
-                    i => (hid(i) ? null : { vals: R.aSum[i], color: "var(--summary)" }),
+                    i => (hid(i) ? null : { vals: R.aSum[i], color: "var(--embedding)" }),
                     ALL.filter(i => !hid(i)),
                     500,
                     25
@@ -1334,7 +1334,7 @@
                     box(510, topMid - 28, "Predictor", false, { vals: R.P0, to: R.P1, cls: "mvP", color: "var(--guess)" }) +
                     arrow(614, topMid, COL5 - 4, topMid) +
                     label(COL5 + mid, TOP - 14, "Predictor's guesses");
-                g += summaries(COL5, TOP, i => (hid(i) ? { vals: R.guess[i], color: "var(--guess)" } : null), R.hidden, 900, 80);
+                g += embeddings(COL5, TOP, i => (hid(i) ? { vals: R.guess[i], color: "var(--guess)" } : null), R.hidden, 900, 80);
                 g +=
                     `<line x1="250" y1="${topMid + 40}" x2="250" y2="${botMid - 42}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4" marker-end="url(#ah)"/>` +
                     `<text x="260" y="${(topMid + botMid) / 2 + 4}" style="fill:var(--muted);font-size:12px">propagate</text>`;
@@ -1347,8 +1347,8 @@
                     arrow(COL1 + W + 4, botMid, 196, botMid) +
                     box(200, botMid - 28, "Encoder B", false, { vals: R.B0, to: R.B1, cls: "mvB", color: "var(--answer)" }) +
                     arrow(304, botMid, COL5 - 4, botMid) +
-                    label(COL5 + mid, BOT - 14, "Encoder B's summaries");
-                g += summaries(
+                    label(COL5 + mid, BOT - 14, "Encoder B's embeddings");
+                g += embeddings(
                     COL5,
                     BOT,
                     i => ({ vals: R.bSum[i], color: hid(i) ? "var(--answer)" : "var(--unused)" }),
@@ -1358,9 +1358,9 @@
                 );
                 g += errLinks(R.hidden, false);
                 g += `<rect class="flash" x="507" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--guess);stroke-width:2.5;animation-delay:2150ms"/>`;
-                g += `<rect class="flash" x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--summary);stroke-width:2.5;animation-delay:2650ms"/>`;
+                g += `<rect class="flash" x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--embedding);stroke-width:2.5;animation-delay:2650ms"/>`;
                 g += `<rect class="flash" x="197" y="${botMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--answer);stroke-width:2.5;animation-delay:3350ms"/>`;
-                g += `<circle class="pulse" style="animation-delay:2650ms;fill:var(--summary)" cx="250" cy="${topMid + 42}" r="5"/>`;
+                g += `<circle class="pulse" style="animation-delay:2650ms;fill:var(--embedding)" cx="250" cy="${topMid + 42}" r="5"/>`;
                 return g;
             }
 
@@ -1380,7 +1380,7 @@
             function adjustMarks(topMid, delay) {
                 return (
                     `<g ${delay === null ? "" : `class="pop" style="animation-delay:${delay}ms"`}>` +
-                    `<rect x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--summary);stroke-width:2.5"/>` +
+                    `<rect x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--embedding);stroke-width:2.5"/>` +
                     `<rect x="507" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--guess);stroke-width:2.5"/>` +
                     [244, 554]
                         .map(
@@ -1594,7 +1594,7 @@
 
                     if (s === 0 || (s >= 2 && s <= 6)) {
                         const encName = s === 0 ? "Encoder" : "Encoder A";
-                        const sumName = s === 0 ? "Summaries, one per piece" : "Encoder A's summaries";
+                        const sumName = s === 0 ? "Embeddings, one per piece" : "Encoder A's embeddings";
                         const n2 = s === 2;
                         g += wrap(arrow(COL1 + W + 4, topMid, 196, topMid), "poparr", 0, n2);
                         g += wrap(
@@ -1607,12 +1607,12 @@
                         g += wrap(label(COL3 + mid, TOP - 14, sumName), "pop", n2 ? 650 : 300, n2 || s === DONE);
                         const animate = s === 0 || s === 2 || s === DONE;
                         g += wrap(
-                            summaries(
+                            embeddings(
                                 COL3,
                                 TOP,
                                 i => {
-                                    if (s === 0 || s === DONE) return { vals: B_SUM[i], color: "var(--summary)" };
-                                    return HIDDEN.includes(i) ? null : { vals: A_SUM[i], color: "var(--summary)" };
+                                    if (s === 0 || s === DONE) return { vals: B_SUM[i], color: "var(--embedding)" };
+                                    return HIDDEN.includes(i) ? null : { vals: A_SUM[i], color: "var(--embedding)" };
                                 },
                                 animate ? order : null,
                                 n2 ? 850 : s === DONE ? 600 : 0
@@ -1630,7 +1630,7 @@
                         g += wrap(arrow(614, topMid, COL5 - 4, topMid), "poparr", 500, n3);
                         g += wrap(label(COL5 + mid, TOP - 14, "Predictor's guesses"), "pop", 650, n3);
                         g += wrap(
-                            summaries(
+                            embeddings(
                                 COL5,
                                 TOP,
                                 i =>
@@ -1662,7 +1662,7 @@
                         g += wrap(box(200, botMid - 28, "Encoder B", s === 4, settingsFor("B", s)), "popbox", 1150, anim);
                         if (s === 6) {
                             g += adjustMarks(topMid, null);
-                            g += `<circle class="pulse" cx="250" cy="${topMid + 42}" r="5" style="fill:var(--summary)"/>`;
+                            g += `<circle class="pulse" cx="250" cy="${topMid + 42}" r="5" style="fill:var(--embedding)"/>`;
                             const cx = 244,
                                 ly = botMid + 58;
                             g +=
@@ -1680,10 +1680,10 @@
                                 `<rect x="197" y="${topMid - 41}" width="106" height="82" rx="10" style="fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:5 4"/></g>`;
                         }
                         g += wrap(arrow(304, botMid, COL5 - 4, botMid), "poparr", 1550, anim);
-                        g += `<g ${pd(1650)}>` + label(COL5 + mid, BOT - 14, "Encoder B's summaries") + `</g>`;
+                        g += `<g ${pd(1650)}>` + label(COL5 + mid, BOT - 14, "Encoder B's embeddings") + `</g>`;
                         g +=
                             `<g ${pd(1650)}>` +
-                            summaries(
+                            embeddings(
                                 COL5,
                                 BOT,
                                 i =>
@@ -1743,33 +1743,33 @@
                 const s = step,
                     hidden = HIDDEN.includes(i);
                 const L = [];
-                if (s === 0) L.push(["summary", `Encoder's summary: ${list(B_SUM[i])}`]);
+                if (s === 0) L.push(["embedding", `Encoder's embedding: ${list(B_SUM[i])}`]);
                 if (s === 1)
                     L.push([
                         null,
-                        hidden ? "Hidden. No summaries have been made yet." : "Visible. No summaries have been made yet."
+                        hidden ? "Hidden. No embeddings have been made yet." : "Visible. No embeddings have been made yet."
                     ]);
                 if (s >= 2 && s <= 6) {
                     L.push(
                         hidden
-                            ? [null, "Encoder A's summary: none (Encoder A can't see this piece)"]
-                            : ["summary", `Encoder A's summary: ${list(A_SUM[i])}`]
+                            ? [null, "Encoder A's embedding: none (Encoder A can't see this piece)"]
+                            : ["embedding", `Encoder A's embedding: ${list(A_SUM[i])}`]
                     );
                     if (s >= 3 && hidden) L.push(["guess", `Predictor's guess:  ${list(GUESS[i])}`]);
                     if (s >= 4)
                         L.push([
                             hidden ? "answer" : "unused",
-                            `Encoder B's summary: ${list(B_SUM[i])}  ${hidden ? "(correct answer)" : "(not used)"}`
+                            `Encoder B's embedding: ${list(B_SUM[i])}  ${hidden ? "(correct answer)" : "(not used)"}`
                         ]);
                 }
-                if (s === DONE) L.push(["summary", `Encoder A's summary: ${list(LAST.bSum[i])}`]);
+                if (s === DONE) L.push(["embedding", `Encoder A's embedding: ${list(LAST.bSum[i])}`]);
                 return L;
             }
 
             function drawReadout(msg) {
                 const el = document.getElementById("readout");
                 if (selected === null || msg) {
-                    el.innerHTML = `<div class="head"><span class="hint" style="font-weight:400">${msg ? msg : step === 1 ? "Hover over (or tap) any piece to see whether it is hidden." : "Hover over (or tap) any piece or summary to see its numbers."}</span></div>`;
+                    el.innerHTML = `<div class="head"><span class="hint" style="font-weight:400">${msg ? msg : step === 1 ? "Hover over (or tap) any piece to see whether it is hidden." : "Hover over (or tap) any piece or embedding to see its numbers."}</span></div>`;
                 } else {
                     const i = selected,
                         r = Math.floor(i / 4) + 1,
@@ -2004,7 +2004,7 @@
             function drawLegend() {
                 const s = step,
                     items = [];
-                if (s === 0 || s >= 2) items.push(["summary", s === 0 ? "Encoder's summaries" : "Encoder A's summaries"]);
+                if (s === 0 || s >= 2) items.push(["embedding", s === 0 ? "Encoder's embeddings" : "Encoder A's embeddings"]);
                 if ((s >= 3 && s <= 6) || s === REP) items.push(["guess", "Predictor's guesses"]);
                 if ((s >= 4 && s <= 6) || s === REP) {
                     items.push(["answer", "Correct answers (from Encoder B)"]);
@@ -2162,8 +2162,8 @@
                     g += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="4" style="fill:var(--cell);stroke:var(--border)"/>`;
                     if (v)
                         g +=
-                            bars(x, y, v, "var(--summary)") +
-                            `<g ${pd(400)}><rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="6" style="fill:none;stroke:var(--summary);stroke-width:2"/></g>`;
+                            bars(x, y, v, "var(--embedding)") +
+                            `<g ${pd(400)}><rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="6" style="fill:none;stroke:var(--embedding);stroke-width:2"/></g>`;
                     else {
                         g +=
                             `<g class="fadeout" style="animation-delay:2600ms"><rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="4" style="fill:var(--hidden);stroke:var(--muted);stroke-dasharray:3 3"/>` +
@@ -2171,7 +2171,7 @@
                         g += `<g ${pd(2700)}>${bars(x, y, guess, "var(--guess)")}<rect x="${x - 2}" y="${y - 2}" width="${cs + 4}" height="${cs + 4}" rx="6" style="fill:none;stroke:var(--guess);stroke-width:2"/></g>`;
                     }
                 });
-                g += `<g ${pd(400)}><text x="150" y="160" text-anchor="middle" style="fill:var(--muted);font-size:11px">Its neighbors' summaries are known</text></g>`;
+                g += `<g ${pd(400)}><text x="150" y="160" text-anchor="middle" style="fill:var(--muted);font-size:11px">Its neighbors' embeddings are known</text></g>`;
                 cand.forEach((v, k) => {
                     const x = 22 + k * 50,
                         y = 178;
